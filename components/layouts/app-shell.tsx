@@ -1,0 +1,103 @@
+"use client";
+
+import { ChevronLeft } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+
+import { Brand, BrandMark } from "@/components/design-system/brand-mark";
+import type { NavItem } from "@/components/navigation/nav-types";
+import { SidebarNav } from "@/components/navigation/sidebar-nav";
+import { TabBar } from "@/components/navigation/tab-bar";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { MAIN_ID } from "@/lib/utils/page-scroll";
+
+import { PageHeading, PageHeadingProvider } from "./page-heading";
+import { useMainScroll } from "./use-main-scroll";
+
+interface AppShellProps {
+  items: readonly NavItem[];
+  homeHref: string;
+  /** Shown under the product name in the sidebar. */
+  brandDetail?: string | undefined;
+  /** Shown at the bottom of the sidebar, which sets `data-collapsed`. */
+  footer?: React.ReactNode;
+  headerEnd: React.ReactNode;
+  children: React.ReactNode;
+}
+
+export function AppShell({
+  items,
+  homeHref,
+  brandDetail,
+  footer,
+  headerEnd,
+  children,
+}: AppShellProps) {
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const mainScroll = useMainScroll();
+
+  return (
+    <div className="flex h-dvh overflow-hidden">
+      <a
+        href={`#${MAIN_ID}`}
+        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+
+      <aside
+        data-collapsed={isCollapsed || undefined}
+        className={cn(
+          "group/sidebar relative z-40 hidden shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:flex",
+          isCollapsed ? "w-18" : "w-60",
+        )}
+      >
+        <div className={cn("flex h-16 shrink-0 items-center border-b border-sidebar-border px-4", isCollapsed && "justify-center px-0")}>
+          <Link href={homeHref} aria-label="EAIIT home" className="min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary">
+            {isCollapsed ? <BrandMark /> : <Brand detail={brandDetail} />}
+          </Link>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsCollapsed((value) => !value)}
+          aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          className="absolute top-16 -right-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-muted shadow-sm outline-none transition-colors hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-primary"
+        >
+          <ChevronLeft aria-hidden className={cn("size-4 transition-transform", isCollapsed && "rotate-180")} />
+        </button>
+        <SidebarNav items={items} isCollapsed={isCollapsed} />
+        {footer ? <div className="shrink-0 border-t border-sidebar-border p-3">{footer}</div> : null}
+      </aside>
+
+      <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
+        <SheetContent side="left" className="gap-0 border-sidebar-border bg-sidebar text-sidebar-foreground">
+          <SheetTitle className="flex h-16 items-center border-b border-sidebar-border px-4">
+            <Brand detail={brandDetail} />
+          </SheetTitle>
+          <SidebarNav items={items} onNavigate={() => setIsMenuOpen(false)} />
+        </SheetContent>
+      </Sheet>
+
+      <PageHeadingProvider>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* On phones, the page title gets a row of its own. */}
+          <header className="z-30 flex min-h-16 shrink-0 flex-wrap items-center gap-x-3 border-b bg-(--header) px-4 sm:px-6 md:flex-nowrap">
+            <Link href={homeHref} aria-label="EAIIT home" className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden">
+              <Brand className="md:hidden" />
+              <BrandMark className="size-8 max-md:hidden" />
+            </Link>
+            <PageHeading className="order-last min-w-0 basis-full pb-3 empty:hidden md:order-none md:flex-1 md:basis-0 md:py-1.5 md:empty:block" />
+            <div className="ml-auto flex h-15 items-center gap-1 sm:gap-1.5">{headerEnd}</div>
+          </header>
+          <main id={MAIN_ID} tabIndex={-1} {...mainScroll} className="relative min-h-0 min-w-0 flex-1 overflow-y-auto pb-20 outline-none lg:pb-0">
+            {children}
+          </main>
+        </div>
+      </PageHeadingProvider>
+
+      <TabBar items={items} onOpenMenu={() => setIsMenuOpen(true)} />
+    </div>
+  );
+}

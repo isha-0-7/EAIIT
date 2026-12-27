@@ -1,0 +1,64 @@
+"use client";
+
+import { ChevronsUpDown, LogOut } from "lucide-react";
+
+import { UserAvatar } from "@/components/data-display/user-avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ROLE_LABELS } from "@/lib/auth/role-guards";
+import type { Session } from "@/lib/auth/session";
+
+import { useSignOut } from "../mutations";
+
+interface UserMenuProps {
+  session: Session;
+  /** The sidebar has the menu on large screens, and the header on small ones. */
+  placement: "header" | "sidebar";
+}
+
+export function UserMenu({ session, placement }: UserMenuProps) {
+  const signOut = useSignOut();
+  const role = session.roles[0];
+
+  return (
+    <DropdownMenu>
+      {placement === "header" ? (
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Your account" className="rounded-full lg:hidden" />}>
+          <UserAvatar name={session.name} />
+        </DropdownMenuTrigger>
+      ) : (
+        <DropdownMenuTrigger
+          aria-label="Your account"
+          className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left outline-none transition-colors group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:p-1 hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-primary aria-expanded:bg-sidebar-accent"
+        >
+          <UserAvatar name={session.name} className="size-8" />
+          <span className="min-w-0 flex-1 leading-tight group-data-collapsed/sidebar:hidden">
+            <span className="block truncate text-sm font-semibold">{session.name}</span>
+            <span className="block truncate text-xs text-sidebar-muted">{role ? ROLE_LABELS[role] : null}</span>
+          </span>
+          <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-sidebar-muted group-data-collapsed/sidebar:hidden" />
+        </DropdownMenuTrigger>
+      )}
+      <DropdownMenuContent side={placement === "header" ? "bottom" : "top"} align={placement === "header" ? "end" : "start"} className="w-64">
+        <div className="px-2.5 py-2">
+          <p className="font-semibold">{session.name}</p>
+          <p className="truncate text-xs text-muted-foreground">{session.email}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {role ? ROLE_LABELS[role] : null}
+            {session.orgName ? ` at ${session.orgName}` : null}
+          </p>
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className="py-2" onClick={() => signOut.mutate()}>
+          <LogOut /> Sign out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

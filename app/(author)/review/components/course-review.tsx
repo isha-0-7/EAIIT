@@ -1,0 +1,62 @@
+"use client";
+
+import Link from "next/link";
+
+import { Panel } from "@/components/design-system/panel";
+import { Notice } from "@/components/feedback/notice";
+import { QueryView } from "@/components/feedback/query-view";
+import { PageHeader } from "@/components/layouts/page-header";
+import { buttonVariants } from "@/components/ui/button";
+import { CoursePreview } from "@/features/courses/components/course-preview";
+import { CourseStatus } from "@/features/courses/components/course-status";
+import { ReviewHistory } from "@/features/courses/components/review-history";
+import { useCourse } from "@/features/courses/queries";
+import type { CourseDetail } from "@/lib/validations/course";
+
+import { DecisionPanel } from "./decision-panel";
+
+export function CourseReview({ id }: { id: string }) {
+  return <QueryView query={useCourse(id)}>{(course) => <Review course={course} />}</QueryView>;
+}
+
+function Review({ course }: { course: CourseDetail }) {
+  const isOpen = course.status === "in_review";
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={course.title}
+        crumbs={[{ label: "Review queue", href: "/review" }]}
+        description={course.description}
+        meta={<CourseStatus status={course.status} />}
+      />
+      {isOpen && course.source === "ai" ? (
+        <Notice tone="warning" title="AI wrote the first draft of this course">
+          Check facts, figures and policy references against the source document before you approve it.
+        </Notice>
+      ) : null}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <CoursePreview content={course.content} />
+        <div className="space-y-6 xl:sticky xl:top-6">
+          {isOpen ? (
+            <DecisionPanel course={course} />
+          ) : (
+            <Panel title="This review is closed">
+              <Link href={`/courses?course=${course.id}`} className={buttonVariants({ variant: "outline" })}>
+                Open the course
+              </Link>
+            </Panel>
+          )}
+          {course.description ? (
+            <Panel title="Description">
+              <p className="text-sm">{course.description}</p>
+            </Panel>
+          ) : null}
+          <Panel title="Review history">
+            <ReviewHistory events={course.reviews} />
+          </Panel>
+        </div>
+      </div>
+    </div>
+  );
+}

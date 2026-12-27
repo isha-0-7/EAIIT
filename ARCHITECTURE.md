@@ -1,0 +1,123 @@
+# Architecture
+
+The structure below is fixed. Changing it requires explicit approval from the project owner.
+
+## Layers
+
+| Directory | Responsibility | May import from |
+| --- | --- | --- |
+| `app/` | Routes, and everything only one page uses | All layers below |
+| `features/` | Domain logic that several pages share | `components`, `editor`, `lib` |
+| `editor/` | Tiptap extensions, blocks, menus, plugins | `components`, `lib` |
+| `components/` | Reusable UI with no domain knowledge | `lib` |
+| `lib/` | API infrastructure, auth helpers, utilities | Nothing above it |
+| `tests/` | All tests | Everything |
+
+Imports only go down this table. ESLint blocks imports from `app/` in the other layers.
+
+## Pages
+
+Every page has exactly this structure:
+
+```text
+page-name/
+├── components/   UI used only by this page
+├── context/      Client state, providers and hooks used only by this page
+├── data/         API functions, query hooks, mutations, keys and types
+├── layout.tsx    Layout composition and provider integration
+└── page.tsx      Entry point that only composes components
+```
+
+`tests/integration/architecture.test.ts` fails when a page misses part of it. Empty directories hold a `.gitkeep`; delete it when you add the first real file.
+
+`app/page.tsx` is the exception. It exists only so that `/` resolves.
+
+## Routes
+
+Route groups such as `(author)` organize files and do not appear in the URL, so page names must be unique across groups. The admin group is different: it contains a real `admin/` segment, because `(platform)/settings` and `(admin)/settings` would otherwise both be `/settings`.
+
+| Group | URLs |
+| --- | --- |
+| `(auth)` | `/sign-in`, `/set-password`, `/mfa` |
+| `(platform)` | `/organizations`, `/settings`, `/audit` |
+| `(admin)` | `/admin/overview`, `/admin/people`, `/admin/enrollments`, `/admin/analytics`, `/admin/settings` |
+| `(author)` | `/courses`, `/ai-studio`, `/editor`, `/review` |
+| `(learner)` | `/home`, `/my-learning`, `/catalog`, `/player`, `/quiz`, `/certificates` |
+| `(manager)` | `/team`, `/assignments`, `/reports` |
+
+Details open through search parameters on the same page, so links can be shared:
+
+| Page | Parameters |
+| --- | --- |
+| `/organizations` | `org` |
+| `/courses`, `/review` | `course` |
+| `/editor` | `course`, `lesson`, `view` |
+| `/ai-studio` | `job` |
+| `/player` | `assignment`, `lesson` |
+| `/quiz` | `assignment` |
+| `/certificates` | `certificate`, or `verify` for the public check |
+| `/set-password` | `invite` |
+
+`/team` and `/assignments` redirect to `/reports`, because the BRD schedules a dedicated manager view after R1.
+
+## Reusable components
+
+| Directory in `components/` | Contents |
+| --- | --- |
+| `ui/` | shadcn/ui primitives, added with its CLI |
+| `design-system/` | Product-level components built on the primitives |
+| `layouts/` | Page shells and content regions |
+| `navigation/` | Sidebars, breadcrumbs, tabs, menus |
+| `data-display/` | Tables, lists, read-only presentation |
+| `data-entry/` | Form fields and inputs |
+| `feedback/` | Loading, empty, error and notification states |
+| `shared/` | Widgets that fit none of the above |
+
+Conventions that every page follows:
+
+- **Forms opened from a page** use `Drawer` from `layouts/drawer.tsx`, which slides in from the right. Yes or no questions use `ConfirmDialog`, which stays centered.
+- **Filters and list actions** go in a `FilterBar` above the table's panel, not inside it.
+- **Fields and buttons** are `h-10`. Only compact icon buttons, such as the editor toolbar, are smaller.
+- **The logo** is `design-system/brand-mark.tsx`. `app/icon.svg` is a copy for the browser tab, so change both.
+
+## State
+
+| Kind of state | Where it lives |
+| --- | --- |
+| Server data | TanStack Query |
+| Client state shared within a page | React Context in the page's `context/` |
+| Form state | React Hook Form with a Zod schema |
+| Filters, pagination and other linkable state | URL search parameters |
+| Everything else | `useState` in the nearest component |
+
+## API
+
+```text
+component → hook in data/ → function in data/ → apiRequest → backend, or lib/api/mock
+```
+
+- `lib/api/client.ts` exports `apiRequest`, the only code that calls `fetch` for the backend.
+- `lib/api/types.ts` holds shared request types and `ApiError`.
+- `lib/api/query-client.ts` configures TanStack Query.
+- `lib/api/generated/` is for generated OpenAPI code. It is never edited by hand. No generator is chosen yet, because there is no OpenAPI document.
+
+### Demo backend
+
+`lib/api/mock/` is a backend that runs in the browser until the real one exists. `apiRequest` loads it unless `NEXT_PUBLIC_API_MODE` is `live`. No page or feature knows which one answers.
+
+- `handlers/` holds the endpoints by domain. Each names the permission it needs, and applies the same rules as the server should.
+- `seed/` creates the first data. Raise `SEED_SCHEMA` when its shape changes; browsers then start over with new data.
+- `store.ts` keeps data in `localStorage`, and `files.ts` keeps uploads in IndexedDB.
+- `lib/validations/` holds the Zod schemas both sides share. They are the contract for the real API.
+
+An API used by one page stays in that page's `data/`. Once a second page needs it, it moves to the matching `features/` directory.
+
+## Decisions
+
+- **Next.js caching:** `cacheComponents` is on, as in the Next.js template. Reading cookies, headers or uncached data on the server must happen inside `<Suspense>`.
+- **Access:** `lib/auth/permissions.ts` defines what each role may do. The interface uses it to hide pages and actions, and the demo backend checks it again. This is not security: the real backend must enforce access.
+- **Themes:** Light and Dark are sets of CSS variables in `app/globals.css`, chosen by `data-theme` on `<html>`. Components use the tokens and never check the theme. The `glossy` utility gives badges and icon tiles their finish. Desktop sizes come from the root font size, so use rem-based classes and not fixed pixels.
+- **Page titles and scrolling:** `PageHeader` puts the title and description in the navbar. Only `<main>` scrolls, never the window, so use `getPageScroller()` from `lib/utils/page-scroll.ts` for scroll positions.
+- **Tables:** `DataTable` switches between cards and columns by its own width, not the screen's.
+- **Utilities path:** shadcn/ui expects `@/lib/utils`. That resolves to `lib/utils/index.ts`, because `lib/utils/` is a directory here.
+- **Type checking:** `npm run typecheck` runs `next typegen` first, which generates the global `LayoutProps` and `PageProps` types.

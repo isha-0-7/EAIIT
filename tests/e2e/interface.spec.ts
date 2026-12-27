@@ -1,0 +1,137 @@
+import { expect, test } from "@playwright/test";
+
+import type { Role } from "@/lib/auth/role-guards";
+
+import { signIn } from "./helpers";
+
+for (const theme of ["Light", "Dark"]) {
+  test(`the ${theme} theme stays after a reload`, async ({ page }) => {
+    await page.goto("/sign-in");
+    await page.getByRole("button", { name: "Change theme" }).click();
+    await page.getByRole("menuitemradio", { name: theme }).click();
+    await page.reload();
+
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme.toLowerCase());
+  });
+}
+
+const PAGES: [Role, string[]][] = [
+  ["platform_admin", ["/admin/overview", "/organizations", "/organizations?org=org_sahyadri", "/audit", "/settings"]],
+  ["tenant_admin", ["/admin/overview", "/admin/people", "/admin/enrollments", "/admin/analytics", "/admin/settings"]],
+  ["author", ["/courses", "/courses?course=crs_sahyadri_1", "/ai-studio"]],
+  ["reviewer", ["/review"]],
+  ["manager", ["/reports"]],
+  ["learner", ["/home", "/my-learning", "/catalog", "/certificates"]],
+];
+
+const SIZES = [
+  { name: "a phone", width: 360, height: 740 },
+  { name: "a tablet", width: 820, height: 1180 },
+  { name: "a small laptop", width: 1024, height: 768 },
+];
+
+for (const { name, ...size } of SIZES) for (const [role, paths] of PAGES) {
+  test(`${role} pages fit ${name}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await signIn(page, role);
+
+    for (const path of paths) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.getByRole("status", { name: /Loading/ })).toHaveCount(0);
+      const overflow = await page.locator("main").evaluate((main) => main.scrollWidth - main.clientWidth);
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test("the title sits in the navbar, and only the content below it scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await signIn(page, "tenant_admin");
+  await page.goto("/admin/enrollments");
+  const navbar = page.getByRole("banner");
+  const main = page.getByRole("main");
+  await expect(navbar.getByRole("heading", { level: 1, name: "Assignments" })).toBeVisible();
+  await expect(navbar.getByText("Who has to learn what, and by when.")).toBeVisible();
+  await expect(main.getByRole("table")).toBeVisible();
+
+  await main.evaluate((element) => element.scrollTo(0, 200));
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBe(0);
+  expect((await main.boundingBox())?.y).toBe((await navbar.boundingBox())?.height);
+
+  await page.getByRole("link", { name: "People" }).click();
+  await expect(navbar.getByRole("heading", { level: 1, name: "People" })).toBeVisible();
+  expect(await main.evaluate((element) => element.scrollTop)).toBe(0);
+  await page.goBack();
+  await expect(navbar.getByRole("heading", { level: 1, name: "Assignments" })).toBeVisible();
+  await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(200);
+});
+
+test("opening details from a scrolled list starts at the top", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await signIn(page, "author");
+  await page.goto("/courses");
+  const main = page.getByRole("main");
+  const last = main.getByRole("link", { name: "Preventing harassment at work" }).first();
+  await last.scrollIntoViewIfNeeded();
+  expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  await last.click();
+  await expect(page.getByRole("tab", { name: "Preview" })).toBeVisible();
+  await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(0);
+});
+
+test("filter menus show the full text of every choice", async ({ page }) => {
+  await signIn(page, "tenant_admin");
+  await page.goto("/admin/enrollments");
+  await page.getByRole("combobox", { name: "Course", exact: true }).click();
+  const options = page.getByRole("option");
+  await expect(options.filter({ hasText: "Anti-money laundering essentials" })).toBeVisible();
+  const clipped = await options.evaluateAll((items) => items.filter((item) => item.scrollWidth > item.clientWidth).length);
+  expect(clipped).toBe(0);
+  const list = await page.getByRole("listbox").evaluate((element) => {
+    const popup = element.closest("[data-slot=select-content]") ?? element;
+    return popup.scrollWidth - popup.clientWidth;
+  });
+  expect(list).toBe(0);
+});
+
+test("browsers with the retired Glass theme saved get Dark", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("eaiit.theme", "glass"));
+  await page.goto("/sign-in");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+for (const { name, width, height } of [{ name: "a laptop", width: 1280, height: 720 }, { name: "a phone", width: 360, height: 740 }]) {
+  test(`forms open in a drawer on the right on ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await signIn(page, "tenant_admin");
+    await page.goto("/admin/enrollments");
+    await page.getByRole("button", { name: "Assign a course" }).click();
+    const drawer = page.getByRole("dialog", { name: "Assign a course" });
+
+    await expect.poll(async () => {
+      const box = await drawer.boundingBox();
+      return box && [box.y, box.height, Math.round(box.x + box.width)];
+    }).toEqual([0, height, width]);
+    await expect(drawer.getByRole("button", { name: "Assign course" })).toBeInViewport({ ratio: 1 });
+
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole("button", { name: "Assign a course" })).toBeFocused();
+  });
+}
+
+test("the sidebar collapses to icons that keep their names", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await signIn(page, "tenant_admin");
+  const sidebar = page.getByRole("complementary").first();
+  const people = sidebar.getByRole("link", { name: "People" });
+  const wide = (await people.boundingBox())?.width ?? 0;
+
+  await sidebar.getByRole("button", { name: "Collapse sidebar" }).click();
+  await expect.poll(async () => (await people.boundingBox())?.width ?? 0).toBeLessThan(wide / 2);
+  await people.click();
+  await expect(page).toHaveURL(/admin\/people/);
+  await sidebar.getByRole("button", { name: "Your account" }).click();
+  await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+});
