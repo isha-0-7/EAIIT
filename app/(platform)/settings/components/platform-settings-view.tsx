@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { TextField } from "@/components/data-entry/field";
 import { Panel } from "@/components/design-system/panel";
 import { Notice } from "@/components/feedback/notice";
+import { FormPanelSkeleton } from "@/components/feedback/page-skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { PageHeader } from "@/components/layouts/page-header";
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ export function PlatformSettingsView() {
   return (
     <>
       <PageHeader title="Settings" description="Defaults for new organizations, and the invitation log." />
-      <QueryView query={query}>
+      <QueryView query={query} skeleton={<FormPanelSkeleton />}>
         {(settings) => (
           <Panel title="AI limits" description="New organizations start with these limits. You can change them for each customer.">
             <LimitsForm settings={settings} />

@@ -55,25 +55,24 @@ function SidebarLink({ item, isCollapsed, onNavigate }: SidebarLinkProps) {
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "flex h-11 items-center gap-3 rounded-lg px-3 text-base font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-primary",
+        "flex min-h-11 items-center gap-3 rounded-lg px-3 text-base font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sidebar-primary",
         isActive
-          ? "glass-active font-semibold text-sidebar-active-foreground"
-          : "border border-transparent text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground",
+          ? "nav-current nav-edge font-semibold text-sidebar-foreground"
+          : "text-sidebar-muted hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
         isCollapsed && "justify-center px-0",
       )}
     >
       <span className="relative shrink-0">
         <Icon aria-hidden className="size-5" />
         {isCollapsed && waiting ? (
-          <span aria-hidden className={cn("absolute -top-1 -right-1.5 size-2 rounded-full", isActive ? "bg-sidebar-active-foreground" : "bg-highlight")} />
+          <span aria-hidden className="absolute -top-1 -right-1.5 size-2 rounded-full bg-highlight" />
         ) : null}
       </span>
-      <span className={isCollapsed ? "sr-only" : "min-w-0 flex-1 truncate"}>{label}</span>
+      <span className={isCollapsed ? "sr-only" : "min-w-0 flex-1 py-1.5 leading-tight"}>{label}</span>
       {waiting ? (
         <span
           className={cn(
-            "min-w-6 rounded-full px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums",
-            isActive ? "bg-sidebar-active-foreground text-sidebar-active" : "bg-sidebar-border text-sidebar-foreground",
+            "min-w-6 rounded-full bg-sidebar-border px-1.5 py-0.5 text-center text-xs font-semibold text-sidebar-foreground tabular-nums",
             isCollapsed && "sr-only",
           )}
         >

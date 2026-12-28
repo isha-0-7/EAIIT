@@ -7,6 +7,7 @@ import { useState } from "react";
 import { ClearFilters, FilterBar, SearchFilter, SelectFilter } from "@/components/data-entry/filters";
 import { Panel } from "@/components/design-system/panel";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { CardGridSkeleton } from "@/components/feedback/skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { CardGrid } from "@/components/layouts/card-grid";
 import { PageHeader } from "@/components/layouts/page-header";
@@ -55,7 +56,7 @@ export function CourseList() {
         <SelectFilter label="Category" allLabel="All categories" options={CATEGORIES} value={list.value("category")} onChange={(value) => list.setFilter("category", value)} />
         <ClearFilters isVisible={list.isFiltered} onClear={list.clear} />
       </FilterBar>
-      <QueryView query={query}>
+      <QueryView query={query} skeleton={<CardGridSkeleton />}>
         {(data) =>
           data.count ? (
             <div className="space-y-4">

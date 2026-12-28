@@ -2,11 +2,13 @@
 
 import { useSearchParams } from "next/navigation";
 
+import { CardGridSkeleton } from "@/components/feedback/skeletons";
 import { PageBody } from "@/components/layouts/page-body";
 import { RequireRole } from "@/features/users/components/require-role";
 
 import { CertificateDetails } from "./certificate-details";
 import { CertificateList } from "./certificate-list";
+import { CertificateSkeleton } from "./certificate-skeleton";
 import { VerifyCertificate } from "./verify-certificate";
 
 /**
@@ -21,7 +23,7 @@ export function CertificatesView() {
   const id = params.get("certificate");
 
   return (
-    <RequireRole roles={["learner"]}>
+    <RequireRole roles={["learner"]} skeleton={id ? <CertificateSkeleton /> : <CardGridSkeleton count={4} />}>
       <PageBody>{id ? <CertificateDetails id={id} /> : <CertificateList />}</PageBody>
     </RequireRole>
   );

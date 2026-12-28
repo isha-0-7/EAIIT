@@ -17,6 +17,7 @@ import type { Assignment } from "@/lib/validations/learning";
 import { ContinueCard } from "./continue-card";
 import { DeadlineList } from "./deadline-list";
 import { SessionPanel } from "./session-panel";
+import { HomeSkeleton } from "./home-skeleton";
 
 const MAX_CARDS = 3;
 
@@ -38,7 +39,7 @@ export function HomeView() {
               : "You're up to date."
         }
       />
-      <QueryView query={query}>{(assignments) => <Home assignments={assignments} />}</QueryView>
+      <QueryView query={query} skeleton={<HomeSkeleton />}>{(assignments) => <Home assignments={assignments} />}</QueryView>
     </>
   );
 }

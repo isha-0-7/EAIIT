@@ -5,6 +5,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
 import { getPageScroller } from "@/lib/utils/page-scroll";
 
+/** These open one item at the address of its list, such as `/courses?course=`. Other parameters are filters and tabs. */
+const ITEM_PARAMS = ["course", "org", "cohort", "job", "certificate"];
+
+const toPage = (pathname: string, params: URLSearchParams) => [pathname, ...ITEM_PARAMS.map((name) => params.get(name) ?? "")].join("|");
 const toKey = (pathname: string, params: URLSearchParams) => `${pathname}?${params.toString()}`;
 
 /**
@@ -15,8 +19,10 @@ const toKey = (pathname: string, params: URLSearchParams) => `${pathname}?${para
  */
 export function MainScroll() {
   const pathname = usePathname();
-  const url = toKey(pathname, useSearchParams());
-  const current = useRef({ pathname, url });
+  const params = useSearchParams();
+  const url = toKey(pathname, params);
+  const page = toPage(pathname, params);
+  const current = useRef({ page, url });
   const positions = useRef(new Map<string, number>());
   const isGoingBack = useRef(false);
 
@@ -37,12 +43,12 @@ export function MainScroll() {
   }, [restore]);
 
   useLayoutEffect(() => {
-    const isNewPage = current.current.pathname !== pathname;
-    current.current = { pathname, url };
+    const isNewPage = current.current.page !== page;
+    current.current = { page, url };
     if (isGoingBack.current) restore(url);
     else if (isNewPage) getPageScroller()?.scrollTo({ top: 0, behavior: "instant" });
     isGoingBack.current = false;
-  }, [pathname, url, restore]);
+  }, [page, url, restore]);
 
   useEffect(() => {
     const main = getPageScroller();

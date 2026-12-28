@@ -12,6 +12,7 @@ import { useUrlState } from "@/lib/utils/use-url-state";
 
 import { DraftProvider } from "../context/draft-context";
 import { Builder } from "./builder";
+import { EditorSkeleton } from "./editor-skeleton";
 
 export function EditorView() {
   const id = useUrlState().get("course");
@@ -21,7 +22,7 @@ export function EditorView() {
 
 function LoadedEditor({ id }: { id: string }) {
   return (
-    <QueryView query={useCourse(id)}>
+    <QueryView query={useCourse(id)} skeleton={<EditorSkeleton />}>
       {(course) => {
         const isEditable = course.hasDraft && (course.status === "draft" || course.status === "changes_requested");
         if (!isEditable) {

@@ -15,9 +15,10 @@ import { useCourse } from "@/features/courses/queries";
 import type { CourseDetail } from "@/lib/validations/course";
 
 import { DecisionPanel } from "./decision-panel";
+import { CourseReviewSkeleton } from "./review-skeleton";
 
 export function CourseReview({ id }: { id: string }) {
-  return <QueryView query={useCourse(id)}>{(course) => <Review course={course} />}</QueryView>;
+  return <QueryView query={useCourse(id)} skeleton={<CourseReviewSkeleton />}>{(course) => <Review course={course} />}</QueryView>;
 }
 
 function Review({ course }: { course: CourseDetail }) {

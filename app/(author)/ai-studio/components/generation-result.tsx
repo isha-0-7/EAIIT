@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Panel } from "@/components/design-system/panel";
 import { Notice } from "@/components/feedback/notice";
+import { PanelSkeleton } from "@/components/feedback/skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { CoursePreview } from "@/features/courses/components/course-preview";
@@ -20,7 +21,7 @@ export function GenerationResult({ job, courseId }: { job: AiJob; courseId: stri
   const submit = useSubmitCourse();
 
   return (
-    <QueryView query={useCourse(courseId)}>
+    <QueryView query={useCourse(courseId)} skeleton={<PanelSkeleton actions={2} />}>
       {(course) => {
         const isDraft = course.status === "draft" || course.status === "changes_requested";
         return (

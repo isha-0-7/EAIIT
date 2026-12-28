@@ -73,13 +73,14 @@ export function LessonNav({ data, selectedId, onSelect }: LessonNavProps) {
                   <span className="sr-only"> complete</span>
                 </span>
               </p>
-              <ul className="mt-1.5 space-y-1">
+              <ul className="mt-1.5 grid gap-1">
                 {module.lessons.map((lesson, l) => (
                   <LessonNavItem
                     key={lesson.id}
                     lesson={lesson}
                     isDone={completedLessonIds.includes(lesson.id)}
                     isSelected={lesson.id === selectedId}
+                    isFirst={l === 0}
                     isLast={l === module.lessons.length - 1}
                     onSelect={() => select(lesson.id)}
                   />

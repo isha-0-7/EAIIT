@@ -56,7 +56,7 @@ function CohortForm({ cohort, onDone }: { cohort: Cohort | undefined; onDone: ()
         }),
       )}
     >
-      <DrawerBody>
+      <DrawerBody className="flex flex-col">
         {save.isError ? <Notice tone="critical">{getErrorMessage(save.error)}</Notice> : null}
         {options && !options.courses.length ? (
           <Notice tone="warning" title="Your team has no courses yet">An administrator has to assign a course to your learners first.</Notice>

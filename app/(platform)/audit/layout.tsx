@@ -1,7 +1,15 @@
+import { TablePageSkeleton } from "@/components/feedback/page-skeletons";
 import { RequireRole } from "@/features/users/components/require-role";
 
 export default function AuditLayout({
   children,
 }: LayoutProps<"/audit">) {
-  return <RequireRole roles={["platform_admin", "tenant_admin"]}>{children}</RequireRole>;
+  return (
+    <RequireRole
+      roles={["platform_admin", "tenant_admin"]}
+      skeleton={<TablePageSkeleton filters={4} />}
+    >
+      {children}
+    </RequireRole>
+  );
 }

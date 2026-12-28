@@ -19,11 +19,12 @@ import { CourseActions } from "./course-actions";
 import { ResponsesTab } from "./responses/responses-tab";
 import { StatusNotice } from "./status-notice";
 import { VersionHistory } from "./version-history";
+import { CourseDetailsSkeleton } from "./courses-skeleton";
 
 const TABS = ["responses", "reviews", "versions", "details"];
 
 export function CourseDetails({ id }: { id: string }) {
-  return <QueryView query={useCourse(id)}>{(course) => <Details course={course} />}</QueryView>;
+  return <QueryView query={useCourse(id)} skeleton={<CourseDetailsSkeleton />}>{(course) => <Details course={course} />}</QueryView>;
 }
 
 function Details({ course }: { course: CourseDetail }) {

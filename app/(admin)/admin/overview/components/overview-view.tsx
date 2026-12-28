@@ -15,6 +15,7 @@ import { KpiGrid } from "./kpi-grid";
 import { OrganizationActivityPanel } from "./organization-activity-panel";
 import { PendingPanel } from "./pending-panel";
 import { TrendPanel } from "./trend-panel";
+import { OverviewSkeleton } from "./overview-skeleton";
 
 const COLUMNS = "grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]";
 
@@ -42,7 +43,7 @@ export function OverviewView() {
           canAssign ? "How training is going across your organization." : "How every customer organization is doing."
         }
       />
-      <QueryView query={query}>
+      <QueryView query={query} skeleton={<OverviewSkeleton />}>
         {(data) => (
           <div className="space-y-5">
             <div className={COLUMNS}>

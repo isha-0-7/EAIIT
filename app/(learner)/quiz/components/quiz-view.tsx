@@ -17,6 +17,7 @@ import { useQuiz } from "../data/queries";
 import { QuizAttempt } from "./quiz-attempt";
 import { QuizIntro } from "./quiz-intro";
 import { QuizResult } from "./quiz-result";
+import { QuizSkeleton } from "./quiz-skeleton";
 
 export function QuizView() {
   const id = useUrlState().get("assignment");
@@ -25,7 +26,7 @@ export function QuizView() {
 }
 
 function LoadedQuiz({ id }: { id: string }) {
-  return <QueryView query={useQuiz(id)}>{(quiz) => <Quiz quiz={quiz} />}</QueryView>;
+  return <QueryView query={useQuiz(id)} skeleton={<QuizSkeleton />}>{(quiz) => <Quiz quiz={quiz} />}</QueryView>;
 }
 
 type Step = { name: "intro" } | { name: "attempt"; key: string } | { name: "result"; result: AttemptResult };

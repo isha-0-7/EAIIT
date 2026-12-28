@@ -12,6 +12,8 @@ import { useCourses } from "@/features/courses/queries";
 import { formatRelative, plural } from "@/lib/utils/format";
 import type { CourseSummary } from "@/lib/validations/course";
 
+import { ReviewQueueSkeleton } from "./review-skeleton";
+
 const PAGE_SIZE = 50;
 
 export function ReviewQueue() {
@@ -21,7 +23,7 @@ export function ReviewQueue() {
   return (
     <>
       <PageHeader title="Review queue" description="Nothing reaches learners until a person has approved it." />
-      <QueryView query={waiting}>
+      <QueryView query={waiting} skeleton={<ReviewQueueSkeleton />}>
         {({ results }) => (
           <Panel flush title="Waiting for review" description="Oldest first">
             {results.length ? (

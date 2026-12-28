@@ -45,7 +45,7 @@ export function UserMenu({ session, placement }: UserMenuProps) {
           <ChevronsUpDown aria-hidden className="size-4 shrink-0 group-data-collapsed/sidebar:hidden" />
         </DropdownMenuTrigger>
       )}
-      <DropdownMenuContent side={placement === "header" ? "bottom" : "top"} align={placement === "header" ? "end" : "start"} className="w-64">
+      <DropdownMenuContent side={placement === "header" ? "bottom" : "top"} align={placement === "header" ? "end" : "start"} className={placement === "header" ? "w-56" : "w-(--anchor-width) min-w-52"}>
         <div className="px-2.5 py-2">
           <p className="font-semibold">{session.name}</p>
           <p className="truncate text-xs text-muted-foreground">{session.email}</p>
@@ -55,7 +55,10 @@ export function UserMenu({ session, placement }: UserMenuProps) {
           </p>
         </div>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="py-2" onClick={() => signOut.mutate()}>
+        <DropdownMenuItem
+          className="h-10 justify-center bg-button font-semibold text-button-foreground focus:bg-button-hover focus:text-button-foreground not-data-[variant=destructive]:focus:**:text-button-foreground"
+          onClick={() => signOut.mutate()}
+        >
           <LogOut /> Sign out
         </DropdownMenuItem>
       </DropdownMenuContent>

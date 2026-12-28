@@ -14,6 +14,7 @@ import { useUrlState } from "@/lib/utils/use-url-state";
 import { useCompletionReport } from "../queries";
 import { CompletionTable } from "./completion-table";
 import { ReportSummary } from "./report-summary";
+import { ReportSkeleton } from "./report-skeleton";
 
 interface ReportViewProps {
   description: string;
@@ -37,7 +38,7 @@ export function ReportView({ description }: ReportViewProps) {
         <DateFilter label="Due to" value={params.to} min={params.from} onChange={(to) => set({ to })} />
         <ClearFilters isVisible={isFiltered} onClear={() => set({ from: "", to: "", courseId: "" })} />
       </FilterBar>
-      <QueryView query={query}>
+      <QueryView query={query} skeleton={<ReportSkeleton />}>
         {(report) =>
           report.totals.assigned ? (
             <div className={cn("space-y-6 transition-opacity", query.isPlaceholderData && "opacity-60")}>

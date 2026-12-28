@@ -14,8 +14,8 @@ export default function SignInPage() {
       title="Sign in"
       description="Use the email address your organization invited."
       footer={
-        <Link href="/certificates?verify" className="font-medium text-primary-ink underline underline-offset-4">
-          Verify a certificate
+        <Link href="/certificates?verify" target="_blank" className="font-medium text-primary-ink underline underline-offset-4">
+          Verify a certificate<span className="sr-only"> (opens in a new tab)</span>
         </Link>
       }
     >

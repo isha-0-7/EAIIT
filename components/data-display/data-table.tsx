@@ -10,7 +10,7 @@ import {
 import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import { useMemo } from "react";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { TableSkeleton } from "@/components/feedback/skeletons";
 import { cn } from "@/lib/utils";
 import type { Paginated } from "@/lib/validations/common";
 
@@ -84,7 +84,13 @@ export function DataTable<T extends object>({
     manualSorting: true,
   });
 
-  if (!data) return <TableSkeleton columns={columns.length} />;
+  if (!data) {
+    return (
+      <div role="status" aria-label="Loading">
+        <TableSkeleton columns={columns.length} />
+      </div>
+    );
+  }
   if (!data.count) return empty;
 
   const byId = new Map(columns.map((column) => [column.id, column]));
@@ -183,19 +189,4 @@ function SortIcon({ active, descending }: { active: boolean; descending: boolean
   const Icon = active ? (descending ? ArrowDown : ArrowUp) : ChevronsUpDown;
 
   return <Icon aria-hidden className={cn("size-3.5", active ? "text-primary-ink" : "opacity-60")} />;
-}
-
-function TableSkeleton({ columns }: { columns: number }) {
-  return (
-    <div role="status" aria-label="Loading" className="divide-y border-t">
-      {Array.from({ length: 6 }, (_, row) => (
-        <div key={row} className="flex items-center gap-4 px-5 py-4">
-          <Skeleton className="size-9 rounded-full" />
-          {Array.from({ length: Math.min(columns - 1, 4) }, (_, i) => (
-            <Skeleton key={i} className={cn("h-4 flex-1", i > 1 && "hidden md:block")} />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
 }

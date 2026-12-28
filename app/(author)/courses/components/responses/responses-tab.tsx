@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Panel } from "@/components/design-system/panel";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { PanelSkeleton, RowsSkeleton } from "@/components/feedback/skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { Drawer, DrawerBody, DrawerHeader } from "@/components/layouts/drawer";
 import { ACTIVITY_TYPES } from "@/features/courses/activity-types";
@@ -43,7 +44,7 @@ export function ResponsesTab({ course }: { course: CourseDetail }) {
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <QueryView query={useResponses(course.id)}>
+    <QueryView query={useResponses(course.id)} skeleton={<PanelSkeleton><RowsSkeleton /></PanelSkeleton>}>
       {(responses) => {
         const groups = groupByActivity(course, responses);
         const open = groups.find((group) => group.lesson.id === openId);

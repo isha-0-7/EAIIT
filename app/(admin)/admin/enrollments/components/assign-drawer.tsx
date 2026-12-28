@@ -65,7 +65,7 @@ function AssignForm({ initialCourseId, courses, onDone }: AssignFormProps) {
         }),
       )}
     >
-      <DrawerBody>
+      <DrawerBody className="flex flex-col">
         {assign.isError ? <Notice tone="critical">{getErrorMessage(assign.error)}</Notice> : null}
         <Controller
           control={control}

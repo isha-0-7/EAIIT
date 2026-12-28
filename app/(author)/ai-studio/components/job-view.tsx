@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Panel } from "@/components/design-system/panel";
 import { Notice } from "@/components/feedback/notice";
+import { PanelSkeleton } from "@/components/feedback/skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { PageHeader } from "@/components/layouts/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { GenerationProgress } from "./generation-progress";
 import { GenerationResult } from "./generation-result";
 
 export function JobView({ id }: { id: string }) {
-  return <QueryView query={useAiJob(id)}>{(job) => <Job job={job} />}</QueryView>;
+  return <QueryView query={useAiJob(id)} skeleton={<PanelSkeleton />}>{(job) => <Job job={job} />}</QueryView>;
 }
 
 function Job({ job }: { job: AiJob }) {

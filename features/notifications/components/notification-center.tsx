@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { EmptyState } from "@/components/feedback/empty-state";
+import { RowsSkeleton } from "@/components/feedback/skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { formatRelative } from "@/lib/utils/format";
@@ -84,11 +84,7 @@ export function NotificationCenter() {
           <QueryView
             query={query}
             skeleton={
-              <div className="space-y-4 p-5">
-                {[0, 1, 2].map((i) => (
-                  <Skeleton key={i} className="h-16 rounded-xl" />
-                ))}
-              </div>
+              <div className="p-5"><RowsSkeleton rows={6} /></div>
             }
           >
             {(items) => {

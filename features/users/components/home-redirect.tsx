@@ -23,7 +23,7 @@ export function HomeRedirect() {
   return (
     <main className="grid min-h-dvh place-items-center">
       <h1 className="sr-only">EAIIT</h1>
-      {error ? <ErrorState error={error} onRetry={() => void refetch()} /> : <BrandMark className="size-12 animate-pulse" />}
+      {error ? <ErrorState error={error} onRetry={() => void refetch()} /> : <BrandMark className="size-28 animate-pulse sm:size-36" />}
     </main>
   );
 }

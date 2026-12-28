@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Panel } from "@/components/design-system/panel";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { CardGridSkeleton } from "@/components/feedback/skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { CardGrid } from "@/components/layouts/card-grid";
 import { PageHeader } from "@/components/layouts/page-header";
@@ -17,7 +18,7 @@ export function CertificateList() {
   return (
     <>
       <PageHeader title="Certificates" description="Courses you've passed. Anyone can check one by its ID." />
-      <QueryView query={useCertificates()}>
+      <QueryView query={useCertificates()} skeleton={<CardGridSkeleton count={4} />}>
         {(certificates) =>
           certificates.length ? (
             <CardGrid>

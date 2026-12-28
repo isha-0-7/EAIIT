@@ -9,22 +9,32 @@ export const NAV_ITEM =
   "flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50";
 export const NAV_ITEM_ACTIVE = "bg-button font-semibold text-button-foreground hover:bg-button";
 
+const LINE = "absolute left-5.5 w-0.5 -translate-x-1/2";
+
 interface LessonNavItemProps {
   lesson: LearnerLesson;
   isDone: boolean;
   isSelected: boolean;
-  /** The last one in its module has no line to the next. */
+  /** The line starts at the first one in a module and ends at the last. */
+  isFirst: boolean;
   isLast: boolean;
   onSelect: () => void;
 }
 
 /** One step on the line that joins a module's lessons. */
-export function LessonNavItem({ lesson, isDone, isSelected, isLast, onSelect }: LessonNavItemProps) {
+export function LessonNavItem({ lesson, isDone, isSelected, isFirst, isLast, onSelect }: LessonNavItemProps) {
   const { label, icon: Icon } = ACTIVITY_TYPES[lesson.activity.type];
 
   return (
     <li className="relative">
-      {isLast ? null : <span aria-hidden className={cn("absolute top-9 -bottom-2.5 left-5.5 w-0.5 -translate-x-1/2", isDone ? "bg-primary-strong" : "bg-track")} />}
+      {/* The line is dark on the list, and light where it crosses the selected row. */}
+      {isFirst ? null : <span aria-hidden className={cn(LINE, "top-0 h-2.5", isSelected ? "bg-button-foreground" : "bg-button")} />}
+      {isLast ? null : (
+        <>
+          <span aria-hidden className={cn(LINE, "top-9 bottom-0", isSelected ? "bg-button-foreground" : "bg-button")} />
+          <span aria-hidden className={cn(LINE, "top-full h-1 bg-button")} />
+        </>
+      )}
       <button type="button" aria-current={isSelected ? "page" : undefined} onClick={onSelect} className={cn(NAV_ITEM, isSelected && NAV_ITEM_ACTIVE)}>
         <span
           className={cn(

@@ -1,17 +1,32 @@
 import { cn } from "@/lib/utils";
 
 /**
- * An open book with an AI spark above it. It takes the theme's color.
- * `app/icon.svg` is the same drawing in yellow.
+ * An AI spark that wears a graduation cap. The tassel ends in a node, like a
+ * line on a circuit. It takes the theme's color. `app/icon.svg` is the same
+ * drawing in the default theme's colors.
  */
 export function BrandMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={cn("size-9 shrink-0", className)}>
-      <rect width="32" height="32" rx="10" className="fill-highlight" />
-      <path d="M15.2 15.6C12.7 13.9 9.7 13.3 6.7 13.4A1.2 1.2 0 0 0 5.5 14.6V23A1.2 1.2 0 0 0 6.7 24.2C9.8 24.1 12.7 24.8 15.2 26.5Z" className="fill-highlight-foreground" />
-      <path d="M16.8 15.6C19.3 13.9 22.3 13.3 25.3 13.4A1.2 1.2 0 0 1 26.5 14.6V23A1.2 1.2 0 0 1 25.3 24.2C22.2 24.1 19.3 24.8 16.8 26.5Z" className="fill-highlight-foreground" />
-      <path d="M16 3.2C16.6 6.5 17.7 7.6 21 8.2C17.7 8.8 16.6 9.9 16 13.2C15.4 9.9 14.3 8.8 11 8.2C14.3 7.6 15.4 6.5 16 3.2Z" className="fill-highlight-foreground" />
+      <rect width="32" height="32" rx="9" className="fill-highlight" />
+      <path d="M16 10.5C17 17.4 19 19.6 25 20.7C19 21.8 17 24 16 29.4C15 24 13 21.8 7 20.7C13 19.6 15 17.4 16 10.5Z" className="fill-highlight-foreground" />
+      {/* The outline in the background color keeps the cap apart from the spark. */}
+      <path d="M16 4.8 28.4 10.6 16 16.4 3.6 10.6Z" strokeWidth="3" strokeLinejoin="round" className="fill-highlight stroke-highlight" />
+      <path d="M16 4.8 28.4 10.6 16 16.4 3.6 10.6Z" strokeWidth="1" strokeLinejoin="round" className="fill-highlight-foreground stroke-highlight-foreground" />
+      <path d="M27.4 11V17" strokeWidth="1.5" strokeLinecap="round" className="fill-none stroke-highlight-foreground" />
+      <circle cx="27.4" cy="18.6" r="1.9" className="fill-highlight-foreground" />
     </svg>
+  );
+}
+
+export const FULL_NAME = "Enterprise AI Institute";
+
+/** Who makes the product. */
+export function MadeBy({ className }: { className?: string }) {
+  return (
+    <p className={cn("text-xs", className)}>
+      EAIIT by <span className="font-semibold">DTskill AI</span>
+    </p>
   );
 }
 
@@ -27,7 +42,7 @@ export function Brand({ className, detail }: BrandProps) {
       <BrandMark />
       <span className="min-w-0">
         <span className={cn("block font-heading font-bold tracking-tight", detail ? "text-xl leading-6" : "text-xl")}>EAIIT</span>
-        {detail ? <span className="block truncate text-sm font-normal text-sidebar-muted">{detail}</span> : null}
+        {detail ? <span className="block truncate text-sm font-normal">{detail}</span> : null}
       </span>
     </span>
   );

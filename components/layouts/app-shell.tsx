@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronLeft } from "lucide-react";
+import { ChevronsLeft } from "lucide-react";
 import Link from "next/link";
 import { Suspense, useState } from "react";
 
-import { Brand, BrandMark } from "@/components/design-system/brand-mark";
+import { Brand, BrandMark, MadeBy } from "@/components/design-system/brand-mark";
 import type { NavItem } from "@/components/navigation/nav-types";
 import { SidebarNav } from "@/components/navigation/sidebar-nav";
 import { TabBar } from "@/components/navigation/tab-bar";
@@ -50,10 +50,10 @@ export function AppShell({
         data-collapsed={isCollapsed || undefined}
         className={cn(
           "on-frame group/sidebar relative z-40 hidden shrink-0 flex-col pt-2.5 transition-[width] duration-200 lg:flex",
-          isCollapsed ? "w-18" : "w-60",
+          isCollapsed ? "w-18" : "w-66",
         )}
       >
-        <div className="flex h-16 shrink-0 items-center px-4.5">
+        <div className="flex h-16 shrink-0 items-center border-b border-sidebar-border px-4.5">
           <Link href={homeHref} aria-label="EAIIT home" className="min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary">
             {isCollapsed ? <BrandMark /> : <Brand detail={brandDetail} />}
           </Link>
@@ -62,20 +62,23 @@ export function AppShell({
           type="button"
           onClick={() => setIsCollapsed((value) => !value)}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="absolute top-18.5 -right-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-md border bg-card text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          // Whole pixels, so that the arrows sit exactly in the middle.
+          className="absolute top-[round(4.625rem,1px)] -right-[13px] grid size-[26px] -translate-y-1/2 place-items-center rounded-md border bg-card text-button outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <ChevronLeft aria-hidden className={cn("size-4 transition-transform", isCollapsed && "rotate-180")} />
+          <ChevronsLeft aria-hidden strokeWidth={2.5} className={cn("size-[16px] transition-transform", isCollapsed && "rotate-180")} />
         </button>
         <SidebarNav items={items} isCollapsed={isCollapsed} />
-        {footer ? <div className="shrink-0 p-3">{footer}</div> : null}
+        {footer ? <div className="shrink-0 p-3 pb-2">{footer}</div> : null}
+        {isCollapsed ? null : <MadeBy className="shrink-0 pb-3 text-center whitespace-nowrap" />}
       </aside>
 
       <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
-        <SheetContent side="left" className="on-frame bg-frame gap-0 text-sidebar-foreground data-[side=left]:border-r-0 [&_[data-slot=sheet-close]]:hover:bg-sidebar-accent [&_[data-slot=sheet-close]]:hover:text-sidebar-foreground">
-          <SheetTitle className="flex h-16 items-center px-4 text-inherit">
+        <SheetContent side="left" className="on-frame bg-frame gap-0 text-sidebar-foreground data-[side=left]:border-r-0 [&_[data-slot=sheet-close]]:border-sidebar-border [&_[data-slot=sheet-close]]:bg-transparent [&_[data-slot=sheet-close]]:hover:bg-sidebar-accent [&_[data-slot=sheet-close]]:hover:text-sidebar-foreground">
+          <SheetTitle className="flex h-16 shrink-0 items-center border-b border-sidebar-border px-4 text-inherit">
             <Brand detail={brandDetail} />
           </SheetTitle>
           <SidebarNav items={items} onNavigate={() => setIsMenuOpen(false)} />
+          <MadeBy className="shrink-0 px-6 py-4" />
         </SheetContent>
       </Sheet>
 

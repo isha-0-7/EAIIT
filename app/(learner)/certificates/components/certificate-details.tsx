@@ -15,10 +15,11 @@ import { copyText } from "@/lib/utils/copy-text";
 import { useCertificates } from "../data/queries";
 import { DownloadButton } from "./download-button";
 import { getVerifyUrl } from "./verify-url";
+import { CertificateSkeleton } from "./certificate-skeleton";
 
 export function CertificateDetails({ id }: { id: string }) {
   return (
-    <QueryView query={useCertificates()}>
+    <QueryView query={useCertificates()} skeleton={<CertificateSkeleton />}>
       {(certificates) => {
         const certificate = certificates.find((item) => item.id === id);
         if (!certificate) {

@@ -10,9 +10,9 @@ import "./globals.css";
 const font = Onest({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "EAIIT", template: "%s | EAIIT" },
+  title: { default: "EAIIT, Enterprise AI Institute", template: "%s | EAIIT" },
   description:
-    "Turn approved documents into reviewed courses, and see who has completed them.",
+    "The Enterprise AI Institute by DTskill AI. Take your courses, pass the quiz and earn certificates.",
 };
 
 export const viewport: Viewport = {

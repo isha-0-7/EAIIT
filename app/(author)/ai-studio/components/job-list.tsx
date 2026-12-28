@@ -5,7 +5,7 @@ import { FileText } from "lucide-react";
 import { Panel } from "@/components/design-system/panel";
 import { StatusBadge, type Tone } from "@/components/design-system/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
-import { Skeleton } from "@/components/ui/skeleton";
+import { RowsSkeleton } from "@/components/feedback/skeletons";
 import { formatRelative } from "@/lib/utils/format";
 import type { AiJob } from "@/lib/validations/ai";
 
@@ -24,7 +24,7 @@ export function JobList({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <Panel title="Recent drafts" flush>
       {!data ? (
-        <Skeleton className="m-4 h-24" />
+        <div className="p-4 pt-1 sm:px-5"><RowsSkeleton rows={3} /></div>
       ) : data.length ? (
         <ul className="divide-y border-t">
           {data.slice(0, LIMIT).map((job) => (

@@ -11,6 +11,7 @@ import { useUrlState } from "@/lib/utils/use-url-state";
 
 import { usePlayer } from "../data/queries";
 import { Player } from "./player";
+import { PlayerSkeleton } from "./player-skeleton";
 
 export function PlayerView() {
   const id = useUrlState().get("assignment");
@@ -19,7 +20,7 @@ export function PlayerView() {
 }
 
 function LoadedPlayer({ id }: { id: string }) {
-  return <QueryView query={usePlayer(id)}>{(data) => <Player data={data} />}</QueryView>;
+  return <QueryView query={usePlayer(id)} skeleton={<PlayerSkeleton />}>{(data) => <Player data={data} />}</QueryView>;
 }
 
 function NoCourse() {

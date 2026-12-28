@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Panel } from "@/components/design-system/panel";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { CardGridSkeleton } from "@/components/feedback/skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { CardGrid } from "@/components/layouts/card-grid";
 import { PageHeader } from "@/components/layouts/page-header";
@@ -25,7 +26,7 @@ export function CohortList() {
   return (
     <>
       <PageHeader title="Cohorts" description="Groups of your team who take a course together." actions={createButton} />
-      <QueryView query={useCohorts()}>
+      <QueryView query={useCohorts()} skeleton={<CardGridSkeleton count={4} />}>
         {(cohorts) =>
           cohorts.length ? (
             <CardGrid>

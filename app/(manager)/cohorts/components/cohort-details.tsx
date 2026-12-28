@@ -19,10 +19,11 @@ import { useCohorts, useDeleteCohort } from "../data/queries";
 import { CohortDrawer } from "./cohort-drawer";
 import { MemberList } from "./member-list";
 import { SessionList } from "./session-list";
+import { CohortDetailsSkeleton } from "./cohort-skeleton";
 
 export function CohortDetails({ id }: { id: string }) {
   return (
-    <QueryView query={useCohorts()}>
+    <QueryView query={useCohorts()} skeleton={<CohortDetailsSkeleton />}>
       {(cohorts) => {
         const cohort = cohorts.find((item) => item.id === id);
 

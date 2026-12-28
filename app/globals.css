@@ -18,6 +18,7 @@
   --color-primary-hover: var(--primary-hover);
   --color-button: var(--button);
   --color-button-hover: var(--button-hover);
+  --color-frame-card: var(--frame-card);
   --color-button-foreground: var(--button-foreground);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
@@ -58,7 +59,6 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-end: var(--sidebar-end);
   --color-sidebar-active: var(--sidebar-active);
-  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -79,7 +79,7 @@
   color-scheme: light;
   --radius: 0.75rem;
 
-  /* What a theme sets. */
+  /* What a theme sets. `--frame-card` is a lighter shade of the sidebar, for cards that lie on it. */
   --primary-foreground: #ffffff;
   --sidebar-active: #ffd02f;
   --sidebar-active-foreground: #1c1a35;
@@ -99,7 +99,7 @@
   --primary-ink: color-mix(in oklab, var(--primary) 82%, black);
   /* Filled buttons and selected tabs: as deep as the sidebar. */
   --button: var(--sidebar-end);
-  --button-hover: var(--sidebar);
+  --button-hover: color-mix(in oklab, var(--sidebar-end) 62%, var(--primary));
   --button-foreground: #ffffff;
   /* For thin lines and bars, which need more contrast than a button. */
   --primary-strong: var(--primary);
@@ -137,8 +137,6 @@
   /* The edge and glow of a card under the pointer: the theme's dark shade. */
   --pop: var(--primary-ink);
   --page-edge: transparent;
-  /* The shine on the current page's button in the sidebar. */
-  --glass-shine: rgb(255 255 255 / 55%);
   --sidebar-foreground: #ffffff;
   --sidebar-muted: #ffffff;
   --sidebar-primary: #ffffff;
@@ -168,8 +166,9 @@
   --sidebar-end: #3b2f25;
   --sidebar-active: #ffb84a;
   --sidebar-active-foreground: #2b1c07;
-  --chart-1: #b86a00;
-  --chart-2: #3f6fb0;
+  --frame-card: #745223;
+  --chart-1: #6a3a00;
+  --chart-2: #d57d0b;
   --cover-hue: 58;
   --cover-spread: 0.7;
 }
@@ -188,8 +187,9 @@
   --sidebar-end: #1b3650;
   --sidebar-active: #63dcc7;
   --sidebar-active-foreground: #0c2233;
-  --chart-1: #0a8f78;
-  --chart-2: #4a63d8;
+  --frame-card: #1d6169;
+  --chart-1: #005546;
+  --chart-2: #0da389;
   --cover-hue: 200;
   --cover-spread: 0.9;
 }
@@ -205,8 +205,9 @@
   --sidebar-accent: color-mix(in oklab, var(--sidebar-active) 16%, transparent);
   --sidebar-active: #ff9db1;
   --sidebar-active-foreground: #3a0715;
-  --chart-1: #d81b47;
-  --chart-2: #2f7fc0;
+  --frame-card: #a43449;
+  --chart-1: #890127;
+  --chart-2: #ff546b;
   --cover-hue: 14;
   --cover-spread: 0.65;
 }
@@ -219,8 +220,9 @@
   --sidebar-end: #134233;
   --sidebar-active: #6fe0b0;
   --sidebar-active-foreground: #05281c;
-  --chart-1: #0b7d5a;
-  --chart-2: #8a5cd6;
+  --frame-card: #20634b;
+  --chart-1: #02553c;
+  --chart-2: #33a47b;
   --cover-hue: 162;
   --cover-spread: 0.65;
   --primary-soft: #d8f3e6;
@@ -240,8 +242,9 @@
   --sidebar-end: #6a2c10;
   --sidebar-active: #ff9350;
   --sidebar-active-foreground: #2e1003;
-  --chart-1: #d9540b;
-  --chart-2: #3f6fb0;
+  --frame-card: #9b4111;
+  --chart-1: #7a2a00;
+  --chart-2: #f86212;
   --cover-hue: 42;
   --cover-spread: 0.6;
 }
@@ -254,8 +257,9 @@
   --sidebar-end: #3b2768;
   --sidebar-active: #c0a6ff;
   --sidebar-active-foreground: #1f1142;
-  --chart-1: #7043d6;
-  --chart-2: #0891a8;
+  --frame-card: #6449ab;
+  --chart-1: #5112ad;
+  --chart-2: #9a7cfe;
   --cover-hue: 298;
   --primary-soft: #ece4ff;
 }
@@ -277,6 +281,7 @@
   /* A deep button would vanish on a dark page. */
   --button: var(--primary);
   --button-hover: var(--primary-hover);
+  --frame-card: color-mix(in oklab, var(--sidebar-end) 76%, var(--primary));
   --button-foreground: var(--primary-foreground);
   --primary-soft: color-mix(in oklab, var(--primary) 18%, transparent);
   --primary-ink: color-mix(in oklab, var(--primary) 62%, white);
@@ -307,12 +312,10 @@
   --sidebar-end: color-mix(in oklab, var(--tint) 16%, #090a0d);
   --sidebar-accent: color-mix(in oklab, var(--primary) 16%, transparent);
   --sidebar-active: color-mix(in oklab, var(--primary) 24%, var(--sidebar));
-  --sidebar-active-foreground: var(--primary-ink);
   --sidebar-mark: var(--primary);
   --sidebar-mark-foreground: var(--primary-foreground);
   --pop: var(--primary);
   --page-edge: var(--border);
-  --glass-shine: rgb(255 255 255 / 20%);
 
   --gloss: rgb(255 255 255 / 9%);
   --gloss-edge: rgb(255 255 255 / 14%);
@@ -329,8 +332,8 @@
   --primary: #5b96ff;
   --primary-foreground: #071330;
   --primary-hover: #7aaaff;
-  --chart-1: #4a85f2;
-  --chart-2: #d8629a;
+  --chart-1: #aeccff;
+  --chart-2: #2962cc;
   --cover-hue: 258;
   --cover-spread: 0.9;
 }
@@ -346,8 +349,8 @@
   --primary: #ffb84a;
   --primary-foreground: #2b1c07;
   --primary-hover: #ffc76e;
-  --chart-1: #c98a10;
-  --chart-2: #5b8fe0;
+  --chart-1: #ffbd56;
+  --chart-2: #895c00;
   --cover-hue: 58;
   --cover-spread: 0.7;
 }
@@ -363,8 +366,8 @@
   --primary: #2fcfb4;
   --primary-foreground: #04231d;
   --primary-hover: #55dcc5;
-  --chart-1: #1fa58a;
-  --chart-2: #7a80ec;
+  --chart-1: #6de3c6;
+  --chart-2: #007661;
   --cover-hue: 200;
   --cover-spread: 0.9;
 }
@@ -380,8 +383,8 @@
   --primary: #ff6685;
   --primary-foreground: #31060f;
   --primary-hover: #ff8099;
-  --chart-1: #e8507a;
-  --chart-2: #4a90d0;
+  --chart-1: #feb3c0;
+  --chart-2: #be2458;
   --cover-hue: 14;
   --cover-spread: 0.65;
 }
@@ -397,8 +400,8 @@
   --primary: #52d983;
   --primary-foreground: #052312;
   --primary-hover: #74e39c;
-  --chart-1: #2aa85a;
-  --chart-2: #9a7ae8;
+  --chart-1: #73e795;
+  --chart-2: #007638;
   --cover-hue: 155;
   --cover-spread: 0.65;
 }
@@ -414,8 +417,8 @@
   --primary: #ab8fff;
   --primary-foreground: #1b0f3d;
   --primary-hover: #bda8ff;
-  --chart-1: #8f68f2;
-  --chart-2: #1f9fb0;
+  --chart-1: #ccc1ff;
+  --chart-2: #7348d0;
   --cover-hue: 298;
   --cover-spread: 0.9;
 }
@@ -431,8 +434,8 @@
   --primary: #e9e9ed;
   --primary-foreground: #17171a;
   --primary-hover: #cfcfd6;
-  --chart-1: #5b9df0;
-  --chart-2: #d0699c;
+  --chart-1: #c9cbcd;
+  --chart-2: #646668;
   --cover-hue: 265;
   --cover-spread: 0.9;
   --cover-chroma: 0.3;
@@ -492,7 +495,14 @@
     min-height: 100dvh;
   }
 
-  /* Only the content area scrolls, whatever an extension or a popup adds to the page. */
+  /* The page doesn't bounce or pull to refresh at its ends. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
+  /* Only the content area scrolls, whatever an extension or a popup adds to the page.
+     Not on the sign-in pages: those have to scroll on small screens. */
   html:has([data-app-shell]),
   html:has([data-app-shell]) body {
     height: 100%;
@@ -582,14 +592,12 @@
   color: var(--sidebar-foreground);
 }
 
-/* The current page in the sidebar: glass in the theme's color, with a bright top edge. */
-@utility glass-active {
-  border: 1px solid color-mix(in oklab, var(--sidebar-active) 72%, white);
-  background-color: var(--sidebar-active);
-  background-image: linear-gradient(180deg, var(--glass-shine), color-mix(in oklab, var(--glass-shine) 25%, transparent) 50%, transparent 51%);
-  box-shadow:
-    inset 0 1px 0 var(--glass-shine),
-    0 6px 16px -6px color-mix(in oklab, var(--sidebar-active) 65%, transparent);
+/* The selected option on a dark bar, in the sidebar and in toggles. The sidebar adds an edge in the theme's color. */
+@utility nav-current {
+  background-color: color-mix(in oklab, color-mix(in oklab, var(--sidebar-mark) 40%, white) 18%, transparent);
+}
+@utility nav-edge {
+  box-shadow: inset 3px 0 0 var(--sidebar-mark);
 }
 
 /* Lesson content, in the editor and in the player. */

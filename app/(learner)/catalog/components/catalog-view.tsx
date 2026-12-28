@@ -8,6 +8,7 @@ import { LessonTrack } from "@/components/design-system/lesson-track";
 import { Panel } from "@/components/design-system/panel";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
+import { CardGridSkeleton } from "@/components/feedback/skeletons";
 import { QueryView } from "@/components/feedback/query-view";
 import { CardGrid } from "@/components/layouts/card-grid";
 import { PageHeader } from "@/components/layouts/page-header";
@@ -38,7 +39,7 @@ export function CatalogView() {
         <SelectFilter label="Category" allLabel="All categories" options={CATEGORIES} value={category} onChange={(value) => set({ category: value })} />
         <ClearFilters isVisible={Boolean(search || category)} onClear={() => set({ search: "", category: "" })} />
       </FilterBar>
-      <QueryView query={query}>
+      <QueryView query={query} skeleton={<CardGridSkeleton />}>
         {(all) => {
           const courses = all
             .filter((course) => !category || course.category === category)

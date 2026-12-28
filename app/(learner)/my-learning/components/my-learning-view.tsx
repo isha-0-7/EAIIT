@@ -13,6 +13,8 @@ import { AssignmentCard } from "@/features/learning/components/assignment-card";
 import { useMyAssignments } from "@/features/learning/queries";
 import { useUrlState } from "@/lib/utils/use-url-state";
 
+import { MyLearningSkeleton } from "./my-learning-skeleton";
+
 const TABS = [
   { value: "todo", label: "To do", empty: "Nothing to do. You've finished everything assigned to you." },
   { value: "in_progress", label: "In progress", empty: "You haven't started a course yet." },
@@ -27,7 +29,7 @@ export function MyLearningView() {
   return (
     <>
       <PageHeader title="My learning" description="Every course assigned to you, in order of due date." />
-      <QueryView query={query}>
+      <QueryView query={query} skeleton={<MyLearningSkeleton />}>
         {(assignments) => {
           const groups = {
             todo: assignments.filter((row) => row.status !== "completed"),

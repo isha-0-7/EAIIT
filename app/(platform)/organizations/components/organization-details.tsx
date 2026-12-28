@@ -20,9 +20,10 @@ import type { OrganizationDetail } from "@/lib/validations/organization";
 
 import { useOrganization, useSetOrganizationActive } from "../data/queries";
 import { OrganizationForm } from "./organization-form";
+import { OrganizationSkeleton } from "./organization-skeleton";
 
 export function OrganizationDetails({ id }: { id: string }) {
-  return <QueryView query={useOrganization(id)}>{(org) => <Details org={org} />}</QueryView>;
+  return <QueryView query={useOrganization(id)} skeleton={<OrganizationSkeleton />}>{(org) => <Details org={org} />}</QueryView>;
 }
 
 function Details({ org }: { org: OrganizationDetail }) {

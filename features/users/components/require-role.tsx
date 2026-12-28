@@ -3,15 +3,13 @@
 import { ShieldX } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useSyncExternalStore } from "react";
 
 import { Panel } from "@/components/design-system/panel";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
-import { CardGridSkeleton } from "@/components/feedback/query-view";
 import { PageBody } from "@/components/layouts/page-body";
 import { buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { hasAnyRole, ROLE_HOME, type Role } from "@/lib/auth/role-guards";
 import type { Session } from "@/lib/auth/session";
 
@@ -20,6 +18,10 @@ import { useSession } from "../queries";
 
 interface RequireRoleProps {
   roles: readonly Role[];
+  /** The page's layout, shown until the session and the page are ready. */
+  skeleton: React.ReactNode;
+  /** The layout to show instead when the address has this parameter, such as `?course=`. */
+  detail?: { param: string; skeleton: React.ReactNode };
   children: React.ReactNode;
 }
 
@@ -27,11 +29,13 @@ interface RequireRoleProps {
  * Shows a page only to the roles that may open it. This keeps the interface
  * tidy; the backend still checks every request.
  */
-export function RequireRole({ roles, children }: RequireRoleProps) {
+export function RequireRole({ roles, skeleton, detail, children }: RequireRoleProps) {
   const session = useSession();
   const pathname = usePathname();
   const router = useRouter();
   const isSignedOut = session.data === null;
+  const isDetail = useHasParam(detail?.param);
+  const loading = <PageSkeleton>{isDetail && detail ? detail.skeleton : skeleton}</PageSkeleton>;
 
   useEffect(() => {
     if (!isSignedOut) return;
@@ -48,21 +52,28 @@ export function RequireRole({ roles, children }: RequireRoleProps) {
       </PageBody>
     );
   }
-  if (!session.data) return <PageSkeleton />;
+  if (!session.data) return loading;
   if (!hasAnyRole(session.data, roles)) return <NoAccess session={session.data} path={pathname} />;
 
-  return <Suspense fallback={<PageSkeleton />}>{children}</Suspense>;
+  return <Suspense fallback={loading}>{children}</Suspense>;
 }
 
-function PageSkeleton() {
+const subscribeToNothing = () => () => undefined;
+
+/** Reads the address itself, because `useSearchParams` would suspend the skeleton too. */
+function useHasParam(name: string | undefined) {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => name !== undefined && new URLSearchParams(window.location.search).has(name),
+    () => false,
+  );
+}
+
+function PageSkeleton({ children }: { children: React.ReactNode }) {
   return (
     <PageBody>
-      <div role="status" aria-label="Loading page" className="space-y-6">
-        <div className="space-y-2">
-          <Skeleton className="h-9 w-56" />
-          <Skeleton className="h-5 w-80 max-w-full" />
-        </div>
-        <CardGridSkeleton />
+      <div role="status" aria-label="Loading page" className="space-y-5">
+        {children}
       </div>
     </PageBody>
   );

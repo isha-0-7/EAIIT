@@ -6,7 +6,7 @@ import { signIn } from "./helpers";
 
 for (const theme of ["Rose Quartz", "Graphite"]) {
   test(`the ${theme} theme stays after a reload`, async ({ page }) => {
-    await page.goto("/sign-in");
+    await signIn(page, "learner");
     await page.getByRole("button", { name: "Change theme" }).click();
     await page.getByRole("menuitemradio", { name: theme }).click();
     await page.reload();
@@ -95,6 +95,16 @@ test("filter menus show the full text of every choice", async ({ page }) => {
     return popup.scrollWidth - popup.clientWidth;
   });
   expect(list).toBe(0);
+});
+
+test("the sign-in page opens the certificate check in a new tab", async ({ page }) => {
+  await page.goto("/sign-in");
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "Verify a certificate" }).click();
+  const tab = await opened;
+
+  await expect(tab.getByRole("heading", { name: "Check a certificate" })).toBeVisible();
+  await expect(page).toHaveURL(/sign-in/);
 });
 
 test("browsers with the retired Glass theme saved get Midnight", async ({ page }) => {
