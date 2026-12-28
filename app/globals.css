@@ -6,7 +6,7 @@
 
 @theme inline {
   --font-sans: var(--font-body);
-  --font-heading: var(--font-display);
+  --font-heading: var(--font-body);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -19,6 +19,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
   --color-primary-ink: var(--primary-ink);
+  --color-primary-strong: var(--primary-strong);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -26,6 +27,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-field: var(--field);
   --color-track: var(--track);
 
@@ -43,9 +46,6 @@
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -64,115 +64,196 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 
-  --background: #f3f6f9;
-  --foreground: #12263d;
+  --background: #fbfafd;
+  --foreground: #1d1829;
   --card: #ffffff;
-  --card-foreground: #12263d;
+  --card-foreground: #1d1829;
   --popover: #ffffff;
-  --popover-foreground: #12263d;
-  --primary: #0b7a71;
-  --primary-hover: #08655e;
-  --primary-foreground: #ffffff;
-  --primary-soft: #dff3f0;
-  --primary-ink: #08655e;
-  --secondary: #e8eef4;
-  --secondary-foreground: #1c3550;
-  --muted: #edf2f6;
-  --muted-foreground: #50647a;
-  --accent: #e8eff5;
-  --accent-foreground: #12263d;
-  --destructive: #b3263a;
+  --popover-foreground: #1d1829;
+  --primary: #ffcf3d;
+  --primary-hover: #f7bf14;
+  --primary-foreground: #2a1a4d;
+  --primary-soft: #ffefb5;
+  --primary-ink: #4b3391;
+  /* For thin lines and bars, which need more contrast than a button. */
+  --primary-strong: #35215f;
+  /* Colors the area around the page. */
+  --tint: #6a4fd0;
+  --secondary: #ebe8f2;
+  --secondary-foreground: #332b45;
+  --muted: #f1eff6;
+  --muted-foreground: #625b73;
+  --accent: #f0edf7;
+  --accent-foreground: #1d1829;
+  --destructive: #b8233c;
+  /* The marker pen: shows where you are. */
+  --highlight: var(--primary);
+  --highlight-foreground: var(--primary-foreground);
   --field: #ffffff;
-  --track: #d9e3ec;
+  --track: #dfdaea;
 
-  --success: #11724a;
-  --success-soft: #dcf4e7;
-  --warning: #8a5300;
-  --warning-soft: #fdefd3;
-  --critical: #b3263a;
-  --critical-soft: #fde4e6;
+  --success: #11704a;
+  --success-soft: #dbf4e6;
+  --warning: #9c3f00;
+  --warning-soft: #ffe5d3;
+  --critical: #b8233c;
+  --critical-soft: #fde3e7;
   --info: #23599f;
-  --info-soft: #e1ecfa;
+  --info-soft: #e0ebfa;
 
-  --border: #dbe4ec;
-  --input: #8b9db0;
-  --ring: #0d9488;
-  --chart-1: #0d9488;
-  --chart-2: #d97706;
-  --chart-3: #6d5ae0;
-  --chart-4: #db4b7a;
-  --chart-5: #2f7fd6;
+  --border: #e6e2ee;
+  --input: #8d859f;
+  --ring: #a87900;
+  --chart-1: #6a4fd0;
+  --chart-2: #c07d00;
 
-  --sidebar: #0d1f35;
-  --sidebar-foreground: #dbe6f2;
-  --sidebar-muted: #93a9c1;
-  --sidebar-primary: #35c9b8;
-  --sidebar-accent: #1a3350;
-  --sidebar-border: #1d344f;
+  --sidebar: color-mix(in oklab, var(--tint) 9%, #f3f1f5);
+  --sidebar-foreground: #1d1829;
+  --sidebar-muted: #5c556d;
+  --sidebar-primary: var(--primary-strong);
+  --sidebar-accent: color-mix(in oklab, var(--tint) 17%, #f0eef3);
+  --sidebar-border: color-mix(in oklab, var(--tint) 20%, #e8e5ec);
 
-  --surface-shadow: 0 1px 2px rgb(18 38 61 / 5%), 0 6px 20px -12px rgb(18 38 61 / 16%);
-  --header: #ffffff;
+  --surface-shadow: none;
+  --header: #fbfafd;
   /* The shine on badges, icon tiles and main buttons. */
   --gloss: rgb(255 255 255 / 75%);
   --gloss-edge: rgb(255 255 255 / 85%);
 }
 
-/* Near-black, with thin borders and tinted badges. */
+/* Aubergine layers. The marker color also takes over the main buttons. */
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --background: #08090c;
-  --foreground: #e8eaee;
-  --card: #10141c;
-  --card-foreground: #e8eaee;
-  --popover: #141922;
-  --popover-foreground: #e8eaee;
-  --primary: #0d8276;
-  --primary-hover: #0f9486;
-  --primary-foreground: #ffffff;
-  --primary-soft: rgb(45 212 191 / 13%);
-  --primary-ink: #4fdccb;
-  --secondary: #1b202b;
-  --secondary-foreground: #dfe3ea;
-  --muted: #171c26;
-  --muted-foreground: #929bab;
-  --accent: #1a202b;
-  --accent-foreground: #f3f5f8;
-  --destructive: #fb7185;
-  --field: #0c0f15;
-  --track: #262d3a;
+  --background: #1b1724;
+  --foreground: #f0edf6;
+  --card: #241f30;
+  --card-foreground: #f0edf6;
+  --popover: #2a2438;
+  --popover-foreground: #f0edf6;
+  --primary: #ffcf3d;
+  --primary-hover: color-mix(in oklab, var(--primary) 78%, white);
+  --primary-foreground: #1d1829;
+  --primary-strong: var(--primary);
+  --primary-soft: color-mix(in oklab, var(--primary) 16%, transparent);
+  --primary-ink: color-mix(in oklab, var(--primary) 78%, white);
+  --secondary: #352e45;
+  --secondary-foreground: #e6e1f0;
+  --muted: #2d273b;
+  --muted-foreground: #aca4be;
+  --accent: #312a40;
+  --accent-foreground: #f6f4fa;
+  --destructive: #ff8095;
+  --field: #1e1a29;
+  --track: #403852;
 
-  --success: #4ade80;
-  --success-soft: rgb(34 197 94 / 14%);
-  --warning: #fbbf24;
-  --warning-soft: rgb(245 158 11 / 15%);
-  --critical: #fb7185;
-  --critical-soft: rgb(244 63 94 / 15%);
-  --info: #7cb5fb;
-  --info-soft: rgb(59 130 246 / 16%);
+  --success: #5fdc9a;
+  --success-soft: rgb(52 211 153 / 14%);
+  --warning: #ffa564;
+  --warning-soft: rgb(255 140 66 / 16%);
+  --critical: #ff8095;
+  --critical-soft: rgb(255 90 115 / 16%);
+  --info: #8fc0ff;
+  --info-soft: rgb(96 165 250 / 16%);
 
-  --border: #1f2530;
-  --input: #5d6677;
-  --ring: #2dd4bf;
-  --chart-1: #17a394;
-  --chart-2: #c97a16;
-  --chart-3: #8b7bf0;
-  --chart-4: #dd5a86;
-  --chart-5: #3f8fe0;
+  --border: #383148;
+  --input: #7b7291;
+  --ring: var(--primary);
+  --chart-1: #9a83f0;
+  --chart-2: #c98a10;
 
-  --sidebar: #0e1117;
-  --sidebar-foreground: #f3f5f8;
-  --sidebar-muted: #99a2b2;
-  --sidebar-primary: #2dd4bf;
-  --sidebar-accent: rgb(45 212 191 / 12%);
-  --sidebar-border: #1f2530;
+  --sidebar: #120f19;
+  --sidebar-foreground: #f0edf6;
+  --sidebar-muted: #a49cb6;
+  --sidebar-primary: #f0edf6;
+  --sidebar-accent: #251f32;
+  --sidebar-border: #2c2539;
 
   --surface-shadow: none;
-  --header: #0e1117;
+  --header: #1b1724;
   --gloss: rgb(255 255 255 / 9%);
   --gloss-edge: rgb(255 255 255 / 14%);
+}
+
+/*
+ * Colors that people can choose. Yellow is the default, set above.
+ * `lib/constants/themes.ts` lists them for the menu.
+ */
+html:not([data-theme="dark"])[data-color="purple"] {
+  --primary: #6a45d9;
+  --primary-hover: #5836bf;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ebe4ff;
+  --primary-ink: #5230b5;
+  --primary-strong: #6a45d9;
+  --tint: #6a45d9;
+  --ring: #6a45d9;
+}
+
+[data-theme="dark"][data-color="purple"] {
+  --primary: #ab92fb;
+}
+
+html:not([data-theme="dark"])[data-color="blue"] {
+  --primary: #1f66e0;
+  --primary-hover: #1853bd;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e0ebff;
+  --primary-ink: #1a50b0;
+  --primary-strong: #1f66e0;
+  --tint: #1f66e0;
+  --ring: #1f66e0;
+}
+
+[data-theme="dark"][data-color="blue"] {
+  --primary: #7fb0ff;
+}
+
+html:not([data-theme="dark"])[data-color="green"] {
+  --primary: #12805a;
+  --primary-hover: #0d6a4a;
+  --primary-foreground: #ffffff;
+  --primary-soft: #d9f5e8;
+  --primary-ink: #0e6848;
+  --primary-strong: #12805a;
+  --tint: #12805a;
+  --ring: #12805a;
+}
+
+[data-theme="dark"][data-color="green"] {
+  --primary: #4fd69c;
+}
+
+html:not([data-theme="dark"])[data-color="orange"] {
+  --primary: #c2500a;
+  --primary-hover: #a34207;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ffe8d6;
+  --primary-ink: #953c05;
+  --primary-strong: #c2500a;
+  --tint: #c2500a;
+  --ring: #c2500a;
+}
+
+[data-theme="dark"][data-color="orange"] {
+  --primary: #ff9d5c;
+}
+
+html:not([data-theme="dark"])[data-color="pink"] {
+  --primary: #c9287a;
+  --primary-hover: #a91f66;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ffe1ef;
+  --primary-ink: #a01c5f;
+  --primary-strong: #c9287a;
+  --tint: #c9287a;
+  --ring: #c9287a;
+}
+
+[data-theme="dark"][data-color="pink"] {
+  --primary: #ff8fc0;
 }
 
 @layer base {
@@ -219,9 +300,22 @@
     }
   }
 
+  ::selection {
+    background: var(--highlight);
+    color: var(--highlight-foreground);
+  }
+
   body {
     @apply bg-background text-foreground;
     min-height: 100dvh;
+  }
+
+  /* Only the content area scrolls, whatever an extension or a popup adds to the page. */
+  html:has([data-app-shell]),
+  html:has([data-app-shell]) body {
+    height: 100%;
+    min-height: 0;
+    overflow: clip;
   }
 
   h1,
@@ -295,7 +389,7 @@
     margin-top: 0.375rem;
   }
   li::marker {
-    color: var(--primary);
+    color: var(--primary-strong);
     font-weight: 600;
   }
   a {
@@ -304,7 +398,7 @@
     text-underline-offset: 3px;
   }
   blockquote {
-    border-left: 3px solid var(--primary);
+    border-left: 4px solid var(--highlight);
     padding-left: 1rem;
     font-size: 1.0625rem;
     color: var(--muted-foreground);

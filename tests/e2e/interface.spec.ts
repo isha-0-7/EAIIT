@@ -7,7 +7,7 @@ import { signIn } from "./helpers";
 for (const theme of ["Light", "Dark"]) {
   test(`the ${theme} theme stays after a reload`, async ({ page }) => {
     await page.goto("/sign-in");
-    await page.getByRole("button", { name: "Change theme" }).click();
+    await page.getByRole("button", { name: "Change theme and color" }).click();
     await page.getByRole("menuitemradio", { name: theme }).click();
     await page.reload();
 
@@ -57,7 +57,8 @@ test("the title sits in the navbar, and only the content below it scrolls", asyn
 
   await main.evaluate((element) => element.scrollTo(0, 200));
   expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBe(0);
-  expect((await main.boundingBox())?.y).toBe((await navbar.boundingBox())?.height);
+  const bar = await navbar.boundingBox();
+  expect((await main.boundingBox())?.y).toBeCloseTo((bar?.y ?? 0) + (bar?.height ?? 0), 0);
 
   await page.getByRole("link", { name: "People" }).click();
   await expect(navbar.getByRole("heading", { level: 1, name: "People" })).toBeVisible();
@@ -134,4 +135,28 @@ test("the sidebar collapses to icons that keep their names", async ({ page }) =>
   await expect(page).toHaveURL(/admin\/people/);
   await sidebar.getByRole("button", { name: "Your account" }).click();
   await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+});
+
+test("the chosen color reaches the main buttons, and stays after a reload", async ({ page }) => {
+  await signIn(page, "tenant_admin");
+  const button = page.getByRole("link", { name: "Assign a course" });
+  const background = () => button.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await expect.poll(background).toBe("rgb(255, 207, 61)");
+
+  await page.getByRole("button", { name: "Change theme and color" }).click();
+  await page.getByRole("menuitemradio", { name: "Blue" }).click();
+  await expect.poll(background).toBe("rgb(31, 102, 224)");
+  await page.reload();
+  await expect.poll(background).toBe("rgb(31, 102, 224)");
+});
+
+test("the page around the app never scrolls", async ({ page }) => {
+  await signIn(page, "learner");
+  const scrolled = await page.evaluate(() => {
+    // Browser extensions and developer tools can add elements like this one.
+    document.body.append(Object.assign(document.createElement("div"), { style: "height: 300px" }));
+    window.scrollTo(0, 300);
+    return [window.scrollY, document.querySelector("[data-app-shell]")?.getBoundingClientRect().top];
+  });
+  expect(scrolled).toEqual([0, 0]);
 });

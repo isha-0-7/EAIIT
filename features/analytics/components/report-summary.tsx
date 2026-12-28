@@ -1,6 +1,6 @@
 import { CircleCheck, Clock, ListChecks, Timer } from "lucide-react";
 
-import { StatCard } from "@/components/data-display/stat-card";
+import { StatCard, StatStrip } from "@/components/data-display/stat-card";
 import { TrendChart } from "@/components/data-display/trend-chart";
 import { Panel } from "@/components/design-system/panel";
 import { formatNumber, formatShortDate, percent } from "@/lib/utils/format";
@@ -11,12 +11,12 @@ export function ReportSummary({ report }: { report: CompletionReport }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <StatStrip className="grid-cols-2 lg:grid-cols-4">
         <StatCard label="Completion rate" value={`${percent(totals.completed, totals.assigned)}%`} detail={`${formatNumber(totals.completed)} of ${formatNumber(totals.assigned)}`} icon={CircleCheck} />
         <StatCard label="On time" value={`${percent(totals.onTime, totals.completed)}%`} detail="Of completed assignments" icon={Timer} tone="success" />
         <StatCard label="In progress" value={formatNumber(totals.inProgress)} detail={`${formatNumber(totals.notStarted)} not started`} icon={ListChecks} tone="warning" />
         <StatCard label="Overdue" value={formatNumber(totals.overdue)} detail="Past the due date" icon={Clock} tone={totals.overdue ? "critical" : "success"} />
-      </div>
+      </StatStrip>
       <Panel title="Completion against due dates" description="Assignments by the week they were due, and how many of them are done">
         <TrendChart
           kind="bar"

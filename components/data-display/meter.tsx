@@ -26,7 +26,7 @@ export function Meter({ value, max, label, warnAt = 80, className }: MeterProps)
       <div
         className={cn(
           "h-full rounded-full",
-          used >= 100 ? "bg-critical" : used >= warnAt ? "bg-chart-2" : "bg-primary",
+          used >= 100 ? "bg-critical" : used >= warnAt ? "bg-chart-2" : "bg-primary-strong",
         )}
         style={{ width: `${Math.min(100, used)}%` }}
       />

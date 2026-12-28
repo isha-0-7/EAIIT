@@ -6,9 +6,10 @@ const WIDTH = 842;
 const HEIGHT = 595;
 const LEFT = 292;
 const RIGHT = WIDTH - 48;
-const TEAL = "0.043 0.478 0.443";
-const NAVY = "0.071 0.149 0.239";
-const GRAY = "0.314 0.392 0.478";
+const MARKER = "1 0.812 0.239";
+const PURPLE = "0.208 0.129 0.373";
+const INK = "0.114 0.094 0.161";
+const GRAY = "0.384 0.357 0.451";
 
 interface Line {
   text: string;
@@ -67,11 +68,12 @@ function drawAsImage({ text, size, font, color }: Line) {
   };
 }
 
-/** One step per band: a climb from start to finish. */
-function drawSteps(): string {
-  const steps = Array.from({ length: 6 }, (_, i) => `${i % 2 ? "0.56 0.89 0.84" : TEAL} rg ${30 + i * 32} 0 26 ${90 + i * 74} re f`);
+/** A marked-up page: lines of text on the marker color, and a stroke behind the heading. */
+function drawArtwork(): string {
+  const widths = [72, 100, 90, 48, 94, 84, 100, 62];
+  const lines = widths.map((width, i) => `${PURPLE} rg 33 ${36 + i * 24} ${(width * 1.7).toFixed(1)} 9 re f`);
 
-  return [`${NAVY} rg 0 0 236 ${HEIGHT} re f`, ...steps].join("\n");
+  return [`${MARKER} rg 0 0 236 ${HEIGHT} re f`, ...lines, `${MARKER} rg ${LEFT - 4} 496 208 10 re f`].join("\n");
 }
 
 /**
@@ -79,12 +81,12 @@ function drawSteps(): string {
  * would only add weight to the download.
  */
 export function createCertificatePdf(certificate: Certificate, verifyUrl: string): Blob {
-  const line = (text: string, y: number, size: number, isBold = false, color = NAVY): Line => {
+  const line = (text: string, y: number, size: number, isBold = false, color = INK): Line => {
     const clean = simplify(text);
     return { text: clean, y, size: fit(clean, size, isBold), font: isBold ? "F2" : "F1", color };
   };
   const lines = [
-    line("Certificate of completion", 500, 17, true, TEAL),
+    line("Certificate of completion", 500, 17, true, PURPLE),
     line(certificate.learnerName, 424, 44, true),
     line("has completed the course and passed its assessment", 384, 14, false, GRAY),
     line(certificate.courseTitle, 326, 26, true),
@@ -96,7 +98,7 @@ export function createCertificatePdf(certificate: Certificate, verifyUrl: string
   ];
 
   const images: ReturnType<typeof drawAsImage>[] = [];
-  const content = [drawSteps()];
+  const content = [drawArtwork()];
   for (const item of lines) {
     if (isLatin(item.text)) {
       content.push(`BT /${item.font} ${item.size.toFixed(2)} Tf ${item.color} rg ${LEFT} ${item.y} Td (${escape(item.text)}) Tj ET`);

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { DetailList } from "@/components/data-display/detail-list";
-import { StatCard } from "@/components/data-display/stat-card";
+import { StatCard, StatStrip } from "@/components/data-display/stat-card";
 import { Panel } from "@/components/design-system/panel";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { Notice } from "@/components/feedback/notice";
@@ -64,11 +64,11 @@ function Details({ org }: { org: OrganizationDetail }) {
           Its users can&apos;t sign in. Courses, results and certificates are kept, and public certificate checks still work.
         </Notice>
       )}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+      <StatStrip className="grid-cols-1 sm:grid-cols-3">
         <StatCard label="Users" value={formatNumber(org.userCount)} icon={Users} />
         <StatCard label="Active users" value={formatNumber(org.activeUserCount)} icon={UserCheck} tone="success" />
         <StatCard label="Learners" value={formatNumber(org.learnerCount)} icon={UserRound} tone="info" />
-      </div>
+      </StatStrip>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Panel title="AI usage and cost">
           <UsagePanel usage={org.usage} />

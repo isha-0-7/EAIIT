@@ -14,8 +14,8 @@ export function CourseCard({ course, href }: { course: CourseSummary; href: stri
   const lessons = sum(course.lessonsPerModule);
 
   return (
-    <article className="surface group relative flex flex-col overflow-hidden rounded-2xl transition-colors focus-within:border-ring hover:border-primary">
-      <CourseCover category={course.category} modules={course.lessonsPerModule} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[2/1]" />
+    <article className="surface group relative flex flex-col overflow-hidden rounded-2xl transition-colors focus-within:border-ring hover:border-primary-strong">
+      <CourseCover category={course.category} modules={course.lessonsPerModule} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[5/2]" />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <CourseStatus status={course.status} />

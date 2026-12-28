@@ -59,7 +59,7 @@ export function DemoTools() {
                     key={role}
                     variant="outline"
                     aria-pressed={isCurrent}
-                    className={cn("justify-start", isCurrent && "border-primary bg-primary-soft text-primary-ink")}
+                    className={cn("justify-start", isCurrent && "border-primary-strong bg-primary-soft text-primary-ink")}
                     onClick={() => {
                       setIsOpen(false);
                       switchRole.mutate(role);

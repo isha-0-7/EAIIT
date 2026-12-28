@@ -40,7 +40,7 @@ export function StatusFilter({ stats, value, onChange }: StatusFilterProps) {
             onClick={() => onChange(item.value)}
             className={cn(
               "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              isActive ? "border-primary bg-primary-soft text-primary-ink" : "bg-card text-muted-foreground hover:text-foreground",
+              isActive ? "border-primary-strong bg-primary-soft text-primary-ink" : "bg-card text-muted-foreground hover:text-foreground",
             )}
           >
             {item.label}

@@ -69,8 +69,8 @@ function CatalogCard({ course, onOpen }: { course: CatalogCourse; onOpen: () => 
   const lessons = course.lessonsPerModule.reduce((sum, count) => sum + count, 0);
 
   return (
-    <article className="surface relative flex flex-col overflow-hidden rounded-2xl transition-colors focus-within:border-ring hover:border-primary">
-      <CourseCover category={course.category} modules={course.lessonsPerModule} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[2/1]" />
+    <article className="surface relative flex flex-col overflow-hidden rounded-2xl transition-colors focus-within:border-ring hover:border-primary-strong">
+      <CourseCover category={course.category} modules={course.lessonsPerModule} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[5/2]" />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-center justify-between gap-2 text-[0.8125rem] text-muted-foreground">
           {course.category}

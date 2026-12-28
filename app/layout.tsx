@@ -1,16 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk, Schibsted_Grotesk } from "next/font/google";
+import { Onest } from "next/font/google";
 
 import { AppFrame } from "@/features/users/components/app-frame";
+import { COLOR_SCRIPT } from "@/lib/constants/themes";
 
 import { Providers } from "./providers";
 import "./globals.css";
 
-const body = Hanken_Grotesk({ variable: "--font-body", subsets: ["latin"] });
-const display = Schibsted_Grotesk({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
+const font = Onest({ variable: "--font-body", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "EAIIT", template: "%s | EAIIT" },
@@ -28,11 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      // next-themes sets the theme attribute before React loads.
+      // The theme and color are set on this element before React loads.
       suppressHydrationWarning
-      className={`${body.variable} ${display.variable} antialiased`}
+      className={`${font.variable} antialiased`}
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: COLOR_SCRIPT }} />
         <Providers>
           <AppFrame>{children}</AppFrame>
         </Providers>

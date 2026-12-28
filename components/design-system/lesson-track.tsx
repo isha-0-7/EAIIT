@@ -39,7 +39,7 @@ export function LessonTrack({
               className={cn(
                 "min-w-0 flex-1 transition-colors duration-500 first:rounded-l-full last:rounded-r-full",
                 size === "sm" ? "h-1.5" : "h-2.5",
-                (starts[m] ?? 0) + i < completed ? "bg-primary" : "bg-track",
+                (starts[m] ?? 0) + i < completed ? "bg-primary-strong" : "bg-track",
               )}
             />
           ))}

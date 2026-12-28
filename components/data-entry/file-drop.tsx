@@ -71,8 +71,8 @@ export function FileDrop({ label, hint, accept, maxBytes, file, onChange, error 
             take(event.dataTransfer.files[0]);
           }}
           className={cn(
-            "flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-input px-4 py-8 text-center transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 hover:border-primary hover:bg-primary-soft",
-            isOver && "border-primary bg-primary-soft",
+            "flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-input px-4 py-8 text-center transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 hover:border-primary-strong hover:bg-primary-soft",
+            isOver && "border-primary-strong bg-primary-soft",
           )}
         >
           <Upload aria-hidden className="size-6 text-primary-ink" />

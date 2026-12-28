@@ -38,7 +38,7 @@ export function BookActivity({ activity, onReadToEnd }: BookActivityProps) {
                 onClick={() => open(i)}
                 className={cn(
                   "h-10 rounded-lg border px-3 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                  i === index ? "border-primary bg-primary-soft text-primary-ink" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  i === index ? "border-primary-strong bg-primary-soft text-primary-ink" : "text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
                 {i + 1}. {item.title}

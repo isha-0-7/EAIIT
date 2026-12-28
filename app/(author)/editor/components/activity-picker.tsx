@@ -59,7 +59,7 @@ function PickerList({ onPick }: Pick<ActivityPickerProps, "onPick">) {
             onClick={() => setCategory(name)}
             className={cn(
               "h-10 rounded-full border px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              name === category ? "border-primary bg-primary-soft text-primary-ink" : "bg-card text-muted-foreground hover:text-foreground",
+              name === category ? "border-primary-strong bg-primary-soft text-primary-ink" : "bg-card text-muted-foreground hover:text-foreground",
             )}
           >
             {name ?? "All"}
@@ -75,7 +75,7 @@ function PickerList({ onPick }: Pick<ActivityPickerProps, "onPick">) {
                 <button
                   type="button"
                   onClick={() => onPick(type)}
-                  className="flex items-start gap-3 rounded-xl border bg-card p-3 text-left outline-none transition-colors hover:border-primary hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="flex items-start gap-3 rounded-xl border bg-card p-3 text-left outline-none transition-colors hover:border-primary-strong hover:bg-primary-soft focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <span className="glossy grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-ink">
                     <ActivityIcon type={type} className="size-4.5" />

@@ -23,7 +23,7 @@ export function SidebarNav({ items, isCollapsed = false, onNavigate }: SidebarNa
       {groupItems(items).map(({ name, items: members }, i) => (
         <div key={name ?? i} className={cn(isCollapsed && i > 0 && "border-t border-sidebar-border pt-5")}>
           {name ? (
-            <p id={`${id}-${i}`} className={cn("px-2 pb-1.5 text-xs font-medium text-sidebar-muted", isCollapsed && "sr-only")}>
+            <p id={`${id}-${i}`} className={cn("px-3.5 pb-1.5 text-xs font-medium text-sidebar-muted", isCollapsed && "sr-only")}>
               {name}
             </p>
           ) : null}
@@ -55,19 +55,12 @@ function SidebarLink({ item, isCollapsed, onNavigate }: SidebarLinkProps) {
       onClick={onNavigate}
       aria-current={isActive ? "page" : undefined}
       className={cn(
-        "group flex h-10 items-center gap-2.5 rounded-lg px-1.5 text-sm font-medium text-sidebar-muted outline-none transition-colors hover:bg-sidebar-accent/60 hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-primary",
-        isActive && "bg-sidebar-accent text-sidebar-foreground",
+        "flex h-10 items-center gap-3 rounded-full px-3.5 text-sm font-medium text-sidebar-muted outline-none transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-primary",
+        isActive && "bg-highlight font-semibold text-highlight-foreground hover:bg-highlight hover:text-highlight-foreground",
         isCollapsed && "mx-auto w-10 justify-center px-0",
       )}
     >
-      <span
-        className={cn(
-          "grid size-7 shrink-0 place-items-center rounded-md transition-colors",
-          isActive ? "bg-primary text-primary-foreground inset-shadow-2xs inset-shadow-white/35" : "group-hover:text-sidebar-primary",
-        )}
-      >
-        <Icon aria-hidden className="size-4" />
-      </span>
+      <Icon aria-hidden className="size-4.5 shrink-0" />
       <span className={isCollapsed ? "sr-only" : "truncate"}>{label}</span>
     </Link>
   );

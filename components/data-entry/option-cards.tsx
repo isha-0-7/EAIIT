@@ -20,7 +20,7 @@ export function OptionCards({ name, options, value, isMultiple = false, onChange
       {options.map((option) => (
         <label
           key={option.id}
-          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-input px-4 py-2.5 text-sm transition-colors hover:bg-accent has-checked:border-primary has-checked:bg-primary-soft has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-input px-4 py-2.5 text-sm transition-colors hover:bg-accent has-checked:border-primary-strong has-checked:bg-primary-soft has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
         >
           <input
             type={isMultiple ? "checkbox" : "radio"}

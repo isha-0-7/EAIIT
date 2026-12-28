@@ -66,7 +66,7 @@ export function VoteResults({ options, votes }: VoteResultsProps) {
               </span>
             </div>
             <div aria-hidden className="h-2 overflow-hidden rounded-full bg-track">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${percent(count, total)}%` }} />
+              <div className="h-full rounded-full bg-primary-strong" style={{ width: `${percent(count, total)}%` }} />
             </div>
           </li>
         );

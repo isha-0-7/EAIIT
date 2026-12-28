@@ -39,7 +39,7 @@ export function AppShell({
   const mainScroll = useMainScroll();
 
   return (
-    <div className="flex h-dvh overflow-hidden">
+    <div data-app-shell className="fixed inset-0 flex overflow-hidden bg-sidebar">
       <a
         href={`#${MAIN_ID}`}
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -50,11 +50,11 @@ export function AppShell({
       <aside
         data-collapsed={isCollapsed || undefined}
         className={cn(
-          "group/sidebar relative z-40 hidden shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:flex",
+          "group/sidebar relative z-40 hidden shrink-0 flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:flex",
           isCollapsed ? "w-18" : "w-60",
         )}
       >
-        <div className={cn("flex h-16 shrink-0 items-center border-b border-sidebar-border px-4", isCollapsed && "justify-center px-0")}>
+        <div className={cn("mt-2.5 flex h-16 shrink-0 items-center px-4", isCollapsed && "justify-center px-0")}>
           <Link href={homeHref} aria-label="EAIIT home" className="min-w-0 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-sidebar-primary">
             {isCollapsed ? <BrandMark /> : <Brand detail={brandDetail} />}
           </Link>
@@ -63,12 +63,12 @@ export function AppShell({
           type="button"
           onClick={() => setIsCollapsed((value) => !value)}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="absolute top-16 -right-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-muted shadow-sm outline-none transition-colors hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-primary"
+          className="absolute top-18.5 -right-3.5 grid size-7 -translate-y-1/2 place-items-center rounded-full border border-sidebar-border bg-card text-sidebar-muted outline-none transition-colors hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-sidebar-primary"
         >
           <ChevronLeft aria-hidden className={cn("size-4 transition-transform", isCollapsed && "rotate-180")} />
         </button>
         <SidebarNav items={items} isCollapsed={isCollapsed} />
-        {footer ? <div className="shrink-0 border-t border-sidebar-border p-3">{footer}</div> : null}
+        {footer ? <div className="shrink-0 p-3">{footer}</div> : null}
       </aside>
 
       <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
@@ -81,7 +81,8 @@ export function AppShell({
       </Sheet>
 
       <PageHeadingProvider>
-        <div className="flex min-w-0 flex-1 flex-col">
+        {/* The page is a sheet that lies next to the navigation. */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background lg:my-2.5 lg:mr-2.5 lg:rounded-2xl lg:border lg:border-sidebar-border">
           {/* On phones, the page title gets a row of its own. */}
           <header className="z-30 flex min-h-16 shrink-0 flex-wrap items-center gap-x-3 border-b bg-(--header) px-4 sm:px-6 md:flex-nowrap">
             <Link href={homeHref} aria-label="EAIIT home" className="rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden">

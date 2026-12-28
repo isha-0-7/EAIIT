@@ -50,7 +50,7 @@ export function BranchingActivity({ activity, session }: ActivityProps<"lesson">
       <ul className="space-y-2.5">
         {page.choices.map((choice) => (
           <li key={choice.id}>
-            <Button variant="outline" disabled={session.isSending} onClick={() => go(choice.target)} className="h-auto min-h-10 w-full justify-between py-2 text-left whitespace-normal">
+            <Button variant="outline" disabled={session.isSending} onClick={() => go(choice.target)} className="h-auto min-h-10 w-full rounded-2xl justify-between py-2 text-left whitespace-normal">
               {choice.text} <ArrowRight />
             </Button>
           </li>

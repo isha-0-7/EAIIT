@@ -23,7 +23,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
           <ThemeSwitcher />
         </header>
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
-          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-2 mb-8 text-[0.9375rem] text-muted-foreground">{description}</p>
           {children}
         </main>
@@ -47,9 +47,9 @@ const SOURCE_LINES = [
 ] as const;
 
 const COURSE = [
-  { title: "Why it matters", lessons: 2, tone: "bg-[#35c9b8]" },
-  { title: "Know your customer", lessons: 3, tone: "bg-[#f0b35c]" },
-  { title: "Spot it and report it", lessons: 2, tone: "bg-[#a99bff]" },
+  { title: "Why it matters", lessons: 2, tone: "bg-[#ffcf3d]" },
+  { title: "Know your customer", lessons: 3, tone: "bg-[#c6b6f7]" },
+  { title: "Spot it and report it", lessons: 2, tone: "bg-[#ffa07f]" },
 ] as const;
 
 /** What the product does, in one picture: a policy becomes a course. */
@@ -57,19 +57,19 @@ function DocumentToCourse() {
   return (
     <aside
       aria-hidden
-      className="relative hidden items-center justify-center overflow-hidden border-l border-sidebar-border bg-sidebar p-12 text-sidebar-foreground lg:flex"
+      className="relative hidden items-center justify-center overflow-hidden bg-highlight p-12 text-highlight-foreground lg:my-2.5 lg:mr-2.5 lg:flex lg:rounded-2xl"
     >
       <div className="w-full max-w-lg">
         <div className="grid grid-cols-[1fr_1.15fr] items-center gap-10">
-          <div className="-rotate-2 rounded-xl bg-white p-5 shadow-2xl shadow-black/40">
-            <p className="flex items-center gap-2 text-xs font-semibold text-[#12263d]">
-              <FileText className="size-4 text-[#0b7a71]" /> AML policy.pdf
+          <div className="-rotate-3 rounded-xl bg-white p-5 shadow-[0_18px_40px_-18px_rgb(53_33_95/45%)]">
+            <p className="flex items-center gap-2 text-xs font-semibold text-[#1d1829]">
+              <FileText className="size-4 text-[#1d1829]" /> AML policy.pdf
             </p>
             <div className="mt-4 space-y-2">
               {SOURCE_LINES.map(({ width, module }, i) => (
                 <span
                   key={i}
-                  className={`block h-1.5 rounded-full ${module === 1 ? "bg-[#35c9b8]" : module === 2 ? "bg-[#f0b35c]" : "bg-[#a99bff]"} ${i > 0 && SOURCE_LINES[i - 1]?.module !== module ? "mt-4!" : ""}`}
+                  className={`block h-2.5 rounded-sm ${module === 1 ? "bg-[#ffcf3d]" : module === 2 ? "bg-[#c6b6f7]" : "bg-[#ffa07f]"} ${i > 0 && SOURCE_LINES[i - 1]?.module !== module ? "mt-4!" : ""}`}
                   style={{ width }}
                 />
               ))}
@@ -77,7 +77,7 @@ function DocumentToCourse() {
           </div>
           <ol className="space-y-3">
             {COURSE.map(({ title, lessons, tone }) => (
-              <li key={title} className="rounded-xl border border-white/12 bg-white/7 p-3.5">
+              <li key={title} className="rounded-xl bg-[#1d1829] p-3.5 text-white">
                 <p className="flex items-center gap-2 text-sm font-semibold">
                   <span className={`size-2 rounded-full ${tone}`} /> {title}
                 </p>
@@ -90,11 +90,11 @@ function DocumentToCourse() {
             ))}
           </ol>
         </div>
-        <LessonTrack modules={[2, 3, 2]} completed={5} size="md" className="mt-12 [&_.bg-track]:bg-white/15 [&_.bg-primary]:bg-sidebar-primary" />
-        <p className="mt-6 font-heading text-2xl leading-snug font-semibold text-balance">
+        <LessonTrack modules={[2, 3, 2]} completed={5} size="md" className="mt-12 [&_.bg-primary-strong]:bg-highlight-foreground [&_.bg-track]:bg-highlight-foreground/25" />
+        <p className="mt-6 font-heading text-4xl leading-tight font-semibold tracking-tight text-balance">
           Your approved documents become courses that people finish.
         </p>
-        <p className="mt-2 max-w-md text-sidebar-muted">
+        <p className="mt-3 max-w-md">
           AI writes the first draft. Your reviewers decide what learners see.
         </p>
       </div>

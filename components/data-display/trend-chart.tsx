@@ -14,7 +14,7 @@ import {
 export interface Series<T> {
   key: keyof T & string;
   label: string;
-  color: "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
+  color: "chart-1" | "chart-2";
 }
 
 interface TrendChartProps<T> {

@@ -20,8 +20,8 @@ export function AssignmentCard({ assignment }: { assignment: Assignment }) {
   const { href, label } = getNextStep(assignment);
 
   return (
-    <article className="surface relative flex flex-col overflow-hidden rounded-2xl transition-colors focus-within:border-ring hover:border-primary">
-      <CourseCover category={assignment.category} modules={assignment.lessonsPerModule} thumbnailAssetId={assignment.thumbnailAssetId} className="aspect-[2/1]" />
+    <article className="surface relative flex flex-col overflow-hidden rounded-2xl transition-colors focus-within:border-ring hover:border-primary-strong">
+      <CourseCover category={assignment.category} modules={assignment.lessonsPerModule} thumbnailAssetId={assignment.thumbnailAssetId} className="aspect-[5/2]" />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex flex-wrap gap-2">
           {assignment.status === "completed" ? <AssignmentStatus status="completed" /> : <DueBadge assignment={assignment} />}

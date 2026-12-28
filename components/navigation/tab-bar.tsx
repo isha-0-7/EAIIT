@@ -37,9 +37,9 @@ export function TabBar({ items, onOpenMenu }: TabBarProps) {
             key={href}
             href={href}
             aria-current={isActive ? "page" : undefined}
-            className={cn(tabClass, isActive && "text-primary-ink")}
+            className={cn(tabClass, isActive && "font-semibold text-foreground")}
           >
-            <span className={cn("grid h-7 w-12 place-items-center rounded-full", isActive && "bg-primary-soft")}>
+            <span className={cn("grid h-7 w-12 place-items-center rounded-full", isActive && "bg-highlight text-highlight-foreground")}>
               <Icon aria-hidden className="size-5" />
             </span>
             <span className="max-w-full truncate px-0.5">{shortLabel ?? label}</span>

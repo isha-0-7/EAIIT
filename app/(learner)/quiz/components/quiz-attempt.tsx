@@ -60,8 +60,8 @@ export function QuizAttempt({ quiz, attemptKey, onDone }: QuizAttemptProps) {
                   onClick={() => setIndex(i)}
                   className={cn(
                     "size-10 rounded-lg border text-sm font-semibold tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                    answers[item.id] ? "border-primary bg-primary-soft text-primary-ink" : "border-input text-muted-foreground",
-                    i === index && "ring-2 ring-primary ring-offset-2 ring-offset-transparent",
+                    answers[item.id] ? "border-primary-strong bg-primary-soft text-primary-ink" : "border-input text-muted-foreground",
+                    i === index && "ring-2 ring-primary-strong ring-offset-2 ring-offset-transparent",
                   )}
                 >
                   {i + 1}

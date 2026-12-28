@@ -35,7 +35,7 @@ export function UserMenu({ session, placement }: UserMenuProps) {
       ) : (
         <DropdownMenuTrigger
           aria-label="Your account"
-          className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left outline-none transition-colors group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:p-1 hover:bg-sidebar-accent/60 focus-visible:ring-2 focus-visible:ring-sidebar-primary aria-expanded:bg-sidebar-accent"
+          className="flex w-full items-center gap-2.5 rounded-full p-1.5 pr-3 text-left outline-none transition-colors group-data-collapsed/sidebar:justify-center group-data-collapsed/sidebar:p-1 hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-primary aria-expanded:bg-sidebar-accent"
         >
           <UserAvatar name={session.name} className="size-8" />
           <span className="min-w-0 flex-1 leading-tight group-data-collapsed/sidebar:hidden">

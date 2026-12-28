@@ -60,7 +60,7 @@ function Question({ question, value, onChange }: QuestionProps) {
           {["1", "2", "3", "4", "5"].map((rating) => (
             <label
               key={rating}
-              className="grid size-10 cursor-pointer place-items-center rounded-lg border border-input font-semibold text-foreground hover:bg-accent has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+              className="grid size-10 cursor-pointer place-items-center rounded-lg border border-input font-semibold text-foreground hover:bg-accent has-checked:border-primary-strong has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
             >
               <input type="radio" name={name} value={rating} checked={value === rating} onChange={() => onChange(rating)} className="sr-only" />
               {rating}

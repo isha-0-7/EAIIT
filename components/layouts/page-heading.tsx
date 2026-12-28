@@ -42,7 +42,7 @@ export function PageHeading({ className }: { className?: string }) {
 
   return (
     <div className={className}>
-      <h1 title={heading.title} className="truncate text-lg leading-snug font-bold tracking-tight">
+      <h1 title={heading.title} className="truncate text-xl leading-snug font-semibold tracking-tight">
         {heading.title}
       </h1>
       {heading.description ? (

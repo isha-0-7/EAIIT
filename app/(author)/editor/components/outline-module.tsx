@@ -109,7 +109,7 @@ export function OutlineModule({ module, index, selectedId, dragged, onDrag, onSe
               onDrop={dropLesson(position)}
               className={cn(
                 "flex items-center rounded-lg border-t-2 border-transparent",
-                target === position && "border-primary",
+                target === position && "border-primary-strong",
                 dragged?.id === lesson.id && "opacity-50",
                 isSelected ? "bg-primary-soft text-primary-ink" : "hover:bg-accent",
               )}

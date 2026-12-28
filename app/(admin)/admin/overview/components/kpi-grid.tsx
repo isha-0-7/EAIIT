@@ -10,7 +10,7 @@ import {
   UserCheck,
 } from "lucide-react";
 
-import { StatCard } from "@/components/data-display/stat-card";
+import { StatCard, StatStrip } from "@/components/data-display/stat-card";
 import { formatNumber, plural } from "@/lib/utils/format";
 import type { Dashboard } from "@/lib/validations/reporting";
 
@@ -19,7 +19,7 @@ export function KpiGrid({ data }: { data: Dashboard }) {
   const isPlatform = data.scope === "platform";
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+    <StatStrip className="grid-cols-2 md:grid-cols-4">
       {isPlatform ? (
         <StatCard
           label="Organizations"
@@ -59,6 +59,6 @@ export function KpiGrid({ data }: { data: Dashboard }) {
       <StatCard label="Published" value={formatNumber(courses.published)} detail="Ready to assign" icon={BookCheck} tone="success" />
       <StatCard label="Drafts" value={formatNumber(courses.draft)} detail="With authors" icon={FilePen} tone="neutral" />
       <StatCard label="Pending reviews" value={formatNumber(courses.pendingReview)} detail="With reviewers" icon={ClipboardCheck} tone="warning" />
-    </div>
+    </StatStrip>
   );
 }
