@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is([data-theme=dark] *));
+@custom-variant dark (&:is(:is([data-theme$="night"], [data-theme="graphite"]) *));
 
 @theme inline {
   --font-sans: var(--font-body);
@@ -16,6 +16,9 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-button: var(--button);
+  --color-button-hover: var(--button-hover);
+  --color-button-foreground: var(--button-foreground);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
   --color-primary-ink: var(--primary-ink);
@@ -53,6 +56,9 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-end: var(--sidebar-end);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-active-foreground: var(--sidebar-active-foreground);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -62,37 +68,56 @@
   --radius-3xl: calc(var(--radius) * 2.4);
 }
 
-:root {
+/*
+ * Themes. A theme sets a few colors, and the rest of its palette is mixed from
+ * `--tint`. These defaults make the light themes; Miro Canary is the first one.
+ * `[data-theme]` repeats them, so a preview can show a theme that isn't active.
+ * `lib/constants/themes.ts` lists the themes for the menu.
+ */
+:root,
+[data-theme] {
   color-scheme: light;
   --radius: 0.75rem;
 
-  --background: #fbfafd;
-  --foreground: #1d1829;
+  /* What a theme sets. */
+  --tint: #5f63a8;
+  --primary: #ffd02f;
+  --primary-foreground: #ffffff;
+  --sidebar: #1c1a35;
+  --sidebar-end: #2f2b5a;
+  --sidebar-active: #ffd02f;
+  --sidebar-active-foreground: #1c1a35;
+  --chart-1: #4a55d8;
+  --chart-2: #c07d00;
+
+  /* The page is gray, so white cards stand out on it. */
+  --background: #eff0f3;
+  --foreground: color-mix(in oklab, var(--tint) 12%, #17151c);
   --card: #ffffff;
-  --card-foreground: #1d1829;
+  --card-foreground: var(--foreground);
   --popover: #ffffff;
-  --popover-foreground: #1d1829;
-  --primary: #ffcf3d;
-  --primary-hover: #f7bf14;
-  --primary-foreground: #2a1a4d;
-  --primary-soft: #ffefb5;
-  --primary-ink: #4b3391;
+  --popover-foreground: var(--foreground);
+  --primary-hover: color-mix(in oklab, var(--primary) 86%, black);
+  --primary-soft: color-mix(in oklab, var(--primary) 14%, white);
+  --primary-ink: color-mix(in oklab, var(--primary) 82%, black);
+  /* Filled buttons and selected tabs: as deep as the sidebar. */
+  --button: var(--sidebar-end);
+  --button-hover: var(--sidebar);
+  --button-foreground: #ffffff;
   /* For thin lines and bars, which need more contrast than a button. */
-  --primary-strong: #35215f;
-  /* Colors the area around the page. */
-  --tint: #6a4fd0;
-  --secondary: #ebe8f2;
-  --secondary-foreground: #332b45;
-  --muted: #f1eff6;
-  --muted-foreground: #625b73;
-  --accent: #f0edf7;
-  --accent-foreground: #1d1829;
+  --primary-strong: var(--primary);
+  --secondary: color-mix(in oklab, var(--primary-ink) 11%, white);
+  --secondary-foreground: color-mix(in oklab, var(--tint) 20%, #2b2833);
+  --muted: color-mix(in oklab, var(--primary-soft) 50%, white);
+  --muted-foreground: color-mix(in oklab, var(--tint) 12%, #565761);
+  --accent: color-mix(in oklab, var(--primary-soft) 58%, white);
+  --accent-foreground: var(--foreground);
   --destructive: #b8233c;
   /* The marker pen: shows where you are. */
   --highlight: var(--primary);
   --highlight-foreground: var(--primary-foreground);
   --field: #ffffff;
-  --track: #dfdaea;
+  --track: color-mix(in oklab, var(--primary-ink) 20%, white);
 
   --success: #11704a;
   --success-soft: #dbf4e6;
@@ -103,51 +128,139 @@
   --info: #23599f;
   --info-soft: #e0ebfa;
 
-  --border: #e6e2ee;
-  --input: #8d859f;
-  --ring: #a87900;
-  --chart-1: #6a4fd0;
-  --chart-2: #c07d00;
+  --border: color-mix(in oklab, var(--primary-ink) 20%, white);
+  /* Cards stand out more than the lines inside them. */
+  --card-border: color-mix(in oklab, var(--primary-ink) 42%, white);
+  --input: color-mix(in oklab, var(--tint) 16%, #84818d);
+  --ring: var(--primary);
 
-  --sidebar: color-mix(in oklab, var(--tint) 9%, #f3f1f5);
-  --sidebar-foreground: #1d1829;
-  --sidebar-muted: #5c556d;
-  --sidebar-primary: var(--primary-strong);
-  --sidebar-accent: color-mix(in oklab, var(--tint) 17%, #f0eef3);
-  --sidebar-border: color-mix(in oklab, var(--tint) 20%, #e8e5ec);
+  /* The sidebar and the frame around the page are deep in every theme, so text on them is always light. */
+  --sidebar-mark: var(--sidebar-active);
+  --sidebar-mark-foreground: var(--sidebar-active-foreground);
+  /* The edge and glow of a card under the pointer: the theme's dark shade. */
+  --pop: var(--primary-ink);
+  --page-edge: transparent;
+  /* The shine on the current page's button in the sidebar. */
+  --glass-shine: rgb(255 255 255 / 55%);
+  --sidebar-foreground: #ffffff;
+  --sidebar-muted: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-accent: color-mix(in oklab, var(--sidebar-active) 24%, transparent);
+  --sidebar-border: rgb(255 255 255 / 16%);
 
   --surface-shadow: none;
-  --header: #fbfafd;
+  --header: #ffffff;
   /* The shine on badges, icon tiles and main buttons. */
   --gloss: rgb(255 255 255 / 75%);
   --gloss-edge: rgb(255 255 255 / 85%);
 }
 
-/* Aubergine layers. The marker color also takes over the main buttons. */
-[data-theme="dark"] {
+/* Yellow and amber are too light for text and thin lines, so those get deeper colors. */
+:root:not([data-theme]),
+[data-theme="miro-canary"] {
+  --primary-foreground: #1c1a35;
+  --primary-hover: #f5c211;
+  --primary-soft: #fff0b3;
+  --primary-ink: #3b42a8;
+  --primary-strong: #2f2c5c;
+  --ring: #a87900;
+}
+
+[data-theme="amber-executive"] {
+  --radius: 0.5rem;
+  --tint: #a8804f;
+  --primary: #f7ab2e;
+  --primary-foreground: #2b1c07;
+  --primary-hover: #e89a18;
+  --primary-soft: #ffe8c2;
+  --primary-ink: #874800;
+  --primary-strong: #a85a00;
+  --ring: #a85a00;
+  --sidebar: #1f1a16;
+  --sidebar-end: #3b2f25;
+  --sidebar-active: #ffb84a;
+  --sidebar-active-foreground: #2b1c07;
+  --chart-1: #b86a00;
+  --chart-2: #3f6fb0;
+}
+
+[data-theme="rose-quartz"] {
+  --radius: 0.75rem;
+  --tint: #cf7f9c;
+  --primary: #b8486e;
+  --sidebar: #5e2740;
+  --sidebar-end: #8a4260;
+  /* Weaker than in other themes, so that white text stays readable. */
+  --sidebar-accent: color-mix(in oklab, var(--sidebar-active) 16%, transparent);
+  --sidebar-active: #ffdbe6;
+  --sidebar-active-foreground: #5a2039;
+  --chart-1: #b8486e;
+  --chart-2: #3f7fb5;
+}
+
+[data-theme="emerald-workspace"] {
+  --radius: 0.625rem;
+  --tint: #0b7d5a;
+  --primary: #0b7d5a;
+  --sidebar: #07382a;
+  --sidebar-end: #0e5a42;
+  --sidebar-active: #93f0c8;
+  --sidebar-active-foreground: #06382a;
+  --chart-1: #0b7d5a;
+  --chart-2: #8a5cd6;
+}
+
+[data-theme="sapphire-office"] {
+  --tint: #1f5fd6;
+  --primary: #1f5fd6;
+  --sidebar: #0d2f7a;
+  --sidebar-end: #1450ad;
+  --sidebar-active: #bfe0ff;
+  --sidebar-active-foreground: #0a2c6e;
+  --chart-1: #1f5fd6;
+  --chart-2: #c2680a;
+}
+
+[data-theme="amethyst-studio"] {
+  --radius: 0.75rem;
+  --tint: #7043d6;
+  --primary: #7043d6;
+  --sidebar: #37207f;
+  --sidebar-end: #5b36b5;
+  --sidebar-active: #ecdcff;
+  --sidebar-active-foreground: #35207a;
+  --chart-1: #7043d6;
+  --chart-2: #c07d00;
+}
+
+/*
+ * What the dark themes share: surfaces close to black, with a hint of the
+ * theme's `--tint`. A dark theme sets that and the color of its buttons, icons,
+ * highlights and charts.
+ */
+[data-theme$="night"],
+[data-theme="graphite"] {
   color-scheme: dark;
 
-  --background: #1b1724;
-  --foreground: #f0edf6;
-  --card: #241f30;
-  --card-foreground: #f0edf6;
-  --popover: #2a2438;
-  --popover-foreground: #f0edf6;
-  --primary: #ffcf3d;
-  --primary-hover: color-mix(in oklab, var(--primary) 78%, white);
-  --primary-foreground: #1d1829;
-  --primary-strong: var(--primary);
-  --primary-soft: color-mix(in oklab, var(--primary) 16%, transparent);
-  --primary-ink: color-mix(in oklab, var(--primary) 78%, white);
-  --secondary: #352e45;
-  --secondary-foreground: #e6e1f0;
-  --muted: #2d273b;
-  --muted-foreground: #aca4be;
-  --accent: #312a40;
-  --accent-foreground: #f6f4fa;
+  --background: color-mix(in oklab, var(--tint) 5%, #040506);
+  --foreground: #f0f2f6;
+  --card: color-mix(in oklab, var(--tint) 9%, #0d0f12);
+  --popover: color-mix(in oklab, var(--tint) 11%, #121418);
+  --primary-hover: color-mix(in oklab, var(--primary) 86%, white);
+  /* A deep button would vanish on a dark page. */
+  --button: var(--primary);
+  --button-hover: var(--primary-hover);
+  --button-foreground: var(--primary-foreground);
+  --primary-soft: color-mix(in oklab, var(--primary) 18%, transparent);
+  --primary-ink: color-mix(in oklab, var(--primary) 62%, white);
+  --secondary: color-mix(in oklab, var(--tint) 17%, #181b20);
+  --secondary-foreground: #e3e6ed;
+  --muted: color-mix(in oklab, var(--tint) 12%, #121418);
+  --muted-foreground: color-mix(in oklab, var(--tint) 10%, #abadb3);
+  --accent: color-mix(in oklab, var(--primary) 18%, #14161b);
   --destructive: #ff8095;
-  --field: #1e1a29;
-  --track: #403852;
+  --field: color-mix(in oklab, var(--tint) 6%, #090a0d);
+  --track: color-mix(in oklab, var(--tint) 20%, #20242b);
 
   --success: #5fdc9a;
   --success-soft: rgb(52 211 153 / 14%);
@@ -158,102 +271,73 @@
   --info: #8fc0ff;
   --info-soft: rgb(96 165 250 / 16%);
 
-  --border: #383148;
-  --input: #7b7291;
-  --ring: var(--primary);
-  --chart-1: #9a83f0;
-  --chart-2: #c98a10;
+  --border: color-mix(in oklab, var(--tint) 19%, #1a1d23);
+  --card-border: color-mix(in oklab, var(--primary) 38%, #1a1d23);
+  --input: color-mix(in oklab, var(--tint) 14%, #777a82);
 
-  --sidebar: #120f19;
-  --sidebar-foreground: #f0edf6;
-  --sidebar-muted: #a49cb6;
-  --sidebar-primary: #f0edf6;
-  --sidebar-accent: #251f32;
-  --sidebar-border: #2c2539;
+  --header: var(--background);
+  --sidebar: color-mix(in oklab, var(--tint) 10%, #090a0d);
+  --sidebar-end: color-mix(in oklab, var(--tint) 16%, #090a0d);
+  --sidebar-accent: color-mix(in oklab, var(--primary) 16%, transparent);
+  --sidebar-active: color-mix(in oklab, var(--primary) 24%, var(--sidebar));
+  --sidebar-active-foreground: var(--primary-ink);
+  --sidebar-mark: var(--primary);
+  --sidebar-mark-foreground: var(--primary-foreground);
+  --pop: var(--primary);
+  --page-edge: var(--border);
+  --glass-shine: rgb(255 255 255 / 20%);
 
-  --surface-shadow: none;
-  --header: #1b1724;
   --gloss: rgb(255 255 255 / 9%);
   --gloss-edge: rgb(255 255 255 / 14%);
 }
 
-/*
- * Colors that people can choose. Yellow is the default, set above.
- * `lib/constants/themes.ts` lists them for the menu.
- */
-html:not([data-theme="dark"])[data-color="purple"] {
-  --primary: #6a45d9;
-  --primary-hover: #5836bf;
-  --primary-foreground: #ffffff;
-  --primary-soft: #ebe4ff;
-  --primary-ink: #5230b5;
-  --primary-strong: #6a45d9;
-  --tint: #6a45d9;
-  --ring: #6a45d9;
+[data-theme="midnight"] {
+  --tint: #2f6fed;
+  --primary: #2f6fed;
+  --primary-hover: #2860d0;
+  --chart-1: #4a85f2;
+  --chart-2: #c98a10;
 }
 
-[data-theme="dark"][data-color="purple"] {
-  --primary: #ab92fb;
+[data-theme="canary-night"] {
+  --tint: #a88400;
+  --primary: #ffd02f;
+  --primary-foreground: #1a1730;
+  --chart-1: #c48f10;
+  --chart-2: #6f86e8;
 }
 
-html:not([data-theme="dark"])[data-color="blue"] {
-  --primary: #1f66e0;
-  --primary-hover: #1853bd;
-  --primary-foreground: #ffffff;
-  --primary-soft: #e0ebff;
-  --primary-ink: #1a50b0;
-  --primary-strong: #1f66e0;
-  --tint: #1f66e0;
-  --ring: #1f66e0;
+[data-theme="rose-night"] {
+  --tint: #d43a78;
+  --primary: #f47aa5;
+  --primary-foreground: #2b0a18;
+  --chart-1: #e0608f;
+  --chart-2: #4a90d0;
 }
 
-[data-theme="dark"][data-color="blue"] {
-  --primary: #7fb0ff;
+[data-theme="emerald-night"] {
+  --tint: #0f9d6c;
+  --primary: #25c48b;
+  --primary-foreground: #04271a;
+  --chart-1: #22a877;
+  --chart-2: #9a7ae8;
 }
 
-html:not([data-theme="dark"])[data-color="green"] {
-  --primary: #12805a;
-  --primary-hover: #0d6a4a;
-  --primary-foreground: #ffffff;
-  --primary-soft: #d9f5e8;
-  --primary-ink: #0e6848;
-  --primary-strong: #12805a;
-  --tint: #12805a;
-  --ring: #12805a;
+[data-theme="amethyst-night"] {
+  --tint: #8052f0;
+  --primary: #8052f0;
+  --primary-hover: #6f43dc;
+  --chart-1: #8f68f2;
+  --chart-2: #c98a10;
 }
 
-[data-theme="dark"][data-color="green"] {
-  --primary: #4fd69c;
-}
-
-html:not([data-theme="dark"])[data-color="orange"] {
-  --primary: #c2500a;
-  --primary-hover: #a34207;
-  --primary-foreground: #ffffff;
-  --primary-soft: #ffe8d6;
-  --primary-ink: #953c05;
-  --primary-strong: #c2500a;
-  --tint: #c2500a;
-  --ring: #c2500a;
-}
-
-[data-theme="dark"][data-color="orange"] {
-  --primary: #ff9d5c;
-}
-
-html:not([data-theme="dark"])[data-color="pink"] {
-  --primary: #c9287a;
-  --primary-hover: #a91f66;
-  --primary-foreground: #ffffff;
-  --primary-soft: #ffe1ef;
-  --primary-ink: #a01c5f;
-  --primary-strong: #c9287a;
-  --tint: #c9287a;
-  --ring: #c9287a;
-}
-
-[data-theme="dark"][data-color="pink"] {
-  --primary: #ff8fc0;
+[data-theme="graphite"] {
+  --tint: #8b909c;
+  --primary: #f1f1f3;
+  --primary-foreground: #14171d;
+  --primary-hover: #cfd0d6;
+  --chart-1: #5b9df0;
+  --chart-2: #c98a10;
 }
 
 @layer base {
@@ -334,11 +418,36 @@ html:not([data-theme="dark"])[data-color="pink"] {
 
 @utility surface {
   background-color: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--card-border);
   box-shadow: var(--surface-shadow);
   color: var(--card-foreground);
 }
 
+/* A card that opens something: it lifts off the page under the pointer. */
+@utility card-pop {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.8, 0.3, 1.2),
+    box-shadow 180ms ease-out,
+    border-color 180ms ease-out,
+    background-color 180ms ease-out;
+  &:focus-within {
+    border-color: var(--ring);
+  }
+  @media (hover: hover) {
+    &:hover {
+      z-index: 10;
+      border-color: var(--pop);
+      background-color: color-mix(in oklab, var(--pop) 5%, var(--card));
+      box-shadow:
+        0 0 0 1px var(--pop),
+        0 20px 36px -12px color-mix(in oklab, var(--pop) 60%, transparent),
+        0 8px 18px -6px rgb(0 0 0 / 18%);
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(-4px) scale(1.035);
+      }
+    }
+  }
+}
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -353,6 +462,28 @@ html:not([data-theme="dark"])[data-color="pink"] {
   box-shadow:
     inset 0 1px 0 var(--gloss-edge),
     0 1px 2px rgb(0 0 0 / 6%);
+}
+
+/* The deep background behind the navigation, which continues around the page. */
+@utility bg-frame {
+  background-image: linear-gradient(170deg, var(--sidebar), var(--sidebar-end));
+}
+
+/* For navigation on that background. The logo takes the frame's own marker color. */
+@utility on-frame {
+  --highlight: var(--sidebar-mark);
+  --highlight-foreground: var(--sidebar-mark-foreground);
+  color: var(--sidebar-foreground);
+}
+
+/* The current page in the sidebar: glass in the theme's color, with a bright top edge. */
+@utility glass-active {
+  border: 1px solid color-mix(in oklab, var(--sidebar-active) 72%, white);
+  background-color: var(--sidebar-active);
+  background-image: linear-gradient(180deg, var(--glass-shine), color-mix(in oklab, var(--glass-shine) 25%, transparent) 50%, transparent 51%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 6px 16px -6px color-mix(in oklab, var(--sidebar-active) 65%, transparent);
 }
 
 /* Lesson content, in the editor and in the player. */

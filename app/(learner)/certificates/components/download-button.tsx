@@ -11,7 +11,7 @@ import { getVerifyUrl } from "./verify-url";
 
 interface DownloadButtonProps {
   certificate: Certificate;
-  variant?: "default" | "ghost";
+  variant?: "default" | "outline";
 }
 
 export function DownloadButton({ certificate, variant = "default" }: DownloadButtonProps) {

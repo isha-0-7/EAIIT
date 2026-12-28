@@ -68,7 +68,7 @@ function Details({ course }: { course: CourseDetail }) {
         <TabsContent value="details">
           <Panel>
             <div className="grid gap-6 sm:grid-cols-[minmax(0,20rem)_1fr]">
-              <CourseCover category={course.category} modules={course.lessonsPerModule} thumbnailAssetId={course.thumbnailAssetId} className="aspect-video rounded-xl" />
+              <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} className="aspect-video rounded-xl" />
               <DetailList
                 items={[
                   { label: "Description", value: course.description || "None yet" },

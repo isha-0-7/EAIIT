@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Search, Sun } from "lucide-react";
+import { Search } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -15,8 +15,7 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { COLORS } from "@/lib/constants/themes";
-import { useColor } from "@/lib/utils/use-color";
+import { THEMES } from "@/lib/constants/themes";
 
 import type { NavItem } from "./nav-types";
 
@@ -24,7 +23,6 @@ import type { NavItem } from "./nav-types";
 export function CommandMenu({ items }: { items: readonly NavItem[] }) {
   const [isOpen, setIsOpen] = useState(false);
   const { setTheme } = useTheme();
-  const { setColor } = useColor();
   const router = useRouter();
 
   useEffect(() => {
@@ -57,9 +55,9 @@ export function CommandMenu({ items }: { items: readonly NavItem[] }) {
         <span className="hidden xl:inline">Go to…</span>
         <kbd className="ml-auto hidden rounded border bg-muted px-1.5 text-xs xl:inline">Ctrl K</kbd>
       </Button>
-      <CommandDialog open={isOpen} onOpenChange={setIsOpen} title="Go to" description="Search pages, themes and colors">
+      <CommandDialog open={isOpen} onOpenChange={setIsOpen} title="Go to" description="Search pages and themes">
         <Command>
-          <CommandInput placeholder="Search pages, themes and colors" />
+          <CommandInput placeholder="Search pages and themes" />
           <CommandList>
             <CommandEmpty>Nothing matches your search.</CommandEmpty>
             <CommandGroup heading="Pages">
@@ -71,17 +69,12 @@ export function CommandMenu({ items }: { items: readonly NavItem[] }) {
               ))}
             </CommandGroup>
             <CommandGroup heading="Theme">
-              <CommandItem onSelect={() => run(() => setTheme("light"))}>
-                <Sun /> Light theme
-              </CommandItem>
-              <CommandItem onSelect={() => run(() => setTheme("dark"))}>
-                <Moon /> Dark theme
-              </CommandItem>
-            </CommandGroup>
-            <CommandGroup heading="Color">
-              {COLORS.map(({ name, label, swatch }) => (
-                <CommandItem key={name} onSelect={() => run(() => setColor(name))}>
-                  <span aria-hidden className="size-4 rounded-full border" style={{ background: swatch }} />
+              {THEMES.map(({ name, label }) => (
+                <CommandItem key={name} value={`${label} theme`} onSelect={() => run(() => setTheme(name))}>
+                  <span aria-hidden data-theme={name} className="flex size-5 overflow-hidden rounded-full border">
+                    <span className="w-1/2 bg-sidebar" />
+                    <span className="w-1/2 bg-primary" />
+                  </span>
                   {label}
                 </CommandItem>
               ))}

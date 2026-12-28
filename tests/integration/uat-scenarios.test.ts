@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { AiJob } from "@/lib/validations/ai";
 import type { AuditEvent } from "@/lib/validations/activity";
 import type { CourseDetail } from "@/lib/validations/course";
-import type { AttemptResult, LearnerQuiz, PlayerData } from "@/lib/validations/learning";
+import type { AttemptResult, EarnedCertificate, LearnerQuiz, PlayerData } from "@/lib/validations/learning";
 import type { CompletionReport } from "@/lib/validations/reporting";
 import { addDays, toDay } from "@/lib/utils/format";
 
@@ -179,8 +179,9 @@ describe("UAT-02 learning", () => {
     const passed = await call<AttemptResult>("POST", `/learning/assignments/${id}/attempts`, { idempotencyKey: "c", answers: answersFor(draft) });
     expect(passed.data).toMatchObject({ passed: true, score: 100 });
 
-    const { data: certificates } = await call<{ id: string; code: string }[]>("GET", "/certificates");
+    const { data: certificates } = await call<EarnedCertificate[]>("GET", "/certificates");
     const certificate = certificates.find((row) => row.id === passed.data.certificateId);
+    expect(certificate?.category).toBeTruthy();
     await call("POST", "/auth/sign-out");
     const verified = await call("GET", `/certificates/verify/${certificate?.code.toLowerCase()}`);
     expect(verified.data).toMatchObject({ learnerName: "Arjun Iyer", courseTitle: "Travel policy basics" });

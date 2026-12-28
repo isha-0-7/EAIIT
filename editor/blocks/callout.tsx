@@ -3,7 +3,7 @@ import { CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const CALLOUT_TONES = {
-  info: { label: "Good to know", icon: Info, className: "bg-info-soft [&>svg]:text-info" },
+  info: { label: "Good to know", icon: Info, className: "bg-primary-soft [&>svg]:text-primary-ink" },
   success: { label: "Tip", icon: CircleCheck, className: "bg-success-soft [&>svg]:text-success" },
   warning: { label: "Warning", icon: TriangleAlert, className: "bg-warning-soft [&>svg]:text-warning" },
 } as const;

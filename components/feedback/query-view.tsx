@@ -3,6 +3,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { Panel } from "@/components/design-system/panel";
+import { CARD_GRID } from "@/components/layouts/card-grid";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { ErrorState } from "./error-state";
@@ -32,9 +33,9 @@ export function QueryView<T>({ query, skeleton, children }: QueryViewProps<T>) {
   );
 }
 
-export function CardGridSkeleton({ count = 6 }: { count?: number }) {
+export function CardGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className={CARD_GRID}>
       {Array.from({ length: count }, (_, i) => (
         <Skeleton key={i} className="h-44 rounded-2xl" />
       ))}

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import { LessonTrack } from "@/components/design-system/lesson-track";
 import { PageHeader } from "@/components/layouts/page-header";
 import { DueBadge } from "@/features/learning/components/assignment-status";
 import { useUrlState } from "@/lib/utils/use-url-state";
@@ -47,13 +46,8 @@ export function Player({ data }: { data: PlayerData }) {
   return (
     <div className="space-y-5">
       <PageHeader title={assignment.courseTitle} crumbs={[{ label: "My learning", href: "/my-learning" }]} meta={<DueBadge assignment={assignment} />} />
-      <div className="flex items-center gap-4">
-        <LessonTrack modules={assignment.lessonsPerModule} completed={completedLessonIds.length} size="md" />
-        <p className="shrink-0 text-sm text-muted-foreground tabular-nums">
-          {completedLessonIds.length} of {lessons.length} activities
-        </p>
-      </div>
-      <div className="grid items-start gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      {/* Both columns fill the window: it less the frame, the navbar, and the breadcrumbs. */}
+      <div className="grid items-start gap-5 [--player-height:calc(100dvh-10.75rem)] lg:grid-cols-[20rem_minmax(0,1fr)]">
         <LessonNav data={data} selectedId={lesson?.id ?? OVERVIEW} onSelect={open} />
         {lesson ? (
           <LessonPane

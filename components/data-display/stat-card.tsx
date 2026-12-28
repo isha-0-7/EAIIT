@@ -1,17 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 
-import type { Tone } from "@/components/design-system/status-badge";
 import { cn } from "@/lib/utils";
-
-const ICON_TONES: Record<Tone, string> = {
-  neutral: "text-muted-foreground",
-  info: "text-info",
-  success: "text-success",
-  warning: "text-warning",
-  critical: "text-critical",
-  primary: "text-primary-ink",
-};
 
 /** Holds stat cards together in one strip. Set the columns with `className`. */
 export function StatStrip({ className, ...props }: React.ComponentProps<"div">) {
@@ -24,15 +14,14 @@ interface StatCardProps {
   value: string;
   detail?: string;
   icon: LucideIcon;
-  tone?: Tone;
   href?: string;
 }
 
-export function StatCard({ label, value, detail, icon: Icon, tone = "primary", href }: StatCardProps) {
+export function StatCard({ label, value, detail, icon: Icon, href }: StatCardProps) {
   const content = (
     <>
       <span className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <Icon aria-hidden className={cn("size-4 shrink-0", ICON_TONES[tone])} />
+        <Icon aria-hidden className="size-4 shrink-0 text-primary-ink" />
         {label}
       </span>
       <span className="mt-1.5 block text-3xl leading-tight font-semibold tracking-tight">{value}</span>

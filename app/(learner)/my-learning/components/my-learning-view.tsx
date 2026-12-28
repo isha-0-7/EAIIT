@@ -2,9 +2,11 @@
 
 import { GraduationCap } from "lucide-react";
 
+import { Count } from "@/components/design-system/count";
 import { Panel } from "@/components/design-system/panel";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { QueryView } from "@/components/feedback/query-view";
+import { CardGrid } from "@/components/layouts/card-grid";
 import { PageHeader } from "@/components/layouts/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AssignmentCard } from "@/features/learning/components/assignment-card";
@@ -36,21 +38,21 @@ export function MyLearningView() {
             <Tabs value={view} onValueChange={(value) => set({ view: String(value) })} className="gap-5">
               <TabsList className="w-full sm:w-fit">
                 {TABS.map(({ value, label }) => (
-                  <TabsTrigger key={value} value={value}>
-                    {label} <span className="tabular-nums">{groups[value].length}</span>
+                  <TabsTrigger key={value} value={value} className="max-sm:gap-1 max-sm:px-1.5 max-sm:text-[0.8125rem]">
+                    {label} <Count value={groups[value].length} />
                   </TabsTrigger>
                 ))}
               </TabsList>
               {TABS.map(({ value, empty }) => (
                 <TabsContent key={value} value={value}>
                   {groups[value].length ? (
-                    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    <CardGrid>
                       {groups[value].map((assignment) => (
                         <li key={assignment.id} className="grid">
                           <AssignmentCard assignment={assignment} />
                         </li>
                       ))}
-                    </ul>
+                    </CardGrid>
                   ) : (
                     <Panel>
                       <EmptyState icon={GraduationCap} title="No courses here" description={empty} />

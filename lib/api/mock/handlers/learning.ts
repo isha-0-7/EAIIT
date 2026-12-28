@@ -4,7 +4,7 @@ import {
   attemptInput,
   progressInput,
   type CatalogCourse,
-  type Certificate,
+  type EarnedCertificate,
   type LearnerQuiz,
   type PlayerData,
 } from "@/lib/validations/learning";
@@ -38,10 +38,11 @@ export function completeLesson(row: AssignmentRow, lessonId: string) {
   if (!row.completedLessonIds.includes(lessonId)) row.completedLessonIds.push(lessonId);
 }
 
-function toCertificate(row: CertificateRow): Certificate {
-  const { orgId: _org, learnerId: _learner, assignmentId: _assignment, ...certificate } = row;
+function toEarnedCertificate(db: Context["db"], row: CertificateRow): EarnedCertificate {
+  const { orgId: _org, learnerId: _learner, assignmentId, ...certificate } = row;
+  const assignment = db.assignments.find((item) => item.id === assignmentId);
 
-  return certificate;
+  return { ...certificate, category: assignment ? versionContent(db, assignment).category : "" };
 }
 
 route("GET", "/learning/assignments", LEARN, ({ db, now, user }) =>
@@ -238,7 +239,7 @@ route("GET", "/certificates", LEARN, ({ db, user }) =>
   db.certificates
     .filter((row) => row.learnerId === user.id)
     .sort((a, b) => b.issuedAt.localeCompare(a.issuedAt))
-    .map(toCertificate),
+    .map((row) => toEarnedCertificate(db, row)),
 );
 
 publicRoute("GET", "/certificates/verify/:code", ({ db, params }) => {

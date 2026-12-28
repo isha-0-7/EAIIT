@@ -1,3 +1,4 @@
+import { Count } from "@/components/design-system/count";
 import { COURSE_STATUS } from "@/features/courses/components/course-status";
 import type { CourseStats } from "@/features/courses/api";
 import { cn } from "@/lib/utils";
@@ -39,12 +40,12 @@ export function StatusFilter({ stats, value, onChange }: StatusFilterProps) {
             aria-pressed={isActive}
             onClick={() => onChange(item.value)}
             className={cn(
-              "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              isActive ? "border-primary-strong bg-primary-soft text-primary-ink" : "bg-card text-muted-foreground hover:text-foreground",
+              "inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              isActive ? "border-primary-strong bg-primary-soft text-primary-ink" : "bg-card hover:border-primary-strong/50 hover:bg-primary-soft",
             )}
           >
             {item.label}
-            <span className="tabular-nums">{item.count ?? ""}</span>
+            {item.count === undefined ? null : <Count value={item.count} />}
           </button>
         );
       })}

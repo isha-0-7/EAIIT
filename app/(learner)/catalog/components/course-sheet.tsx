@@ -14,7 +14,7 @@ export function CourseSheet({ course, onClose }: { course: CatalogCourse | null;
       <SheetContent className="gap-0 overflow-y-auto data-[side=right]:w-full sm:data-[side=right]:max-w-md">
         {course ? (
           <>
-            <CourseCover category={course.category} modules={course.lessonsPerModule} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[2/1] shrink-0" />
+            <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[2/1] shrink-0" />
             <SheetHeader className="gap-2 p-5">
               <SheetTitle className="text-xl leading-snug font-bold">{course.title}</SheetTitle>
               <SheetDescription className="text-[0.9375rem]">{course.description}</SheetDescription>

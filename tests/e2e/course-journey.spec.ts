@@ -76,7 +76,11 @@ test("a course goes from draft to a verified certificate", async ({ page }) => {
     await switchRole(page, "reviewer");
     await page.getByRole("link", { name: new RegExp(TITLE) }).click();
     await expect(page.getByText("Both sign the slip.")).toBeVisible();
+    // The sidebar counts the courses that wait for a review.
+    const queue = page.getByRole("complementary").first().getByRole("link", { name: /to review/ });
+    const waiting = Number((await queue.innerText()).match(/\d+/)?.[0]);
     await page.getByRole("button", { name: "Approve" }).click();
+    await expect(page.getByRole("complementary").first().getByRole("link", { name: `${waiting} to review` })).toBeHidden();
     await page.getByRole("link", { name: "Open the course" }).click();
     await page.getByRole("button", { name: "Publish" }).click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Publish" }).click();
@@ -145,7 +149,7 @@ test("the player resumes at the lesson where the learner stopped", async ({ page
   const heading = page.getByRole("article").getByRole("heading", { level: 2 });
   const first = await heading.innerText();
   await page.getByRole("button", { name: "Complete and continue" }).click();
-  await expect(page.getByText("1 of 4 activities")).toBeVisible();
+  await expect(page.getByRole("img", { name: "1 of 4 activities complete" })).toBeVisible();
   // The count updates just before the next lesson opens.
   await expect(heading).not.toHaveText(first);
   const title = await heading.innerText();

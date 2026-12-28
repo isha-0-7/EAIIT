@@ -14,7 +14,7 @@ export function ContinueCard({ assignment }: { assignment: Assignment }) {
 
   return (
     <section aria-label="Up next" className="surface grid overflow-hidden rounded-3xl md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)]">
-      <CourseCover category={assignment.category} modules={assignment.lessonsPerModule} thumbnailAssetId={assignment.thumbnailAssetId} className="aspect-[5/2] md:aspect-auto md:min-h-72" />
+      <CourseCover title={assignment.courseTitle} category={assignment.category} thumbnailAssetId={assignment.thumbnailAssetId} className="aspect-[5/2] md:aspect-auto md:min-h-72" />
       <div className="flex flex-col justify-center gap-5 p-5 sm:p-8">
         <DueBadge assignment={assignment} />
         <div className="space-y-2">

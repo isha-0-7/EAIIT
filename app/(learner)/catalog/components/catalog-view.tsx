@@ -9,6 +9,7 @@ import { Panel } from "@/components/design-system/panel";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { QueryView } from "@/components/feedback/query-view";
+import { CardGrid } from "@/components/layouts/card-grid";
 import { PageHeader } from "@/components/layouts/page-header";
 import { CourseCover } from "@/features/courses/components/course-cover";
 import { useCatalog } from "@/features/learning/queries";
@@ -50,13 +51,13 @@ export function CatalogView() {
             );
           }
           return (
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <CardGrid>
               {courses.map((course) => (
                 <li key={course.id} className="grid">
                   <CatalogCard course={course} onOpen={() => setSelected(course)} />
                 </li>
               ))}
-            </ul>
+            </CardGrid>
           );
         }}
       </QueryView>
@@ -69,15 +70,15 @@ function CatalogCard({ course, onOpen }: { course: CatalogCourse; onOpen: () => 
   const lessons = course.lessonsPerModule.reduce((sum, count) => sum + count, 0);
 
   return (
-    <article className="surface relative flex flex-col overflow-hidden rounded-2xl transition-colors focus-within:border-ring hover:border-primary-strong">
-      <CourseCover category={course.category} modules={course.lessonsPerModule} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[5/2]" />
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-center justify-between gap-2 text-[0.8125rem] text-muted-foreground">
+    <article className="surface relative flex flex-col overflow-hidden card-pop rounded-2xl">
+      <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[5/2]" />
+      <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-[0.8125rem] text-muted-foreground">
           {course.category}
           {course.assignmentId ? <StatusBadge tone="primary">Assigned to you</StatusBadge> : null}
         </div>
         <div className="flex-1 space-y-1">
-          <h2 className="text-base leading-snug font-semibold">
+          <h2 className="text-[0.9375rem] leading-snug font-semibold">
             <button type="button" onClick={onOpen} className="text-left outline-none after:absolute after:inset-0">
               {course.title}
             </button>

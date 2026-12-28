@@ -21,7 +21,6 @@ export function DemoAccounts({ onPick }: { onPick: (account: SignInInput) => voi
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-full"
             onClick={() => onPick({ email, password: DEMO_PASSWORD })}
           >
             {ROLE_LABELS[role]}

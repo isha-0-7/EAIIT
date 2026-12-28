@@ -13,9 +13,9 @@ export function ReportSummary({ report }: { report: CompletionReport }) {
     <>
       <StatStrip className="grid-cols-2 lg:grid-cols-4">
         <StatCard label="Completion rate" value={`${percent(totals.completed, totals.assigned)}%`} detail={`${formatNumber(totals.completed)} of ${formatNumber(totals.assigned)}`} icon={CircleCheck} />
-        <StatCard label="On time" value={`${percent(totals.onTime, totals.completed)}%`} detail="Of completed assignments" icon={Timer} tone="success" />
-        <StatCard label="In progress" value={formatNumber(totals.inProgress)} detail={`${formatNumber(totals.notStarted)} not started`} icon={ListChecks} tone="warning" />
-        <StatCard label="Overdue" value={formatNumber(totals.overdue)} detail="Past the due date" icon={Clock} tone={totals.overdue ? "critical" : "success"} />
+        <StatCard label="On time" value={`${percent(totals.onTime, totals.completed)}%`} detail="Of completed assignments" icon={Timer} />
+        <StatCard label="In progress" value={formatNumber(totals.inProgress)} detail={`${formatNumber(totals.notStarted)} not started`} icon={ListChecks} />
+        <StatCard label="Overdue" value={formatNumber(totals.overdue)} detail="Past the due date" icon={Clock} />
       </StatStrip>
       <Panel title="Completion against due dates" description="Assignments by the week they were due, and how many of them are done">
         <TrendChart

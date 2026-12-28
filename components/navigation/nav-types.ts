@@ -10,6 +10,8 @@ export interface NavItem {
   group?: string;
   /** Other pages that belong to this item, such as an editor opened from a list. */
   related?: readonly string[];
+  /** How many things are waiting there, such as 3 “to grade”. */
+  waiting?: { count: number; label: string } | undefined;
 }
 
 export function isActiveItem(pathname: string, { href, related = [] }: NavItem): boolean {

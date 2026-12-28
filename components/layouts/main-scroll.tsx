@@ -1,15 +1,19 @@
+"use client";
+
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+
+import { getPageScroller } from "@/lib/utils/page-scroll";
 
 const toKey = (pathname: string, params: URLSearchParams) => `${pathname}?${params.toString()}`;
 
 /**
  * Browsers restore the scroll position of the window only. This does the same
  * for the content area: new pages start at the top, and going back returns to
- * where the person was.
+ * where the person was. It's a component so that only this part waits for the
+ * URL, and not the whole shell. Put it in a Suspense boundary.
  */
-export function useMainScroll() {
-  const ref = useRef<HTMLElement>(null);
+export function MainScroll() {
   const pathname = usePathname();
   const url = toKey(pathname, useSearchParams());
   const current = useRef({ pathname, url });
@@ -17,7 +21,7 @@ export function useMainScroll() {
   const isGoingBack = useRef(false);
 
   const restore = useCallback((key: string) => {
-    ref.current?.scrollTo({ top: positions.current.get(key) ?? 0, behavior: "instant" });
+    getPageScroller()?.scrollTo({ top: positions.current.get(key) ?? 0, behavior: "instant" });
   }, []);
 
   useEffect(() => {
@@ -36,15 +40,17 @@ export function useMainScroll() {
     const isNewPage = current.current.pathname !== pathname;
     current.current = { pathname, url };
     if (isGoingBack.current) restore(url);
-    else if (isNewPage) ref.current?.scrollTo({ top: 0, behavior: "instant" });
+    else if (isNewPage) getPageScroller()?.scrollTo({ top: 0, behavior: "instant" });
     isGoingBack.current = false;
   }, [pathname, url, restore]);
 
-  const onScroll = (event: React.UIEvent<HTMLElement>) => {
-    if (event.target === event.currentTarget) {
-      positions.current.set(current.current.url, event.currentTarget.scrollTop);
-    }
-  };
+  useEffect(() => {
+    const main = getPageScroller();
+    const onScroll = () => positions.current.set(current.current.url, main?.scrollTop ?? 0);
+    main?.addEventListener("scroll", onScroll, { passive: true });
 
-  return { ref, onScroll };
+    return () => main?.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return null;
 }

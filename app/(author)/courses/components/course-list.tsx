@@ -8,6 +8,7 @@ import { ClearFilters, FilterBar, SearchFilter, SelectFilter } from "@/component
 import { Panel } from "@/components/design-system/panel";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { QueryView } from "@/components/feedback/query-view";
+import { CardGrid } from "@/components/layouts/card-grid";
 import { PageHeader } from "@/components/layouts/page-header";
 import { Pagination } from "@/components/navigation/pagination";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -58,13 +59,13 @@ export function CourseList() {
         {(data) =>
           data.count ? (
             <div className="space-y-4">
-              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <CardGrid>
                 {data.results.map((course) => (
                   <li key={course.id} className="grid">
                     <CourseCard course={course} href={`/courses?course=${course.id}`} />
                   </li>
                 ))}
-              </ul>
+              </CardGrid>
               <Pagination page={data.page} pageSize={data.pageSize} count={data.count} onPageChange={list.setPage} onPageSizeChange={list.setPageSize} />
             </div>
           ) : (

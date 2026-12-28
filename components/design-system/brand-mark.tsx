@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /**
- * An open book with an AI spark above it. It takes the chosen color.
+ * An open book with an AI spark above it. It takes the theme's color.
  * `app/icon.svg` is the same drawing in yellow.
  */
 export function BrandMark({ className }: { className?: string }) {
@@ -26,8 +26,8 @@ export function Brand({ className, detail }: BrandProps) {
     <span className={cn("flex min-w-0 items-center gap-2.5", className)}>
       <BrandMark />
       <span className="min-w-0">
-        <span className={cn("block font-heading font-bold tracking-tight", detail ? "text-lg leading-5" : "text-xl")}>EAIIT</span>
-        {detail ? <span className="block truncate text-xs font-normal text-sidebar-muted">{detail}</span> : null}
+        <span className={cn("block font-heading font-bold tracking-tight", detail ? "text-xl leading-6" : "text-xl")}>EAIIT</span>
+        {detail ? <span className="block truncate text-sm font-normal text-sidebar-muted">{detail}</span> : null}
       </span>
     </span>
   );

@@ -7,15 +7,14 @@ import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getQueryClient } from "@/lib/api/query-client";
-import { THEME_ATTRIBUTES, THEME_STORAGE_KEY, THEMES } from "@/lib/constants/themes";
+import { THEME_NAMES, THEME_STORAGE_KEY, THEMES } from "@/lib/constants/themes";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider
       attribute="data-theme"
-      themes={[...THEMES]}
-      value={THEME_ATTRIBUTES}
-      defaultTheme="light"
+      themes={THEME_NAMES}
+      defaultTheme={THEMES[0].name}
       enableSystem={false}
       enableColorScheme={false}
       storageKey={THEME_STORAGE_KEY}

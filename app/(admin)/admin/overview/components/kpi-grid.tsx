@@ -34,10 +34,9 @@ export function KpiGrid({ data }: { data: Dashboard }) {
         value={formatNumber(data.learners)}
         detail={`${plural(data.users, "user")} in total`}
         icon={GraduationCap}
-        tone="info"
         {...(!isPlatform && { href: "/admin/people?role=learner" })}
       />
-      <StatCard label="Active users" value={formatNumber(data.activeUsers)} detail="In the last 30 days" icon={UserCheck} tone="success" />
+      <StatCard label="Active users" value={formatNumber(data.activeUsers)} detail="In the last 30 days" icon={UserCheck} />
       <StatCard
         label="Assignments"
         value={formatNumber(completion.assigned)}
@@ -51,14 +50,13 @@ export function KpiGrid({ data }: { data: Dashboard }) {
           value={formatNumber(completion.overdue)}
           detail="Past the due date"
           icon={Clock}
-          tone={completion.overdue ? "critical" : "success"}
           href="/admin/enrollments?status=overdue"
         />
       )}
       <StatCard label="Courses" value={formatNumber(courses.total)} detail="All stages" icon={BookOpen} />
-      <StatCard label="Published" value={formatNumber(courses.published)} detail="Ready to assign" icon={BookCheck} tone="success" />
-      <StatCard label="Drafts" value={formatNumber(courses.draft)} detail="With authors" icon={FilePen} tone="neutral" />
-      <StatCard label="Pending reviews" value={formatNumber(courses.pendingReview)} detail="With reviewers" icon={ClipboardCheck} tone="warning" />
+      <StatCard label="Published" value={formatNumber(courses.published)} detail="Ready to assign" icon={BookCheck} />
+      <StatCard label="Drafts" value={formatNumber(courses.draft)} detail="With authors" icon={FilePen} />
+      <StatCard label="Pending reviews" value={formatNumber(courses.pendingReview)} detail="With reviewers" icon={ClipboardCheck} />
     </StatStrip>
   );
 }

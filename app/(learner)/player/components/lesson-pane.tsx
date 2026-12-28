@@ -58,8 +58,8 @@ export function LessonPane({ lesson, assignmentId, isCompleted, isLast, isCourse
   };
 
   return (
-    <Panel flush className="[&>div]:pt-0">
-      <article className="mx-auto max-w-3xl px-5 py-6 sm:px-8 sm:py-10">
+    <Panel flush className="lg:min-h-(--player-height) lg:[&>div]:min-h-[inherit] [&>div]:flex [&>div]:flex-col [&>div]:pt-0">
+      <article className="w-full flex-1 px-5 py-6 sm:px-8 sm:py-8 xl:px-10">
         <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{lesson.title}</h2>
         <div className="mt-2 mb-7 flex items-center gap-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">

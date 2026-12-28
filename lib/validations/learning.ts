@@ -130,6 +130,10 @@ export const certificateSchema = z.object({
 });
 export type Certificate = z.infer<typeof certificateSchema>;
 
+/** A certificate in the learner's own list. The category sets the color of its cover. */
+export const earnedCertificateSchema = certificateSchema.extend({ category: z.string() });
+export type EarnedCertificate = z.infer<typeof earnedCertificateSchema>;
+
 export const verificationSchema = certificateSchema.omit({
   id: true,
   score: true,

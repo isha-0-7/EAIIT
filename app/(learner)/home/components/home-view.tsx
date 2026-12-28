@@ -76,9 +76,9 @@ function Home({ assignments }: { assignments: readonly Assignment[] }) {
         <section className="min-w-0 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">{others.length ? "Also assigned to you" : "Your courses"}</h2>
-            <Link href="/my-learning" className={buttonVariants({ variant: "ghost", size: "sm" })}>See all</Link>
+            <Link href="/my-learning" className={buttonVariants({ variant: "outline", size: "sm" })}>See all</Link>
           </div>
-          <ul className="grid gap-4 sm:grid-cols-2">
+          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {(others.length ? others : completed.slice(0, 2)).map((assignment) => (
               <li key={assignment.id} className="grid">
                 <AssignmentCard assignment={assignment} />
@@ -90,7 +90,7 @@ function Home({ assignments }: { assignments: readonly Assignment[] }) {
           <DeadlineList assignments={open} />
           <Panel title="Completed">
             <div className="flex items-center gap-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-success-soft text-success">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary-ink">
                 <Award aria-hidden className="size-6" />
               </span>
               <p className="flex-1 text-sm">

@@ -58,7 +58,7 @@ function PickerList({ onPick }: Pick<ActivityPickerProps, "onPick">) {
             aria-pressed={name === category}
             onClick={() => setCategory(name)}
             className={cn(
-              "h-10 rounded-full border px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+              "h-10 rounded-lg border px-3.5 text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
               name === category ? "border-primary-strong bg-primary-soft text-primary-ink" : "bg-card text-muted-foreground hover:text-foreground",
             )}
           >

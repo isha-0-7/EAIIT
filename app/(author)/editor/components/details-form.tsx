@@ -42,11 +42,11 @@ export function DetailsForm() {
           />
         </div>
       </Panel>
-      <Panel title="Thumbnail" description="Without an image, the cover is drawn from your course structure.">
+      <Panel title="Thumbnail" description="Without an image, the cover is a drawing that fits the category.">
         <div className="space-y-4">
           <CourseCover
+            title={content.title}
             category={content.category}
-            modules={content.modules.map((module) => module.lessons.length)}
             thumbnailAssetId={content.thumbnailAssetId}
             className="aspect-[2/1] rounded-xl"
           />

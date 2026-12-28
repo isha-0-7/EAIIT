@@ -14,9 +14,9 @@ export function CourseCard({ course, href }: { course: CourseSummary; href: stri
   const lessons = sum(course.lessonsPerModule);
 
   return (
-    <article className="surface group relative flex flex-col overflow-hidden rounded-2xl transition-colors focus-within:border-ring hover:border-primary-strong">
-      <CourseCover category={course.category} modules={course.lessonsPerModule} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[5/2]" />
-      <div className="flex flex-1 flex-col gap-3 p-4">
+    <article className="surface group relative flex flex-col overflow-hidden card-pop rounded-2xl">
+      <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[5/2]" />
+      <div className="flex flex-1 flex-col gap-2.5 p-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <CourseStatus status={course.status} />
           {course.source === "ai" ? (
@@ -26,7 +26,7 @@ export function CourseCard({ course, href }: { course: CourseSummary; href: stri
           ) : null}
         </div>
         <div className="flex-1 space-y-1">
-          <h2 className="text-base leading-snug font-semibold">
+          <h2 className="text-[0.9375rem] leading-snug font-semibold">
             <Link href={href} className="outline-none after:absolute after:inset-0">
               {course.title}
             </Link>

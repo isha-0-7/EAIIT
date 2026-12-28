@@ -27,7 +27,7 @@ export function SaveStatus() {
 
   return (
     <p role="status" className="flex h-10 items-center gap-1.5 px-1 text-sm text-muted-foreground">
-      {isSaved ? <Check aria-hidden className="size-4 text-success" /> : <LoaderCircle aria-hidden className="size-4 animate-spin" />}
+      {isSaved ? <Check aria-hidden className="size-4 text-primary-ink" /> : <LoaderCircle aria-hidden className="size-4 animate-spin" />}
       {isSaved ? "Saved" : "Saving…"}
     </p>
   );

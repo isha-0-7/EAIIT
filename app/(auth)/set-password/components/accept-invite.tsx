@@ -76,7 +76,7 @@ export function AcceptInvite() {
         {RULES.map(({ label, test }) => {
           const isMet = test(password);
           return (
-            <li key={label} className={cn("flex items-center gap-2 text-muted-foreground", isMet && "text-success")}>
+            <li key={label} className={cn("flex items-center gap-2 text-muted-foreground", isMet && "text-primary-ink")}>
               <Check aria-hidden className={cn("size-4", !isMet && "opacity-30")} />
               {label}
               <span className="sr-only">{isMet ? "(done)" : "(not yet)"}</span>

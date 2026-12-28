@@ -2,12 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiRequest } from "@/lib/api/client";
-import { certificateSchema, verificationSchema } from "@/lib/validations/learning";
+import { earnedCertificateSchema, verificationSchema } from "@/lib/validations/learning";
 
 export function useCertificates() {
   return useQuery({
     queryKey: ["certificates"],
-    queryFn: ({ signal }) => apiRequest("/certificates", { schema: z.array(certificateSchema), signal }),
+    queryFn: ({ signal }) => apiRequest("/certificates", { schema: z.array(earnedCertificateSchema), signal }),
     staleTime: 0,
   });
 }

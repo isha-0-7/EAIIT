@@ -4,14 +4,14 @@ import type { Role } from "@/lib/auth/role-guards";
 
 import { signIn } from "./helpers";
 
-for (const theme of ["Light", "Dark"]) {
+for (const theme of ["Rose Quartz", "Graphite"]) {
   test(`the ${theme} theme stays after a reload`, async ({ page }) => {
     await page.goto("/sign-in");
-    await page.getByRole("button", { name: "Change theme and color" }).click();
+    await page.getByRole("button", { name: "Change theme" }).click();
     await page.getByRole("menuitemradio", { name: theme }).click();
     await page.reload();
 
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme.toLowerCase());
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme.toLowerCase().replace(" ", "-"));
   });
 }
 
@@ -96,10 +96,10 @@ test("filter menus show the full text of every choice", async ({ page }) => {
   expect(list).toBe(0);
 });
 
-test("browsers with the retired Glass theme saved get Dark", async ({ page }) => {
+test("browsers with the retired Glass theme saved get Midnight", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("eaiit.theme", "glass"));
   await page.goto("/sign-in");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "midnight");
 });
 
 for (const { name, width, height } of [{ name: "a laptop", width: 1280, height: 720 }, { name: "a phone", width: 360, height: 740 }]) {
@@ -137,17 +137,18 @@ test("the sidebar collapses to icons that keep their names", async ({ page }) =>
   await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
 });
 
-test("the chosen color reaches the main buttons, and stays after a reload", async ({ page }) => {
+test("the chosen theme reaches the main buttons and the background, and stays after a reload", async ({ page }) => {
   await signIn(page, "tenant_admin");
   const button = page.getByRole("link", { name: "Assign a course" });
   const background = () => button.evaluate((element) => getComputedStyle(element).backgroundColor);
-  await expect.poll(background).toBe("rgb(255, 207, 61)");
+  await expect.poll(background).toBe("rgb(47, 43, 90)");
 
-  await page.getByRole("button", { name: "Change theme and color" }).click();
-  await page.getByRole("menuitemradio", { name: "Blue" }).click();
-  await expect.poll(background).toBe("rgb(31, 102, 224)");
+  await page.getByRole("button", { name: "Change theme" }).click();
+  await page.getByRole("menuitemradio", { name: "Sapphire Office" }).click();
+  await expect.poll(background).toBe("rgb(20, 80, 173)");
+  await expect(page.locator("[data-app-shell]")).toHaveCSS("background-image", /rgb\(13, 47, 122\)/);
   await page.reload();
-  await expect.poll(background).toBe("rgb(31, 102, 224)");
+  await expect.poll(background).toBe("rgb(20, 80, 173)");
 });
 
 test("the page around the app never scrolls", async ({ page }) => {
