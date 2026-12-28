@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 
 import { DataTable, type DataColumn } from "@/components/data-display/data-table";
 import { UserCell } from "@/components/data-display/user-avatar";
-import { ClearFilters, DateFilter, FilterBar, SearchFilter, SelectFilter } from "@/components/data-entry/filters";
+import { DateRangeFilter } from "@/components/data-entry/date-range-picker";
+import { ClearFilters, FilterBar, SearchFilter, SelectFilter } from "@/components/data-entry/filters";
 import { Panel } from "@/components/design-system/panel";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
@@ -14,12 +15,13 @@ import { Button } from "@/components/ui/button";
 import { ACTION_GROUPS, ACTION_LABELS } from "@/features/audit/labels";
 import { useSession } from "@/features/users/queries";
 import { hasAnyRole, ROLE_LABELS } from "@/lib/auth/role-guards";
-import { formatDateTime } from "@/lib/utils/format";
+import { formatDateTime, toDay } from "@/lib/utils/format";
 import { useListState } from "@/lib/utils/use-url-state";
 import type { AuditEvent } from "@/lib/validations/activity";
 
 import { useAuditEvents } from "../data/queries";
 import { AuditDetails, OutcomeBadge } from "./audit-details";
+import { ExportMenu } from "./export-menu";
 
 const OUTCOMES = [
   { value: "success", label: "Successful" },
@@ -72,6 +74,7 @@ function getColumns(isPlatform: boolean, onOpen: (event: AuditEvent) => void): D
 
 export function AuditView() {
   const [selected, setSelected] = useState<AuditEvent | null>(null);
+  const [today] = useState(() => toDay(new Date()));
   const { data: session } = useSession();
   const isPlatform = hasAnyRole(session ?? null, ["platform_admin"]);
   const list = useListState({ filters: ["action", "outcome", "from", "to"], defaultSort: "-at" });
@@ -84,12 +87,11 @@ export function AuditView() {
         title="Audit log"
         description="Key actions and denied access. Entries can't be changed."
       />
-      <FilterBar>
+      <FilterBar action={<ExportMenu params={list.params} hasOrganization={isPlatform} />}>
         <SearchFilter label="Search people and subjects" value={list.params.search} onChange={list.setSearch} />
         <SelectFilter label="Action" allLabel="All actions" options={ACTION_GROUPS} value={list.value("action")} onChange={(value) => list.setFilter("action", value)} />
         <SelectFilter label="Outcome" allLabel="All outcomes" options={OUTCOMES} value={list.value("outcome")} onChange={(value) => list.setFilter("outcome", value)} />
-        <DateFilter label="From" value={list.value("from")} max={list.value("to")} onChange={(value) => list.setFilter("from", value)} />
-        <DateFilter label="To" value={list.value("to")} min={list.value("from")} onChange={(value) => list.setFilter("to", value)} />
+        <DateRangeFilter label="Dates" value={{ from: list.value("from"), to: list.value("to") }} max={today} onChange={({ from, to }) => list.setFilters({ from, to })} />
         <ClearFilters isVisible={list.isFiltered} onClear={list.clear} />
       </FilterBar>
       <Panel flush className="[&>div]:pt-0">

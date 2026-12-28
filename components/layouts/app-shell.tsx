@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 
 import { Brand, BrandMark, MadeBy } from "@/components/design-system/brand-mark";
 import type { NavItem } from "@/components/navigation/nav-types";
-import { SidebarNav } from "@/components/navigation/sidebar-nav";
+import { SidebarLink, SidebarNav } from "@/components/navigation/sidebar-nav";
 import { TabBar } from "@/components/navigation/tab-bar";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
@@ -17,6 +17,8 @@ import { PageHeading, PageHeadingProvider } from "./page-heading";
 
 interface AppShellProps {
   items: readonly NavItem[];
+  /** Stays at the bottom of the sidebar, above the footer. */
+  pinnedItem?: NavItem | undefined;
   homeHref: string;
   /** Shown under the product name in the sidebar. */
   brandDetail?: string | undefined;
@@ -28,6 +30,7 @@ interface AppShellProps {
 
 export function AppShell({
   items,
+  pinnedItem,
   homeHref,
   brandDetail,
   footer,
@@ -68,6 +71,11 @@ export function AppShell({
           <ChevronsLeft aria-hidden strokeWidth={2.5} className={cn("size-[16px] transition-transform", isCollapsed && "rotate-180")} />
         </button>
         <SidebarNav items={items} isCollapsed={isCollapsed} />
+        {pinnedItem ? (
+          <nav aria-label="Account" className="shrink-0 border-t border-sidebar-border px-3 pt-3">
+            <SidebarLink item={pinnedItem} isCollapsed={isCollapsed} />
+          </nav>
+        ) : null}
         {footer ? <div className="shrink-0 p-3 pb-2">{footer}</div> : null}
         {isCollapsed ? null : <MadeBy className="shrink-0 pb-3 text-center whitespace-nowrap" />}
       </aside>
@@ -78,6 +86,11 @@ export function AppShell({
             <Brand detail={brandDetail} />
           </SheetTitle>
           <SidebarNav items={items} onNavigate={() => setIsMenuOpen(false)} />
+          {pinnedItem ? (
+            <nav aria-label="Account" className="shrink-0 border-t border-sidebar-border px-3 pt-3">
+              <SidebarLink item={pinnedItem} onNavigate={() => setIsMenuOpen(false)} />
+            </nav>
+          ) : null}
           <MadeBy className="shrink-0 px-6 py-4" />
         </SheetContent>
       </Sheet>
@@ -103,7 +116,7 @@ export function AppShell({
         </div>
       </PageHeadingProvider>
 
-      <TabBar items={items} onOpenMenu={() => setIsMenuOpen(true)} />
+      <TabBar items={pinnedItem ? [...items, pinnedItem] : items} onOpenMenu={() => setIsMenuOpen(true)} />
     </div>
   );
 }

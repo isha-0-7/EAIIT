@@ -11,11 +11,13 @@ import { ErrorState } from "@/components/feedback/error-state";
 import { Button } from "@/components/ui/button";
 import { formatRelative, plural } from "@/lib/utils/format";
 import { useListState, useUrlState } from "@/lib/utils/use-url-state";
-import type { CourseQuery } from "@/lib/validations/query";
+import { OTHER_COURSE, type CourseQuery } from "@/lib/validations/query";
 
 import { useQueries, useQueryStats } from "../queries";
 import { QueryDrawer } from "./query-drawer";
 import { QUERY_STATUS_OPTIONS, QueryStatusBadge } from "./query-status";
+
+const withCount = (title: string, open: number) => (open ? `${title} (${open} waiting)` : title);
 
 function getColumns(isManager: boolean, onOpen: (id: string) => void): DataColumn<CourseQuery>[] {
   const learner: DataColumn<CourseQuery> = { id: "learner", header: "Learner", sortKey: "learnerName", cell: (row) => <UserCell name={row.learnerName} /> };
@@ -34,7 +36,7 @@ function getColumns(isManager: boolean, onOpen: (id: string) => void): DataColum
       ),
     },
     ...(isManager ? [learner] : []),
-    { id: "course", header: "Course", sortKey: "courseTitle", cell: (row) => <span className="text-right @4xl:text-left">{row.courseTitle}</span> },
+    { id: "course", header: "Course", sortKey: "courseTitle", cell: (row) => <span className="text-right @4xl:text-left">{row.courseTitle ?? `Others: ${row.topic ?? ""}`}</span> },
     { id: "status", header: "Status", sortKey: "status", cell: (row) => <QueryStatusBadge status={row.status} /> },
     { id: "updated", header: "Last message", sortKey: "updatedAt", className: "whitespace-nowrap", cell: (row) => formatRelative(row.updatedAt) },
     {
@@ -63,7 +65,8 @@ export function QueryList({ isManager = false, action }: QueryListProps) {
   const list = useListState({ filters: ["status", "courseId"], defaultSort: "-updatedAt" });
   const query = useQueries(list.params);
   const { data: stats } = useQueryStats();
-  const courses = (stats?.courses ?? []).map(({ id, title, open }) => ({ value: id, label: open ? `${title} (${open} waiting)` : title }));
+  const courses = (stats?.courses ?? []).map(({ id, title, open }) => ({ value: id, label: withCount(title, open) }));
+  if (stats?.other.total) courses.push({ value: OTHER_COURSE, label: withCount("Others", stats.other.open) });
 
   return (
     <>
@@ -91,7 +94,7 @@ export function QueryList({ isManager = false, action }: QueryListProps) {
               <EmptyState
                 icon={MessageCircleQuestionMark}
                 title={list.isFiltered ? "No queries match" : "No queries yet"}
-                description={list.isFiltered ? "Change or clear the filters." : isManager ? "Questions from your team about their courses show up here." : "Ask your manager when something in a course isn't clear."}
+                description={list.isFiltered ? "Change or clear the filters." : isManager ? "Questions from your team show up here." : "Ask your manager when something isn't clear."}
                 action={list.isFiltered ? <Button variant="outline" onClick={list.clear}>Clear filters</Button> : action}
               />
             }

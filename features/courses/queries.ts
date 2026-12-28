@@ -18,6 +18,8 @@ export const courseQueries = {
       queryFn: ({ signal }) => getCourseStats(signal),
       staleTime: 0,
     }),
+  /** The review dashboard owns these requests. Every decision about a course changes them. */
+  reviews: () => [...courseQueries.all(), "reviews"] as const,
   detail: (id: string) =>
     queryOptions({
       queryKey: [...courseQueries.all(), "detail", id],

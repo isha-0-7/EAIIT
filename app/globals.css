@@ -50,6 +50,8 @@
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
 
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
@@ -169,6 +171,8 @@
   --frame-card: #745223;
   --chart-1: #6a3a00;
   --chart-2: #d57d0b;
+  --chart-3: #359bd9;
+  --chart-4: #49379f;
   --cover-hue: 58;
   --cover-spread: 0.7;
 }
@@ -190,6 +194,8 @@
   --frame-card: #1d6169;
   --chart-1: #005546;
   --chart-2: #0da389;
+  --chart-3: #6d8af3;
+  --chart-4: #3c52b6;
   --cover-hue: 200;
   --cover-spread: 0.9;
 }
@@ -208,6 +214,8 @@
   --frame-card: #a43449;
   --chart-1: #890127;
   --chart-2: #ff546b;
+  --chart-3: #6d8af3;
+  --chart-4: #2e40a3;
   --cover-hue: 14;
   --cover-spread: 0.65;
 }
@@ -223,6 +231,8 @@
   --frame-card: #20634b;
   --chart-1: #02553c;
   --chart-2: #33a47b;
+  --chart-3: #8a81ef;
+  --chart-4: #5849b2;
   --cover-hue: 162;
   --cover-spread: 0.65;
   --primary-soft: #d8f3e6;
@@ -245,6 +255,8 @@
   --frame-card: #9b4111;
   --chart-1: #7a2a00;
   --chart-2: #f86212;
+  --chart-3: #359bd9;
+  --chart-4: #49379f;
   --cover-hue: 42;
   --cover-spread: 0.6;
 }
@@ -260,6 +272,8 @@
   --frame-card: #6449ab;
   --chart-1: #5112ad;
   --chart-2: #9a7cfe;
+  --chart-3: #c0851f;
+  --chart-4: #783818;
   --cover-hue: 298;
   --primary-soft: #ece4ff;
 }
@@ -334,6 +348,8 @@
   --primary-hover: #7aaaff;
   --chart-1: #aeccff;
   --chart-2: #2962cc;
+  --chart-3: #f3c530;
+  --chart-4: #ac713e;
   --cover-hue: 258;
   --cover-spread: 0.9;
 }
@@ -351,6 +367,8 @@
   --primary-hover: #ffc76e;
   --chart-1: #ffbd56;
   --chart-2: #895c00;
+  --chart-3: #7dd9fc;
+  --chart-4: #4188b6;
   --cover-hue: 58;
   --cover-spread: 0.7;
 }
@@ -368,6 +386,8 @@
   --primary-hover: #55dcc5;
   --chart-1: #6de3c6;
   --chart-2: #007661;
+  --chart-3: #64a737;
+  --chart-4: #3280dd;
   --cover-hue: 200;
   --cover-spread: 0.9;
 }
@@ -385,6 +405,8 @@
   --primary-hover: #ff8099;
   --chart-1: #feb3c0;
   --chart-2: #be2458;
+  --chart-3: #eb881f;
+  --chart-4: #4682cc;
   --cover-hue: 14;
   --cover-spread: 0.65;
 }
@@ -402,6 +424,8 @@
   --primary-hover: #74e39c;
   --chart-1: #73e795;
   --chart-2: #007638;
+  --chart-3: #c4a4fe;
+  --chart-4: #9065d0;
   --cover-hue: 155;
   --cover-spread: 0.65;
 }
@@ -419,6 +443,8 @@
   --primary-hover: #bda8ff;
   --chart-1: #ccc1ff;
   --chart-2: #7348d0;
+  --chart-3: #f3c530;
+  --chart-4: #b16c4c;
   --cover-hue: 298;
   --cover-spread: 0.9;
 }
@@ -436,6 +462,8 @@
   --primary-hover: #cfcfd6;
   --chart-1: #c9cbcd;
   --chart-2: #646668;
+  --chart-3: #4693f1;
+  --chart-4: #9e9621;
   --cover-hue: 265;
   --cover-spread: 0.9;
   --cover-chroma: 0.3;

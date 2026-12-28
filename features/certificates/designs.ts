@@ -1,4 +1,7 @@
-import type { CertificateTemplateId } from "@/lib/constants/templates";
+import { DESIGN_COLORS, type CertificateTemplateId, type DesignColors } from "@/lib/constants/templates";
+import { getHeadingColor } from "@/lib/utils/certificate-colors";
+import { getContrast, mixColors } from "@/lib/utils/contrast";
+import type { CertificateStyle } from "@/lib/validations/templates";
 
 /** The size every design is drawn in: A4 landscape, in points. */
 export const PAGE_WIDTH = 842;
@@ -36,7 +39,7 @@ const frame = (fill: string, inset: number, size: number) => [
 /** The lines of a marked-up page. */
 const markerLines = [62, 100, 84, 94, 48, 90, 100, 72].map((width, i) => box("#35215f", 33, 382 + i * 24, width * 1.7, 9));
 
-export const CERTIFICATE_DESIGNS: Record<CertificateTemplateId, CertificateDesign> = {
+const CERTIFICATE_DESIGNS: Record<CertificateTemplateId, CertificateDesign> = {
   marker: {
     paper: "#ffffff", ink: "#1d1829", muted: "#625b73", heading: "#35215f", align: "left", left: 292, right: 794,
     shapes: [box("#ffcf3d", 0, 0, 236, PAGE_HEIGHT), ...markerLines, box("#ffcf3d", 288, 89, 208, 10)],
@@ -81,3 +84,38 @@ export const CERTIFICATE_DESIGNS: Record<CertificateTemplateId, CertificateDesig
     shapes: [box("#a3123a", 0, 0, 22, PAGE_HEIGHT), box("#e7b7c4", 28, 0, 5, PAGE_HEIGHT)],
   },
 };
+
+/** Shades between the colors that people choose, by the shade they replace. */
+const SHADES: Record<string, (colors: DesignColors) => string> = {
+  "#bfe5cf": ({ second, paper }) => mixColors(second, paper, 0.7),
+  "#243a75": ({ main, second }) => mixColors(main, second, 0.15),
+};
+
+/** Text that is softer than the ink, but still easy to read. */
+function getMuted({ ink, paper }: DesignColors): string {
+  const softer = [0.35, 0.25, 0.15].map((amount) => mixColors(ink, paper, amount));
+
+  return softer.find((color) => getContrast(color, paper) >= 4.5) ?? ink;
+}
+
+/** A ready-made design, in the colors of an organization's template if there is one. */
+export function getDesign(template: CertificateTemplateId, style: CertificateStyle | null): CertificateDesign {
+  const design = CERTIFICATE_DESIGNS[template];
+  const original = DESIGN_COLORS[template];
+  if (!style) return design;
+  const { colors } = style;
+  const isSame = (...keys: (keyof DesignColors)[]) => keys.every((key) => colors[key].toLowerCase() === original[key]);
+  if (isSame("main", "second", "paper", "ink")) return design;
+
+  return {
+    ...design,
+    paper: colors.paper,
+    ink: colors.ink,
+    muted: isSame("ink", "paper") ? design.muted : getMuted(colors),
+    heading: getHeadingColor(template, colors),
+    shapes: design.shapes.map(({ fill, points }) => ({
+      points,
+      fill: fill === original.main ? colors.main : fill === original.second ? colors.second : (SHADES[fill]?.(colors) ?? fill),
+    })),
+  };
+}

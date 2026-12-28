@@ -55,7 +55,7 @@ export function HeaderRowSkeleton({ actions = 0 }: { actions?: number }) {
 }
 
 export function TabsSkeleton({ className }: { className?: string }) {
-  return <Skeleton className={cn("h-10 w-80 max-w-full rounded-lg", className)} />;
+  return <Skeleton className={cn("h-11 w-80 max-w-full rounded-xl", className)} />;
 }
 
 export function CardSkeleton() {
@@ -95,6 +95,7 @@ export function StatStripSkeleton({ count = 4, className }: { count?: number; cl
           <Skeleton className="h-4 w-24" />
           <Skeleton className="mt-3 h-7 w-16" />
           <Skeleton className="mt-2.5 h-3.5 w-28 max-w-full" />
+          <Skeleton className="mt-4 h-3.5 w-24" />
         </div>
       ))}
     </div>

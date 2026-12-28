@@ -1,10 +1,9 @@
-import { z } from "zod";
-
 import { apiRequest } from "@/lib/api/client";
 import { paginated } from "@/lib/validations/common";
 import {
   assetSchema,
   courseDetailSchema,
+  courseStatsSchema,
   courseSummarySchema,
   type CreateCourseInput,
 } from "@/lib/validations/course";
@@ -18,16 +17,6 @@ export interface CourseParams {
   pageSize?: number;
 }
 
-const statsSchema = z.object({
-  total: z.number(),
-  draft: z.number(),
-  inReview: z.number(),
-  changesRequested: z.number(),
-  approved: z.number(),
-  published: z.number(),
-});
-export type CourseStats = z.infer<typeof statsSchema>;
-
 export const coursePath = (id: string) => `/courses/${encodeURIComponent(id)}`;
 
 const post = (path: string, body?: unknown) =>
@@ -38,7 +27,7 @@ export function getCourses(params: CourseParams, signal: AbortSignal) {
 }
 
 export function getCourseStats(signal: AbortSignal) {
-  return apiRequest("/courses/stats", { schema: statsSchema, signal });
+  return apiRequest("/courses/stats", { schema: courseStatsSchema, signal });
 }
 
 export function getCourse(id: string, signal: AbortSignal) {

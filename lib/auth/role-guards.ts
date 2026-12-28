@@ -26,7 +26,7 @@ export const ROLE_HOME: Record<Role, string> = {
   platform_admin: "/admin/overview",
   tenant_admin: "/admin/overview",
   author: "/courses",
-  reviewer: "/review",
+  reviewer: "/review-dashboard",
   manager: "/reports",
   learner: "/home",
 };

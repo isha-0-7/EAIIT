@@ -31,7 +31,7 @@ const content: CourseContent = {
   title: "Customer service in practice",
   description: "Handle difficult conversations with confidence. This course uses every type of activity.",
   category: "Customer service",
-  thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker",
+  thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker", certificateTemplateId: null,
   modules: [
     {
       id: `${ID}-m1`,
@@ -217,6 +217,7 @@ export function addShowcase(db: Db, now: Date) {
       completedLessonIds: completed,
       lastLessonId: completed.at(-1) ?? null,
       lastPosition: completed.length ? 1 : 0,
+      startedAt: null,
       lastActivityAt: completed.length ? at(2) : null,
       completedAt: null,
     });

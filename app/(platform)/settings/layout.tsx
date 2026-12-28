@@ -6,7 +6,8 @@ export default function SettingsLayout({
 }: LayoutProps<"/settings">) {
   return (
     <RequireRole
-      roles={["platform_admin"]}
+      // Tenant admins have their own at /admin/settings.
+      roles={["platform_admin", "author", "reviewer", "manager", "learner"]}
       skeleton={<FormPanelSkeleton />}
     >
       {children}

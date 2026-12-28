@@ -15,14 +15,12 @@ export function MyQueriesView() {
 
   return (
     <>
-      <PageHeader title="Queries" description="Your questions to your manager about your courses." />
+      <PageHeader title="Queries" description="Your questions to your manager." />
       <QueryList
         action={
-          assignments.length ? (
-            <Button onClick={() => setIsAsking(true)}>
-              <MessageCircleQuestionMark /> Ask a query
-            </Button>
-          ) : undefined
+          <Button onClick={() => setIsAsking(true)}>
+            <MessageCircleQuestionMark /> Ask a query
+          </Button>
         }
       />
       <AskQueryDrawer open={isAsking} assignments={assignments} onClose={() => setIsAsking(false)} />

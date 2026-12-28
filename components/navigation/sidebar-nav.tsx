@@ -42,11 +42,11 @@ export function SidebarNav({ items, isCollapsed = false, onNavigate }: SidebarNa
 
 interface SidebarLinkProps {
   item: NavItem;
-  isCollapsed: boolean;
-  onNavigate: (() => void) | undefined;
+  isCollapsed?: boolean;
+  onNavigate?: (() => void) | undefined;
 }
 
-function SidebarLink({ item, isCollapsed, onNavigate }: SidebarLinkProps) {
+export function SidebarLink({ item, isCollapsed = false, onNavigate }: SidebarLinkProps) {
   const { label, href, icon: Icon, waiting } = item;
   const isActive = isActiveItem(usePathname(), item);
   const link = (

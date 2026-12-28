@@ -6,12 +6,14 @@ import type { User } from "@/lib/validations/user";
 
 import type { AssignmentRow, CourseRow, Db, UserRow } from "../types";
 import { buildContent, COURSE_TEMPLATES } from "./courses";
+import { addHierarchy } from "./hierarchy";
+import { addHistory } from "./history";
 import { addShowcase } from "./showcase";
 import { addTeamwork } from "./teamwork";
 import { LEARNER_NAMES, ORGANIZATIONS, OTHER_NAMES } from "./people";
 
 /** Raise this when stored data can no longer be read by the current code. */
-export const SEED_SCHEMA = 4;
+export const SEED_SCHEMA = 7;
 
 const MAIN = "org_sahyadri";
 
@@ -49,6 +51,7 @@ export function createSeed(now: Date): Db {
     assignments: [],
     attempts: [],
     certificates: [],
+    certificateTemplates: [],
     notifications: [],
     emails: [],
     audit: [],
@@ -71,11 +74,13 @@ export function createSeed(now: Date): Db {
     const row: UserRow = {
       status: "active",
       managerId: null,
+      reviewerId: null,
       createdAt: at(80 + Math.floor(next() * 80)),
       lastActiveAt: at(Math.floor(next() * 12), 9),
       invitedAt: null,
       passwordMark: null,
       inviteToken: null,
+      activeDays: [],
       ...user,
     };
     db.users.push(row);
@@ -89,6 +94,8 @@ export function createSeed(now: Date): Db {
   seedUsage(db, now, next);
   addShowcase(db, now);
   addTeamwork(db, now);
+  addHierarchy(db, now);
+  addHistory(db);
 
   return db;
 }
@@ -260,6 +267,7 @@ function seedAssignments(db: Db, now: Date, next: () => number, at: At) {
           completedLessonIds: [],
           lastLessonId: null,
           lastPosition: 0,
+          startedAt: null,
           lastActivityAt: null,
           completedAt: null,
         };
@@ -340,6 +348,7 @@ function addPass(db: Db, row: AssignmentRow, questionCount: number, passMark: nu
     versionNumber: row.versionNumber,
     score,
     template: content.certificateTemplate,
+    style: null,
     issuedAt: row.completedAt,
   });
 }

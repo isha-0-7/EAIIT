@@ -10,11 +10,11 @@ import type { EarnedCertificate } from "@/lib/validations/learning";
 import { DownloadButton } from "./download-button";
 
 export function CertificateCard({ certificate }: { certificate: EarnedCertificate }) {
-  const { id, category, courseTitle, code, issuedAt, score, template } = certificate;
+  const { id, category, courseTitle, code, issuedAt, score, template, style } = certificate;
 
   return (
     <article className="surface relative flex flex-col overflow-hidden card-pop rounded-2xl">
-      <CertificateCover title={courseTitle} category={category} template={template} className="aspect-[5/2]" />
+      <CertificateCover title={courseTitle} category={category} template={template} style={style} className="aspect-[5/2]" />
       <div className="flex flex-1 flex-col gap-2.5 p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-[0.8125rem] text-muted-foreground">
           {category}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, GraduationCap } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import Link from "next/link";
 
 import { Panel } from "@/components/design-system/panel";
@@ -16,6 +16,7 @@ import type { Assignment } from "@/lib/validations/learning";
 
 import { ContinueCard } from "./continue-card";
 import { DeadlineList } from "./deadline-list";
+import { ProgressStrip } from "./progress-strip";
 import { SessionPanel } from "./session-panel";
 import { HomeSkeleton } from "./home-skeleton";
 
@@ -74,6 +75,7 @@ function Home({ assignments }: { assignments: readonly Assignment[] }) {
   return (
     <div className="space-y-8">
       {current ? <ContinueCard assignment={current} /> : null}
+      <ProgressStrip assignments={assignments} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <section className="min-w-0 space-y-4">
           <div className="flex items-center justify-between gap-3">
@@ -91,18 +93,6 @@ function Home({ assignments }: { assignments: readonly Assignment[] }) {
         <div className="space-y-6">
           <SessionPanel />
           <DeadlineList assignments={open} />
-          <Panel title="Completed">
-            <div className="flex items-center gap-4">
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary-ink">
-                <Award aria-hidden className="size-6" />
-              </span>
-              <p className="flex-1 text-sm">
-                <span className="block font-heading text-2xl font-bold">{completed.length}</span>
-                <span className="text-muted-foreground">{completed.length === 1 ? "course" : "courses"} with a certificate</span>
-              </p>
-              <Link href="/certificates" className={buttonVariants({ variant: "outline", size: "sm" })}>View</Link>
-            </div>
-          </Panel>
         </div>
       </div>
     </div>

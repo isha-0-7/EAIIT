@@ -1,4 +1,6 @@
 import { createSeed, SEED_SCHEMA } from "./seed";
+import { addHierarchy } from "./seed/hierarchy";
+import { addHistory } from "./seed/history";
 import { addShowcase } from "./seed/showcase";
 import { addTeamwork } from "./seed/teamwork";
 import type { Db } from "./types";
@@ -40,7 +42,7 @@ function upgradeFrom3(db: Db) {
 function downgradeFrom5(db: Db) {
   const isKept = ({ courseId }: { courseId: string }) => !courseId.startsWith("crs_sahyadri_optional_");
   const removed = new Set(db.assignments.filter((row) => !isKept(row)).map(({ id }) => id));
-  const hasAssignment = ({ assignmentId }: { assignmentId: string }) => !removed.has(assignmentId);
+  const hasAssignment = ({ assignmentId }: { assignmentId: string | null }) => assignmentId === null || !removed.has(assignmentId);
 
   db.courses = db.courses.filter(({ id }) => isKept({ courseId: id }));
   db.reviews = db.reviews.filter(isKept);
@@ -55,6 +57,23 @@ function downgradeFrom5(db: Db) {
   saveDb(db);
 }
 
+/** Adds the alert threshold, the hierarchy, the history, certificate templates, and queries that aren't about a course. */
+function upgradeFrom4(db: Db) {
+  for (const org of db.organizations) org.alertPercent ??= null;
+  for (const query of db.queries) query.topic ??= null;
+  addHierarchy(db, new Date());
+  addHistory(db);
+  db.certificateTemplates ??= [];
+  for (const certificate of db.certificates) certificate.style ??= null;
+  for (const course of db.courses) {
+    for (const content of [course.draft, ...course.versions.map((version) => version.content)]) {
+      if (content) content.certificateTemplateId ??= null;
+    }
+  }
+  db.schema = SEED_SCHEMA;
+  saveDb(db);
+}
+
 export function loadDb(): Db {
   const raw = storage()?.getItem(KEY) ?? memory;
 
@@ -63,6 +82,8 @@ export function loadDb(): Db {
     if (db.schema === 2) upgradeFrom2(db);
     if (db.schema === 3) upgradeFrom3(db);
     if (db.schema === 5) downgradeFrom5(db);
+    // Schema 6 lacks only the days on which people were active, which this adds too.
+    if (db.schema === 4 || db.schema === 6) upgradeFrom4(db);
     if (db.schema === SEED_SCHEMA) return db;
   }
 

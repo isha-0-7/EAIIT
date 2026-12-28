@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { SEED_SCHEMA } from "@/lib/api/mock/seed";
 import { loadDb, saveDb } from "@/lib/api/mock/store";
 import type { Notification } from "@/lib/validations/activity";
 import type { Cohort, CohortOptions, LearnerSession } from "@/lib/validations/cohort";
@@ -20,7 +21,7 @@ describe("queries", () => {
   const ask = async () => {
     await signInAs("learner");
     const { data } = await call<Assignment[]>("GET", "/learning/assignments");
-    return call<QueryThread>("POST", "/queries", { assignmentId: data[0]?.id, lessonId: null, subject: "What does this mean?", text: "I don't get it." });
+    return call<QueryThread>("POST", "/queries", { assignmentId: data[0]?.id, lessonId: null, topic: "", subject: "What does this mean?", text: "I don't get it." });
   };
 
   it("go to the learner's manager, and the reply comes back", async () => {
@@ -48,6 +49,20 @@ describe("queries", () => {
     const { data: list } = await call<Paginated<CourseQuery>>("GET", "/queries?pageSize=50");
     expect(list.results.some(({ id }) => id === asked.id)).toBe(false);
     expect((await call("GET", `/queries/${asked.id}`)).status).toBe(403);
+  });
+
+  it("can be about something other than a course, which has to be named", async () => {
+    await signInAs("learner");
+    const body = { assignmentId: null, lessonId: null, subject: "My badge doesn't work", text: "Who can help?" };
+    expect((await call("POST", "/queries", { ...body, topic: "  " })).status).toBe(422);
+    const { data: asked } = await call<QueryThread>("POST", "/queries", { ...body, topic: "Building access" });
+    expect(asked).toMatchObject({ courseId: null, courseTitle: null, topic: "Building access", managerName: "Sara Thomas" });
+
+    await signInAs("manager");
+    const { data: list } = await call<Paginated<CourseQuery>>("GET", "/queries?courseId=other&pageSize=50");
+    expect(list.results.map(({ id }) => id)).toEqual([asked.id]);
+    const { data: found } = await call<Paginated<CourseQuery>>("GET", "/queries?search=building");
+    expect(found.count).toBe(1);
   });
 
   it("need a manager", async () => {
@@ -117,7 +132,7 @@ it("keeps stored demo data when it adds templates, cohorts and queries", async (
   localStorage.setItem("eaiit.mock-db", JSON.stringify({ ...old, schema: 3, cohorts: undefined, sessions: undefined, queries: undefined }));
 
   const db = loadDb();
-  expect(db.schema).toBe(4);
+  expect(db.schema).toBe(SEED_SCHEMA);
   expect(db.certificates).toHaveLength(count);
   expect(db.cohorts.length).toBeGreaterThan(0);
   const { data } = await call<EarnedCertificate[]>("GET", "/certificates");

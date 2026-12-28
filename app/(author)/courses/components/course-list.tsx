@@ -19,6 +19,7 @@ import { useCan } from "@/features/users/queries";
 import { COURSE_CATEGORIES } from "@/lib/constants/options";
 import { useListState } from "@/lib/utils/use-url-state";
 
+import { CourseStatStrip } from "./course-stat-strip";
 import { CreateCourseDrawer } from "./create-course-drawer";
 import { StatusFilter } from "./status-filter";
 
@@ -37,6 +38,7 @@ export function CourseList() {
         title="Courses"
         description={canWrite ? "Write a course yourself, or start from a document in AI Studio." : "Everything that has been sent for review or published."}
       />
+      {stats.isError ? null : <CourseStatStrip stats={stats.data} />}
       <StatusFilter stats={stats.data} value={list.value("status")} onChange={(value) => list.setFilter("status", value)} />
       <FilterBar
         action={

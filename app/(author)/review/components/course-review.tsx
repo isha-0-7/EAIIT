@@ -7,7 +7,7 @@ import { Notice } from "@/components/feedback/notice";
 import { QueryView } from "@/components/feedback/query-view";
 import { PageHeader } from "@/components/layouts/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import { CertificateArt } from "@/features/certificates/components/certificate-art";
+import { CourseCertificateArt } from "@/features/certificates/components/course-certificate-art";
 import { CoursePreview } from "@/features/courses/components/course-preview";
 import { CourseStatus } from "@/features/courses/components/course-status";
 import { ReviewHistory } from "@/features/courses/components/review-history";
@@ -62,7 +62,7 @@ function Review({ course }: { course: CourseDetail }) {
             </Panel>
           ) : null}
           <Panel title="Certificate">
-            <CertificateArt template={course.content.certificateTemplate} hasLines role="img" aria-label="Certificate design" aria-hidden={false} className="w-full rounded-lg border" />
+            <CourseCertificateArt content={course.content} className="w-full rounded-lg border" />
           </Panel>
           <Panel title="Review history">
             <ReviewHistory events={course.reviews} />

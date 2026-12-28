@@ -11,10 +11,10 @@ import { useCan, useSession } from "@/features/users/queries";
 import { useDashboard } from "../data/queries";
 import { ActivityPanel } from "./activity-panel";
 import { CompletionPanel } from "./completion-panel";
+import { OverviewHistory } from "./history-section";
 import { KpiGrid } from "./kpi-grid";
 import { OrganizationActivityPanel } from "./organization-activity-panel";
 import { PendingPanel } from "./pending-panel";
-import { TrendPanel } from "./trend-panel";
 import { OverviewSkeleton } from "./overview-skeleton";
 
 const COLUMNS = "grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]";
@@ -51,10 +51,8 @@ export function OverviewView() {
               <PendingPanel items={data.pending} />
             </div>
             <KpiGrid data={data} />
-            <div className={COLUMNS}>
-              <TrendPanel trend={data.trend} />
-              <ActivityPanel items={data.recent} />
-            </div>
+            <OverviewHistory />
+            <ActivityPanel items={data.recent} />
             {data.organizationActivity.length ? <OrganizationActivityPanel rows={data.organizationActivity} /> : null}
           </div>
         )}

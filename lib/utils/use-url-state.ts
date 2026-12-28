@@ -55,6 +55,7 @@ export function useListState({ filters, defaultSort }: ListOptions) {
     params: { ...values, search, sort, page, pageSize },
     value: (key: string) => values[key] ?? "",
     setSearch,
+    setFilters: (next: Record<string, string>) => set({ ...next, page: "" }),
     setFilter: (key: string, value: string) => set({ [key]: value, page: "" }),
     setSort: (value: string) => set({ sort: value, page: "" }),
     setPage: (value: number) => set({ page: value > 1 ? String(value) : "" }),

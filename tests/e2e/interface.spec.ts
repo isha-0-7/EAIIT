@@ -6,22 +6,43 @@ import { signIn } from "./helpers";
 
 for (const theme of ["Rose Quartz", "Graphite"]) {
   test(`the ${theme} theme stays after a reload`, async ({ page }) => {
-    await signIn(page, "learner");
-    await page.getByRole("button", { name: "Change theme" }).click();
-    await page.getByRole("menuitemradio", { name: theme }).click();
+    await signIn(page, "tenant_admin");
+    await page.goto("/admin/settings?tab=appearance");
+    await page.getByRole("radio", { name: theme }).check({ force: true });
     await page.reload();
 
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme.toLowerCase().replace(" ", "-"));
   });
 }
 
+test("everyone can switch between light, dark and the device's setting", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await signIn(page, "learner");
+  const html = page.locator("html");
+  const light = await html.getAttribute("data-theme");
+  const choose = async (mode: string) => {
+    await page.getByRole("button", { name: "Change theme" }).click();
+    await page.getByRole("menuitemradio", { name: mode }).click();
+  };
+
+  await choose("Dark");
+  await expect(html).not.toHaveAttribute("data-theme", light ?? "");
+  const dark = await html.getAttribute("data-theme");
+  await choose("System");
+  await expect(html).toHaveAttribute("data-theme", light ?? "");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(html).toHaveAttribute("data-theme", dark ?? "");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", dark ?? "");
+});
+
 const PAGES: [Role, string[]][] = [
-  ["platform_admin", ["/admin/overview", "/organizations", "/organizations?org=org_sahyadri", "/audit", "/settings"]],
-  ["tenant_admin", ["/admin/overview", "/admin/people", "/admin/enrollments", "/admin/analytics", "/admin/settings"]],
-  ["author", ["/courses", "/courses?course=crs_sahyadri_1", "/ai-studio"]],
-  ["reviewer", ["/review"]],
-  ["manager", ["/reports", "/cohorts", "/cohorts?cohort=coh_aml", "/queries", "/queries?query=qry_2"]],
-  ["learner", ["/home", "/my-learning", "/catalog", "/certificates", "/my-queries", "/my-queries?query=qry_1"]],
+  ["platform_admin", ["/admin/overview", "/organizations", "/organizations?org=org_sahyadri", "/audit", "/email-log", "/settings", "/settings?tab=limits", "/settings?tab=appearance"]],
+  ["tenant_admin", ["/admin/overview", "/admin/overview?range=30d", "/email-log", "/admin/people", "/admin/enrollments", "/admin/analytics", "/admin/settings", "/admin/settings?tab=limits", "/admin/settings?tab=appearance", "/certificate-templates"]],
+  ["author", ["/courses", "/courses?course=crs_sahyadri_1", "/ai-studio", "/settings", "/settings?tab=appearance"]],
+  ["reviewer", ["/review-dashboard", "/review", "/settings"]],
+  ["manager", ["/reports", "/reports?team=authors", "/reports?team=reviewers", "/certificate-templates", "/cohorts", "/cohorts?cohort=coh_aml", "/queries", "/queries?query=qry_2", "/settings"]],
+  ["learner", ["/home", "/my-learning", "/catalog", "/certificates", "/my-queries", "/my-queries?query=qry_1", "/settings"]],
 ];
 
 const SIZES = [
@@ -52,7 +73,7 @@ test("the title sits in the navbar, and only the content below it scrolls", asyn
   await page.goto("/admin/enrollments");
   const navbar = page.getByRole("banner");
   const main = page.getByRole("main");
-  await expect(navbar.getByRole("heading", { level: 1, name: "Assignments" })).toBeVisible();
+  await expect(navbar.getByRole("heading", { level: 1, name: "Assign Course" })).toBeVisible();
   await expect(navbar.getByText("Who has to learn what, and by when.")).toBeVisible();
   await expect(main.getByRole("table")).toBeVisible();
 
@@ -65,7 +86,7 @@ test("the title sits in the navbar, and only the content below it scrolls", asyn
   await expect(navbar.getByRole("heading", { level: 1, name: "People" })).toBeVisible();
   expect(await main.evaluate((element) => element.scrollTop)).toBe(0);
   await page.goBack();
-  await expect(navbar.getByRole("heading", { level: 1, name: "Assignments" })).toBeVisible();
+  await expect(navbar.getByRole("heading", { level: 1, name: "Assign Course" })).toBeVisible();
   await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(200);
 });
 
@@ -154,8 +175,9 @@ test("the chosen theme reaches the main buttons and the background, and stays af
   const background = () => button.evaluate((element) => getComputedStyle(element).backgroundColor);
   await expect.poll(background).toBe("rgb(59, 47, 37)");
 
-  await page.getByRole("button", { name: "Change theme" }).click();
-  await page.getByRole("menuitemradio", { name: "Tangerine Office" }).click();
+  await page.goto("/admin/settings?tab=appearance");
+  await page.getByRole("radio", { name: "Tangerine Office" }).check({ force: true });
+  await page.goto("/admin/overview");
   await expect.poll(background).toBe("rgb(106, 44, 16)");
   await expect(page.locator("[data-app-shell]")).toHaveCSS("background-image", /rgb\(31, 15, 8\)/);
   await page.reload();

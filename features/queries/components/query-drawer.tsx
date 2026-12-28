@@ -46,7 +46,7 @@ function Thread({ thread, onClose }: { thread: QueryThread; onClose: () => void 
   const [text, setText] = useState("");
   const reply = useReplyToQuery();
   const setStatus = useSetQueryStatus();
-  const { id, subject, status, courseTitle, lessonTitle, learnerName, managerName, messages } = thread;
+  const { id, subject, status, courseTitle, topic, lessonTitle, learnerName, managerName, messages } = thread;
   const isManager = session?.roles.includes("manager") ?? false;
   const isResolved = status === "resolved";
   const error = reply.error ?? setStatus.error;
@@ -61,7 +61,7 @@ function Thread({ thread, onClose }: { thread: QueryThread; onClose: () => void 
 
   return (
     <>
-      <DrawerHeader title={subject} description={`${courseTitle}${lessonTitle ? `, ${lessonTitle}` : ""}`} />
+      <DrawerHeader title={subject} description={`${courseTitle ?? topic ?? ""}${lessonTitle ? `, ${lessonTitle}` : ""}`} />
       <DrawerForm
         onSubmit={(event) => {
           event.preventDefault();

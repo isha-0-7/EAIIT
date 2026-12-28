@@ -9,6 +9,7 @@ import {
   type PlayerData,
 } from "@/lib/validations/learning";
 
+import { getCertificateDesign } from "../certificate-defaults";
 import { logEmail, notify } from "../notify";
 import { audit, deny, findOwn, HttpError, publicRoute, route, type Context } from "../router";
 import { newId } from "../store";
@@ -32,6 +33,12 @@ export function findLesson({ db }: Pick<Context, "db">, row: AssignmentRow, less
   if (!lesson) throw new HttpError(422, "This activity isn't part of the course.");
 
   return lesson;
+}
+
+/** Remembers when the learner started and was last here. */
+export function touch(row: AssignmentRow, at: string) {
+  row.startedAt ??= at;
+  row.lastActivityAt = at;
 }
 
 export function completeLesson(row: AssignmentRow, lessonId: string) {
@@ -84,7 +91,7 @@ route("POST", "/learning/assignments/:id/progress", LEARN, (context) => {
   }
   row.lastLessonId = input.lessonId;
   row.lastPosition = input.position;
-  row.lastActivityAt = now.toISOString();
+  touch(row, now.toISOString());
   if (input.completed) completeLesson(row, lesson.id);
 
   return { completedLessonIds: row.completedLessonIds };
@@ -155,7 +162,7 @@ route("POST", "/learning/assignments/:id/attempts", LEARN, (context) => {
       explanation: passed ? question.explanation : null,
     })),
   };
-  row.lastActivityAt = result.submittedAt;
+  touch(row, result.submittedAt);
   db.attempts.push({ assignmentId: row.id, idempotencyKey: input.idempotencyKey, result });
 
   return result;
@@ -166,7 +173,8 @@ function issueCertificate(context: Context, row: AssignmentRow, score: number): 
   const existing = db.certificates.find((cert) => cert.assignmentId === row.id);
   if (existing) return existing;
 
-  const { title, certificateTemplate } = versionContent(db, row);
+  const content = versionContent(db, row);
+  const { title } = content;
   const code = newId("x").slice(2, 14).toUpperCase();
   const certificate: CertificateRow = {
     id: newId("crt"),
@@ -179,7 +187,7 @@ function issueCertificate(context: Context, row: AssignmentRow, score: number): 
     courseTitle: title,
     versionNumber: row.versionNumber,
     score,
-    template: certificateTemplate,
+    ...getCertificateDesign(db, row.orgId, content),
     issuedAt: now.toISOString(),
   };
   db.certificates.push(certificate);

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { createCertificatePdf } from "@/features/certificates/certificate-pdf";
+import { downloadFile } from "@/lib/utils/download";
 import type { Certificate } from "@/lib/validations/learning";
 
 import { getVerifyUrl } from "./verify-url";
@@ -17,12 +18,7 @@ interface DownloadButtonProps {
 export function DownloadButton({ certificate, variant = "default" }: DownloadButtonProps) {
   const download = () => {
     try {
-      const url = URL.createObjectURL(createCertificatePdf(certificate, getVerifyUrl(certificate.code)));
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${certificate.code}.pdf`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      downloadFile(createCertificatePdf(certificate, getVerifyUrl(certificate.code)), `${certificate.code}.pdf`);
     } catch {
       toast.error("The PDF couldn't be created. Try another browser.");
     }

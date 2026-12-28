@@ -16,6 +16,11 @@ export async function signOut(): Promise<void> {
   await apiRequest("/auth/sign-out", { method: "POST" });
 }
 
+/** Null removes the picture. */
+export function saveAvatar(image: string | null): Promise<Session> {
+  return apiRequest("/auth/avatar", { method: "PUT", body: { image }, schema: sessionSchema });
+}
+
 export function getPeople(params: PeopleParams, signal: AbortSignal) {
   return apiRequest("/users", { schema: paginated(personSchema), query: { ...params }, signal });
 }

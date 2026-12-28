@@ -15,7 +15,7 @@ import { notify } from "../notify";
 import { audit, findOwn, HttpError, route, type Context } from "../router";
 import { newId } from "../store";
 import type { AssignmentRow, ResponseRow } from "../types";
-import { completeLesson, findAssignment, findLesson } from "./learning";
+import { completeLesson, findAssignment, findLesson, touch } from "./learning";
 
 /** Activities where learners see what others wrote. */
 const SHARED: readonly Activity["type"][] = ["forum", "glossary", "database"];
@@ -189,7 +189,7 @@ route("POST", PATH, ["learning:read"], (context) => {
       at,
       data,
     });
-    row.lastActivityAt = at;
+    touch(row, at);
     if (isComplete) completeLesson(row, lesson.id);
     if (data.type === "assignment") notifyTeam(context, row, lesson.title);
   }

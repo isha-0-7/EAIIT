@@ -79,7 +79,7 @@ test("a course goes from draft to a verified certificate", async ({ page }) => {
     // The sidebar counts the courses that wait for a review.
     const queue = page.getByRole("complementary").first().getByRole("link", { name: /to review/ });
     const waiting = Number((await queue.innerText()).match(/\d+/)?.[0]);
-    await page.getByRole("button", { name: "Approve" }).click();
+    await page.getByRole("button", { name: "Approve", exact: true }).click();
     await expect(page.getByRole("complementary").first().getByRole("link", { name: `${waiting} to review` })).toBeHidden();
     await page.getByRole("link", { name: "Open the course" }).click();
     await page.getByRole("button", { name: "Publish" }).click();
@@ -143,8 +143,8 @@ test("a course goes from draft to a verified certificate", async ({ page }) => {
 
 test("a reviewer approves a course and assigns it straight away", async ({ page }) => {
   await signIn(page, "reviewer");
-  await page.getByRole("main").getByRole("listitem").first().getByRole("link").click();
-  await page.getByRole("button", { name: "Approve" }).click();
+  await page.getByRole("main").locator('a[href^="/review?course="]').first().click();
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
   const title = await page.getByRole("heading", { level: 1 }).innerText();
 
   await page.getByRole("button", { name: "Assign to learners" }).click();

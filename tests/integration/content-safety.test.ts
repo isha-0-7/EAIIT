@@ -42,6 +42,7 @@ describe("createCertificatePdf", () => {
     orgName: "Example",
     score: 90,
     template: "marker",
+    style: null,
     issuedAt: "2026-12-01T10:00:00.000Z",
   };
 

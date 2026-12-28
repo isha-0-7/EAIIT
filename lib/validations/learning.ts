@@ -3,7 +3,7 @@ import { z } from "zod";
 import { dayDate, isoDate } from "./common";
 import { learnerActivitySchema } from "./activities";
 import { courseContentSchema, lessonSchema, moduleSchema, questionSchema } from "./course";
-import { certificateTemplateSchema, coverTemplateSchema } from "./templates";
+import { certificateStyleSchema, certificateTemplateSchema, coverTemplateSchema } from "./templates";
 
 export const assignmentStatusSchema = z.enum([
   "not_started",
@@ -138,6 +138,8 @@ export const certificateSchema = z.object({
   score: z.number(),
   /** Kept from the day it was issued, so later versions of the course can't change it. */
   template: certificateTemplateSchema,
+  /** The template's colors and wording on that day. Null for a ready-made design. */
+  style: certificateStyleSchema.nullable().default(null),
   issuedAt: isoDate,
 });
 export type Certificate = z.infer<typeof certificateSchema>;
@@ -151,6 +153,7 @@ export const verificationSchema = certificateSchema.omit({
   score: true,
   versionNumber: true,
   template: true,
+  style: true,
 });
 export type Verification = z.infer<typeof verificationSchema>;
 

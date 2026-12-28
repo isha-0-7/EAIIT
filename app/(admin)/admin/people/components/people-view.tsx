@@ -40,9 +40,23 @@ function lastActive({ lastActiveAt, invitedAt }: Person): string {
   return invitedAt ? `Invited ${formatRelative(invitedAt)}` : "Never";
 }
 
+/** Authors have a reviewer, whose manager is theirs too. */
+function ReportsTo({ person }: { person: Person }) {
+  const { role, reviewerName, managerName } = person;
+  if (role === "tenant_admin" || role === "manager") return <span className="text-muted-foreground">Nobody</span>;
+  if (role !== "author") return managerName ?? "No manager";
+
+  return (
+    <span className="block">
+      <span className="block">{reviewerName ?? "No reviewer"}</span>
+      {managerName ? <span className="block text-xs text-muted-foreground">Manager: {managerName}</span> : null}
+    </span>
+  );
+}
+
 function getColumns(ownId: string, onEdit: (person: Person) => void): DataColumn<Person>[] {
   return [
-    { id: "name", header: "Person", sortKey: "name", isTitle: true, cell: (person) => <UserCell name={person.name} detail={person.email} /> },
+    { id: "name", header: "Person", sortKey: "name", isTitle: true, cell: (person) => <UserCell name={person.name} src={person.avatarUrl} detail={person.email} /> },
     { id: "role", header: "Role", sortKey: "role", cell: (person) => ROLE_LABELS[person.role] },
     {
       id: "status",
@@ -50,7 +64,7 @@ function getColumns(ownId: string, onEdit: (person: Person) => void): DataColumn
       sortKey: "status",
       cell: (person) => <StatusBadge tone={STATUS[person.status].tone}>{STATUS[person.status].label}</StatusBadge>,
     },
-    { id: "manager", header: "Manager", sortKey: "managerName", cell: (person) => person.managerName ?? "None" },
+    { id: "manager", header: "Reports to", sortKey: "managerName", cell: (person) => <ReportsTo person={person} /> },
     { id: "active", header: "Last active", sortKey: "lastActiveAt", cell: lastActive },
     {
       id: "actions",

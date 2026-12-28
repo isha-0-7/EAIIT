@@ -36,7 +36,7 @@ export function OrganizationActivityPanel({ rows }: { rows: Dashboard["organizat
                   {formatMoney(row.aiCost)} <span className="font-normal text-muted-foreground">of {formatMoney(row.aiCostCap)}</span>
                 </span>
               </p>
-              <Meter value={row.aiCost} max={row.aiCostCap} label={`AI cost in ${row.name}`} />
+              <Meter value={row.aiCost} max={row.aiCostCap} warnAt={row.warnAtPercent} label={`AI cost in ${row.name}`} />
             </div>
           </li>
         ))}

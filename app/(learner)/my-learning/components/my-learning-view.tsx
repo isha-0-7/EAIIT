@@ -1,6 +1,6 @@
 "use client";
 
-import { GraduationCap } from "lucide-react";
+import { CircleCheck, CirclePlay, GraduationCap, ListTodo } from "lucide-react";
 
 import { Count } from "@/components/design-system/count";
 import { Panel } from "@/components/design-system/panel";
@@ -16,9 +16,9 @@ import { useUrlState } from "@/lib/utils/use-url-state";
 import { MyLearningSkeleton } from "./my-learning-skeleton";
 
 const TABS = [
-  { value: "todo", label: "To do", empty: "Nothing to do. You've finished everything assigned to you." },
-  { value: "in_progress", label: "In progress", empty: "You haven't started a course yet." },
-  { value: "completed", label: "Completed", empty: "Courses you finish show up here." },
+  { value: "todo", label: "To do", icon: ListTodo, empty: "Nothing to do. You've finished everything assigned to you." },
+  { value: "in_progress", label: "In progress", icon: CirclePlay, empty: "You haven't started a course yet." },
+  { value: "completed", label: "Completed", icon: CircleCheck, empty: "Courses you finish show up here." },
 ] as const;
 
 export function MyLearningView() {
@@ -39,9 +39,9 @@ export function MyLearningView() {
           return (
             <Tabs value={view} onValueChange={(value) => set({ view: String(value) })} className="gap-5">
               <TabsList className="w-full sm:w-fit">
-                {TABS.map(({ value, label }) => (
+                {TABS.map(({ value, label, icon: Icon }) => (
                   <TabsTrigger key={value} value={value} className="max-sm:gap-1 max-sm:px-1 max-sm:text-[0.8125rem]">
-                    {label} <Count value={groups[value].length} />
+                    <Icon aria-hidden className="max-sm:hidden" /> {label} <Count value={groups[value].length} />
                   </TabsTrigger>
                 ))}
               </TabsList>

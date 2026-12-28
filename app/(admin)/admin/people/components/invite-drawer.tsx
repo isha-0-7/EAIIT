@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link2 } from "lucide-react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { SelectField, TextField, type Option } from "@/components/data-entry/field";
 import { Notice } from "@/components/feedback/notice";
@@ -15,7 +15,7 @@ import { inviteUserInput, type InviteUserInput } from "@/lib/validations/user";
 
 import { useInviteUser } from "../data/mutations";
 import { copyInviteLink } from "./copy-invite-link";
-import { ManagerField } from "./manager-field";
+import { SuperiorField } from "./superior-field";
 
 interface InviteDrawerProps {
   open: boolean;
@@ -33,11 +33,12 @@ export function InviteDrawer({ open, onOpenChange, roles }: InviteDrawerProps) {
 
 function InviteForm({ roles, onDone }: { roles: readonly Option[]; onDone: () => void }) {
   const invite = useInviteUser();
-  const { register, control, handleSubmit, reset, formState } = useForm<InviteUserInput>({
+  const { register, control, setValue, handleSubmit, reset, formState } = useForm<InviteUserInput>({
     resolver: zodResolver(inviteUserInput),
-    defaultValues: { name: "", email: "", role: "learner", managerId: null },
+    defaultValues: { name: "", email: "", role: "learner", managerId: null, reviewerId: null },
   });
   const { errors } = formState;
+  const [role, managerId, reviewerId] = useWatch({ control, name: ["role", "managerId", "reviewerId"] });
 
   if (invite.data) {
     const inviteAnother = () => {
@@ -62,10 +63,13 @@ function InviteForm({ roles, onDone }: { roles: readonly Option[]; onDone: () =>
               <SelectField label="Role" options={roles} value={field.value} onChange={field.onChange} error={errors.role?.message} />
             )}
           />
-          <Controller
-            control={control}
-            name="managerId"
-            render={({ field }) => <ManagerField value={field.value} onChange={field.onChange} />}
+          <SuperiorField
+            role={role}
+            value={{ managerId, reviewerId }}
+            onChange={(value) => {
+              setValue("managerId", value.managerId);
+              setValue("reviewerId", value.reviewerId);
+            }}
           />
         </DrawerBody>
         <DrawerFooter>

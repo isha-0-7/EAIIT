@@ -341,6 +341,7 @@ describe("access and roles", () => {
       email: "new.person@sahyadri.example",
       role: "learner",
       managerId: null,
+      reviewerId: null,
     });
     const token = user.inviteLink.split("=")[1];
     await call("POST", `/auth/invites/${token}`, { password: "Str0ng-Password" });

@@ -9,22 +9,25 @@ import { SelectField, TextareaField, TextField } from "@/components/data-entry/f
 import { Notice } from "@/components/feedback/notice";
 import { Drawer, DrawerBody, DrawerCancel, DrawerFooter, DrawerForm, DrawerHeader } from "@/components/layouts/drawer";
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/features/users/queries";
 import { getErrorMessage } from "@/lib/api/types";
 import type { Assignment } from "@/lib/validations/learning";
-import { askInput, type AskInput } from "@/lib/validations/query";
+import { askInput, OTHER_COURSE, type AskInput } from "@/lib/validations/query";
 
 import { useAskQuery } from "../queries";
 
 interface AskFormProps {
-  /** The learner's courses. With only one, there is nothing to choose. */
-  assignments: readonly Pick<Assignment, "id" | "courseTitle" | "managerName">[];
+  assignments: readonly Pick<Assignment, "id" | "courseTitle">[];
+  /** The learner is in this course already, so there is nothing to choose. */
+  isCourseFixed?: boolean;
   /** The activity that the learner is on. */
   lesson?: { id: string; title: string } | undefined;
   onClose: () => void;
 }
 
 export function AskQueryDrawer({ open, ...props }: AskFormProps & { open: boolean }) {
-  const managerName = props.assignments[0]?.managerName;
+  const { data: session } = useSession();
+  const managerName = session?.managerName;
 
   return (
     <Drawer open={open} onOpenChange={(next) => !next && props.onClose()}>
@@ -40,14 +43,14 @@ export function AskQueryDrawer({ open, ...props }: AskFormProps & { open: boolea
   );
 }
 
-function AskForm({ assignments, lesson, onClose }: AskFormProps) {
+function AskForm({ assignments, isCourseFixed = false, lesson, onClose }: AskFormProps) {
   const ask = useAskQuery();
-  const only = assignments.length === 1 ? assignments[0] : undefined;
+  const only = isCourseFixed ? assignments[0] : undefined;
   const { register, control, setValue, handleSubmit, formState } = useForm<AskInput>({
     resolver: zodResolver(askInput),
-    defaultValues: { assignmentId: only?.id ?? "", lessonId: lesson?.id ?? null, subject: "", text: "" },
+    defaultValues: { assignmentId: only?.id ?? "", lessonId: lesson?.id ?? null, topic: "", subject: "", text: "" },
   });
-  const lessonId = useWatch({ control, name: "lessonId" });
+  const [lessonId, assignmentId] = useWatch({ control, name: ["lessonId", "assignmentId"] });
   const { errors } = formState;
 
   return (
@@ -73,10 +76,13 @@ function AskForm({ assignments, lesson, onClose }: AskFormProps) {
             control={control}
             name="assignmentId"
             render={({ field }) => (
-              <SelectField label="Course" options={assignments.map(({ id, courseTitle }) => ({ value: id, label: courseTitle }))} value={field.value} onChange={field.onChange} error={errors.assignmentId?.message} />
+              <SelectField label="Course" options={[...assignments.map(({ id, courseTitle }) => ({ value: id, label: courseTitle })), { value: OTHER_COURSE, label: "Others" }]} value={field.value ?? OTHER_COURSE} onChange={(value) => field.onChange(value === OTHER_COURSE ? null : value)} error={errors.assignmentId?.message} />
             )}
           />
         )}
+        {assignmentId === null ? (
+          <TextField label="What is it about?" hint="For example, building access or your account" maxLength={120} error={errors.topic?.message} {...register("topic")} />
+        ) : null}
         {lesson ? (
           <SelectField
             label="About"

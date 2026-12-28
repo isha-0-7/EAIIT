@@ -14,7 +14,7 @@ beforeEach(() => localStorage.clear());
 
 it("logs an email for an invitation", async () => {
   await signInAs("tenant_admin");
-  const invite = { name: "New Person", email: "new.person@sahyadri.example", role: "learner", managerId: null };
+  const invite = { name: "New Person", email: "new.person@sahyadri.example", role: "learner", managerId: null, reviewerId: null };
   await call("POST", "/users/invite", invite);
 
   expect(await latestEmail("invite")).toMatchObject({ to: invite.email });
@@ -22,7 +22,7 @@ it("logs an email for an invitation", async () => {
 
 it("notifies a new learner about an assignment, until they read it", async () => {
   await signInAs("tenant_admin");
-  const invite = { name: "New Person", email: "new.person@sahyadri.example", role: "learner", managerId: null };
+  const invite = { name: "New Person", email: "new.person@sahyadri.example", role: "learner", managerId: null, reviewerId: null };
   const { data: person } = await call<{ id: string; inviteLink: string }>("POST", "/users/invite", invite);
   await call("POST", `/auth/invites/${person.inviteLink.split("=")[1]}`, { password: "Str0ng-Password" });
   await call("POST", "/auth/mfa", { code: "246810" });

@@ -48,7 +48,7 @@ const COLUMNS: DataColumn<OrganizationRow>[] = [
         <span className="block text-right tabular-nums @4xl:text-left">
           {formatMoney(org.usage.cost)} <span className="text-muted-foreground">of {formatMoney(org.aiCostCap)}</span>
         </span>
-        <Meter value={org.usage.cost} max={org.aiCostCap} label={`AI cost for ${org.name}`} className="h-1.5" />
+        <Meter value={org.usage.cost} max={org.aiCostCap} warnAt={org.usage.warnAtPercent} label={`AI cost for ${org.name}`} className="h-1.5" />
       </span>
     ),
   },

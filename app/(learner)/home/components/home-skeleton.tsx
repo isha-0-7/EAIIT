@@ -1,4 +1,4 @@
-import { CardGridSkeleton, PanelSkeleton, RowsSkeleton, TextSkeleton } from "@/components/feedback/skeletons";
+import { CardGridSkeleton, PanelSkeleton, RowsSkeleton, StatStripSkeleton, TextSkeleton } from "@/components/feedback/skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function HomeSkeleton() {
@@ -14,6 +14,7 @@ export function HomeSkeleton() {
           <Skeleton className="h-10 w-full rounded-lg sm:w-36" />
         </div>
       </div>
+      <StatStripSkeleton className="grid-cols-2 lg:grid-cols-4" />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
         <div className="space-y-4">
           <div className="flex h-8 items-center justify-between">

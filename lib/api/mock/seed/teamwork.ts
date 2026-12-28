@@ -48,6 +48,7 @@ export function addTeamwork(db: Db, now: Date) {
       orgId: ORG,
       learnerId,
       assignmentId: assignment.id,
+      topic: null,
       lessonId: null,
       subject,
       status,

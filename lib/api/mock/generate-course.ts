@@ -102,7 +102,7 @@ export function generateCourse(options: AiOptions, source: string | null, seed: 
     title: options.title,
     description: `A course for ${audience}, drafted from an approved source document.`,
     category: "Compliance",
-    thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker",
+    thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker", certificateTemplateId: null,
     modules,
     quiz: {
       instructions: "Choose the best answer to each question. You can change your answers until you submit.",

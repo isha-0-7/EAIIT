@@ -1,10 +1,9 @@
 import { Count } from "@/components/design-system/count";
 import { COURSE_STATUS } from "@/features/courses/components/course-status";
-import type { CourseStats } from "@/features/courses/api";
 import { cn } from "@/lib/utils";
-import type { CourseStatus } from "@/lib/validations/course";
+import type { CourseStats, CourseStatus } from "@/lib/validations/course";
 
-const STAT_KEYS: Record<CourseStatus, keyof CourseStats> = {
+const STAT_KEYS: Record<CourseStatus, Exclude<keyof CourseStats, "trends">> = {
   draft: "draft",
   in_review: "inReview",
   changes_requested: "changesRequested",

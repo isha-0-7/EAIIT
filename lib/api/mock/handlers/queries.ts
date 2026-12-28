@@ -1,4 +1,4 @@
-import { askInput, queryStatusInput, replyInput, type CourseQuery, type QueryStats, type QueryThread } from "@/lib/validations/query";
+import { askInput, OTHER_COURSE, queryStatusInput, replyInput, type CourseQuery, type QueryStats, type QueryThread } from "@/lib/validations/query";
 
 import { listRows } from "../list";
 import { notify } from "../notify";
@@ -29,8 +29,9 @@ function toQuery(db: Db, row: QueryRow): CourseQuery {
     id: row.id,
     subject: row.subject,
     status: row.status,
-    courseId: assignment?.courseId ?? "",
-    courseTitle: content?.title ?? "Former course",
+    courseId: assignment?.courseId ?? null,
+    courseTitle: row.assignmentId === null ? null : (content?.title ?? "Former course"),
+    topic: row.topic,
     lessonTitle: lesson?.title ?? null,
     learnerId: row.learnerId,
     learnerName: db.users.find((user) => user.id === row.learnerId)?.name ?? "Former learner",
@@ -62,9 +63,9 @@ route("GET", "/queries", EITHER, (context) => {
   const rows = db.queries
     .filter((row) => canSee(context, row))
     .map((row) => toQuery(db, row))
-    .filter((row) => (!status || row.status === status) && (!courseId || row.courseId === courseId));
+    .filter((row) => (!status || row.status === status) && (!courseId || (courseId === OTHER_COURSE ? row.courseTitle === null : row.courseId === courseId)));
 
-  return listRows(rows, request.query, ["subject", "learnerName", "courseTitle"]);
+  return listRows(rows, request.query, ["subject", "learnerName", "courseTitle", "topic"]);
 });
 
 route("GET", "/queries/stats", EITHER, (context): QueryStats => {
@@ -72,14 +73,18 @@ route("GET", "/queries/stats", EITHER, (context): QueryStats => {
   const courses = new Map<string, QueryStats["courses"][number]>();
   const rows = db.queries.filter((row) => canSee(context, row)).map((row) => toQuery(db, row));
   for (const { courseId, courseTitle, status } of rows) {
+    if (!courseId || !courseTitle) continue;
     const course = courses.get(courseId) ?? { id: courseId, title: courseTitle, open: 0 };
     if (status === "open") course.open += 1;
     courses.set(courseId, course);
   }
 
+  const others = rows.filter((row) => row.courseTitle === null);
+
   return {
     open: rows.filter((row) => row.status === "open").length,
     courses: [...courses.values()].sort((a, b) => a.title.localeCompare(b.title)),
+    other: { total: others.length, open: others.filter((row) => row.status === "open").length },
   };
 });
 
@@ -88,8 +93,8 @@ route("GET", "/queries/:id", EITHER, (context) => toThread(context.db, findQuery
 route("POST", "/queries", ["queries:raise"], (context) => {
   const { db, now, orgId, request, user } = context;
   const input = askInput.parse(request.body);
-  const assignment = findOwn(context, db.assignments, input.assignmentId, "assignment");
-  if (assignment.learnerId !== user.id) deny(context, `assignment ${assignment.id}`, "Belongs to another learner");
+  const assignment = input.assignmentId === null ? null : findOwn(context, db.assignments, input.assignmentId, "assignment");
+  if (assignment && assignment.learnerId !== user.id) deny(context, `assignment ${assignment.id}`, "Belongs to another learner");
 
   const manager = findManager(db, user.id);
   if (!manager) throw new HttpError(409, "You don't have a manager yet. Ask your administrator to assign one.");
@@ -99,8 +104,9 @@ route("POST", "/queries", ["queries:raise"], (context) => {
     id: newId("qry"),
     orgId,
     learnerId: user.id,
-    assignmentId: assignment.id,
-    lessonId: input.lessonId,
+    assignmentId: assignment?.id ?? null,
+    topic: assignment ? null : input.topic,
+    lessonId: assignment ? input.lessonId : null,
     subject: input.subject,
     status: "open",
     createdAt: at,
@@ -145,7 +151,7 @@ route("POST", "/queries/:id/status", EITHER, (context) => {
   row.status = status;
   row.updatedAt = now.toISOString();
   if (status === "resolved") {
-    audit(context, "query.resolved", row.subject, toQuery(db, row).courseTitle);
+    audit(context, "query.resolved", row.subject, toQuery(db, row).courseTitle ?? row.topic ?? "");
     if (user.role === "manager") {
       notify(db, now, row.learnerId, { type: "query", title: "Query resolved", body: `${user.name} resolved “${row.subject}”. Reply to open it again.`, href: `/my-queries?query=${row.id}` });
     }

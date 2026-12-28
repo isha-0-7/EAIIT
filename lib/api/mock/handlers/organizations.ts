@@ -1,5 +1,7 @@
 import { formatMoney } from "@/lib/utils/format";
+import { isBy, trendOf } from "@/lib/utils/trend";
 import {
+  alertRequest,
   organizationInput,
   platformSettingsSchema,
   type AiUsage,
@@ -38,6 +40,7 @@ export function getUsage(db: Db, org: Organization, now: Date): AiUsage {
     jobs: current?.jobs ?? 0,
     costCap: org.aiCostCap,
     tokenCap: org.aiTokenCap,
+    warnAtPercent: org.alertPercent ?? db.settings.warnAtPercent,
     history: history.map(({ month, cost, tokens }) => ({ month, cost, tokens })),
   };
 }
@@ -51,6 +54,12 @@ function toDetail(db: Db, org: Organization, now: Date): OrganizationDetail {
     activeUserCount: users.filter((user) => user.status === "active").length,
     learnerCount: users.filter((user) => user.role === "learner").length,
     adminNames: users.filter((user) => user.role === "tenant_admin").map((user) => user.name),
+    trends: {
+      users: trendOf(now, (at) => users.filter((user) => isBy(user.createdAt, at)).length),
+      // Nothing records when accounts were deactivated, so this counts the ones that are active today.
+      activeUsers: trendOf(now, (at) => users.filter((user) => user.status === "active" && isBy(user.createdAt, at)).length),
+      learners: trendOf(now, (at) => users.filter((user) => user.role === "learner" && isBy(user.createdAt, at)).length),
+    },
     usage: getUsage(db, org, now),
   };
 }
@@ -96,6 +105,7 @@ route("POST", "/organizations", MANAGE, (context) => {
     id: newId("org"),
     status: "active",
     createdAt: now.toISOString(),
+    alertPercent: null,
   };
   db.organizations.push(org);
 
@@ -109,11 +119,13 @@ route("POST", "/organizations", MANAGE, (context) => {
     role: "tenant_admin" as const,
     status: "invited" as const,
     managerId: null,
+    reviewerId: null,
     createdAt: now.toISOString(),
     lastActiveAt: null,
     invitedAt: now.toISOString(),
     passwordMark: null,
     inviteToken: token,
+    activeDays: [],
   };
   db.users.push(contact);
   logEmail(db, now, contact, {
@@ -164,11 +176,24 @@ route("POST", "/organizations/:id/reactivate", MANAGE, (context) => {
   return toDetail(context.db, org, context.now);
 });
 
-route("GET", "/organization", ["organization:read"], ({ db, now, orgId }) => {
+function ownOrg({ db, orgId }: Context): Organization {
   const org = db.organizations.find((row) => row.id === orgId);
   if (!org) throw new HttpError(404, "This organization doesn't exist.");
 
-  return toDetail(db, org, now);
+  return org;
+}
+
+route("GET", "/organization", ["organization:read"], (context) => toDetail(context.db, ownOrg(context), context.now));
+
+route("PUT", "/organization/alert", ["organization:configure"], (context) => {
+  const org = ownOrg(context);
+  const { alertPercent } = alertRequest.parse(context.request.body);
+  if (alertPercent !== org.alertPercent) {
+    org.alertPercent = alertPercent;
+    audit(context, "settings.updated", "AI alert threshold", alertPercent === null ? "Follows the platform's setting" : `Set to ${alertPercent}%`);
+  }
+
+  return toDetail(context.db, org, context.now);
 });
 
 route("GET", "/platform/settings", ["platform:configure"], ({ db }) => db.settings);

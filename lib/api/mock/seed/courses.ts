@@ -197,7 +197,7 @@ export function buildContent(template: CourseTemplate, prefix: string): CourseCo
     title: template.title,
     description: template.description,
     category: template.category,
-    thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker",
+    thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker", certificateTemplateId: null,
     modules: template.modules.map(([title, lessons], m) => ({
       id: `${prefix}-m${m + 1}`,
       title,

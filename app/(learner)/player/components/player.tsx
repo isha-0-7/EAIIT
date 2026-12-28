@@ -89,7 +89,7 @@ export function Player({ data }: { data: PlayerData }) {
           />
         )}
       </div>
-      <AskQueryDrawer open={isAsking} assignments={[assignment]} lesson={lesson} onClose={() => setIsAsking(false)} />
+      <AskQueryDrawer open={isAsking} assignments={[assignment]} isCourseFixed lesson={lesson} onClose={() => setIsAsking(false)} />
     </div>
   );
 }

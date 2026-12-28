@@ -17,6 +17,10 @@ export const THEMES = [
 
 export type Theme = (typeof THEMES)[number];
 export type ThemeName = Theme["name"];
+/** The kinds of themes. */
+export type Shade = Theme["mode"];
+/** What people choose. `system` follows the device. */
+export type ThemeMode = Shade | "system";
 
 export const THEME_NAMES: ThemeName[] = THEMES.map(({ name }) => name);
 
@@ -37,10 +41,18 @@ const RETIRED: Record<string, ThemeName> = {
   "sapphire-office": "tangerine-office",
 };
 
+/** The theme on the page. */
 export const THEME_STORAGE_KEY = "eaiit.theme";
+export const THEME_MODE_KEY = "eaiit.theme-mode";
+/** The theme that was picked last for each mode. */
+export const THEME_PICK_KEYS: Record<Shade, string> = { light: "eaiit.theme-light", dark: "eaiit.theme-dark" };
+export const DARK_DEVICE = "(prefers-color-scheme: dark)";
 
-/** Runs before the page is drawn, so a retired name never shows the wrong theme. */
-export const THEME_SCRIPT = `try{var k=${JSON.stringify(THEME_STORAGE_KEY)},r=${JSON.stringify(RETIRED)},n=r[localStorage.getItem(k)];if(n)localStorage.setItem(k,n)}catch(e){}`;
+/** The first theme of each mode, for people who haven't picked one. */
+export const DEFAULT_THEMES: Record<Shade, ThemeName> = { light: "amber-executive", dark: "midnight" };
+
+/** Runs before the page is drawn, so neither a retired name nor the device's setting shows the wrong theme first. */
+export const THEME_SCRIPT = `try{var s=localStorage,k=${JSON.stringify(THEME_STORAGE_KEY)},r=${JSON.stringify(RETIRED)},n=r[s.getItem(k)];if(n)s.setItem(k,n);if(s.getItem(${JSON.stringify(THEME_MODE_KEY)})==="system"){var m=matchMedia(${JSON.stringify(DARK_DEVICE)}).matches?"dark":"light";s.setItem(k,s.getItem(${JSON.stringify(THEME_PICK_KEYS)}[m])||${JSON.stringify(DEFAULT_THEMES)}[m])}}catch(e){}`;
 
 export function findTheme(name: string | undefined): Theme {
   return THEMES.find((theme) => theme.name === name) ?? THEMES[0];

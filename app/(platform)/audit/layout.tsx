@@ -7,7 +7,7 @@ export default function AuditLayout({
   return (
     <RequireRole
       roles={["platform_admin", "tenant_admin"]}
-      skeleton={<TablePageSkeleton filters={4} />}
+      skeleton={<TablePageSkeleton filters={3} actions={1} />}
     >
       {children}
     </RequireRole>

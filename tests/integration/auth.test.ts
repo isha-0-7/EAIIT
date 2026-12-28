@@ -10,6 +10,9 @@ const session: Session = {
   email: "test@example.com",
   orgId: "org",
   orgName: "Org",
+  avatarUrl: null,
+  managerName: null,
+  reviewerName: null,
   roles: ["author"],
   permissions: ["example:read"],
 };

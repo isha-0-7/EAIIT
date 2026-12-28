@@ -11,6 +11,7 @@ interface UserChange {
   id: string;
   role?: InviteUserInput["role"];
   managerId?: string | null;
+  reviewerId?: string | null;
   status?: "active" | "deactivated";
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Bell, BookOpen, CalendarClock, CheckCheck, ClipboardCheck, Mail, MailOpen, MessageCircleQuestionMark, type LucideIcon } from "lucide-react";
+import { Award, Bell, BookOpen, CalendarClock, CheckCheck, ClipboardCheck, Inbox, Mail, MailOpen, MessageCircleQuestionMark, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -66,8 +66,8 @@ export function NotificationCenter() {
           <div className="flex items-center justify-between gap-2 pt-3">
             <Tabs value={filter} onValueChange={(value: "all" | "unread") => setFilter(value)}>
               <TabsList>
-                <TabsTrigger value="all">All</TabsTrigger>
-                <TabsTrigger value="unread">Unread</TabsTrigger>
+                <TabsTrigger value="all"><Inbox aria-hidden /> All</TabsTrigger>
+                <TabsTrigger value="unread"><Mail aria-hidden /> Unread</TabsTrigger>
               </TabsList>
             </Tabs>
             <Button

@@ -104,31 +104,6 @@ export function SelectFilter({ label, allLabel, options, value, onChange }: Sele
   );
 }
 
-interface DateFilterProps {
-  label: string;
-  value: string;
-  min?: string;
-  max?: string;
-  onChange: (value: string) => void;
-}
-
-/** Uses the native picker, which works best with touch and screen readers. */
-export function DateFilter({ label, value, min, max, onChange }: DateFilterProps) {
-  return (
-    <label className="col-span-2 flex h-10 min-w-0 items-center gap-2 rounded-lg border border-input bg-field pl-3 text-sm focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      <input
-        type="date"
-        value={value}
-        min={min || undefined}
-        max={max || undefined}
-        onChange={(event) => onChange(event.target.value)}
-        className="h-full min-w-0 flex-1 bg-transparent pr-2 outline-none"
-      />
-    </label>
-  );
-}
-
 export function ClearFilters({ isVisible, onClear }: { isVisible: boolean; onClear: () => void }) {
   if (!isVisible) return null;
 

@@ -15,8 +15,8 @@ export function OverviewSkeleton() {
         <PanelSkeleton><RowsSkeleton /></PanelSkeleton>
       </div>
       <StatStripSkeleton count={8} className="grid-cols-2 md:grid-cols-4" />
-      <div className={COLUMNS}>
-        <PanelSkeleton><ChartSkeleton /></PanelSkeleton>
+      <PanelSkeleton><ChartSkeleton /></PanelSkeleton>
+      <div>
         <PanelSkeleton actions={1}><RowsSkeleton mediaClassName="size-8 rounded-full" /></PanelSkeleton>
       </div>
     </div>

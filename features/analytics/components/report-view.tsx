@@ -1,8 +1,9 @@
 "use client";
 
-import { ChartColumn } from "lucide-react";
+import { BookOpen, ChartColumn, GraduationCap } from "lucide-react";
 
-import { ClearFilters, DateFilter, FilterBar, SelectFilter } from "@/components/data-entry/filters";
+import { DateRangeFilter } from "@/components/data-entry/date-range-picker";
+import { ClearFilters, FilterBar, SelectFilter } from "@/components/data-entry/filters";
 import { Panel } from "@/components/design-system/panel";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { QueryView } from "@/components/feedback/query-view";
@@ -17,11 +18,12 @@ import { ReportSummary } from "./report-summary";
 import { ReportSkeleton } from "./report-skeleton";
 
 interface ReportViewProps {
+  title?: string;
   description: string;
 }
 
 /** Completion by course and by learner, against due dates. */
-export function ReportView({ description }: ReportViewProps) {
+export function ReportView({ title = "Completion report", description }: ReportViewProps) {
   const { get, set } = useUrlState();
   const params = { from: get("from"), to: get("to"), courseId: get("courseId") };
   const query = useCompletionReport(params);
@@ -31,11 +33,10 @@ export function ReportView({ description }: ReportViewProps) {
 
   return (
     <>
-      <PageHeader title="Completion report" description={description} />
+      <PageHeader title={title} description={description} />
       <FilterBar>
         <SelectFilter label="Course" allLabel="All courses" options={courses} value={params.courseId} onChange={(courseId) => set({ courseId })} />
-        <DateFilter label="Due from" value={params.from} max={params.to} onChange={(from) => set({ from })} />
-        <DateFilter label="Due to" value={params.to} min={params.from} onChange={(to) => set({ to })} />
+        <DateRangeFilter label="Due dates" value={params} onChange={({ from, to }) => set({ from, to })} />
         <ClearFilters isVisible={isFiltered} onClear={() => set({ from: "", to: "", courseId: "" })} />
       </FilterBar>
       <QueryView query={query} skeleton={<ReportSkeleton />}>
@@ -45,8 +46,8 @@ export function ReportView({ description }: ReportViewProps) {
               <ReportSummary report={report} />
               <Tabs value={get("view") === "learners" ? "learners" : "courses"} onValueChange={(view) => set({ view: String(view) })} className="gap-4">
                 <TabsList>
-                  <TabsTrigger value="courses">By course</TabsTrigger>
-                  <TabsTrigger value="learners">By learner</TabsTrigger>
+                  <TabsTrigger value="courses"><BookOpen aria-hidden /> By course</TabsTrigger>
+                  <TabsTrigger value="learners"><GraduationCap aria-hidden /> By learner</TabsTrigger>
                 </TabsList>
                 <TabsContent value="courses">
                   <CompletionTable label="Completion by course" subject="Course" rows={report.byCourse} />

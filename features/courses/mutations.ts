@@ -18,6 +18,7 @@ export function useCourseUpdated() {
     for (const queryKey of [
       courseQueries.lists(),
       courseQueries.stats().queryKey,
+      courseQueries.reviews(),
       ["catalog"],
       ["dashboard"],
       ["audit"],

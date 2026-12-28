@@ -34,4 +34,28 @@ export const CERTIFICATE_TEMPLATES = [
 ] as const;
 
 export type CertificateTemplateId = (typeof CERTIFICATE_TEMPLATES)[number]["id"];
+
+export interface DesignColors {
+  main: string;
+  second: string;
+  paper: string;
+  /** The names and other large text. */
+  ink: string;
+}
+
+/** The colors that each design starts with, and that a template can replace. */
+export const DESIGN_COLORS: Record<CertificateTemplateId, DesignColors> = {
+  marker: { main: "#35215f", second: "#ffcf3d", paper: "#ffffff", ink: "#1d1829" },
+  classic: { main: "#1f3a5f", second: "#a9713a", paper: "#fffdf9", ink: "#1b2a41" },
+  banner: { main: "#0f5f59", second: "#5eead4", paper: "#ffffff", ink: "#10302d" },
+  corners: { main: "#14603c", second: "#2f9e68", paper: "#ffffff", ink: "#14261c" },
+  night: { main: "#1a2850", second: "#8ec5ff", paper: "#111a33", ink: "#ffffff" },
+  simple: { main: "#a3123a", second: "#e7b7c4", paper: "#ffffff", ink: "#221a1d" },
+};
+
+/** The wording of the ready-made designs. */
+export const CERTIFICATE_TEXT = {
+  heading: "Certificate of completion",
+  statement: "has completed the course and passed its assessment",
+};
 export const CERTIFICATE_TEMPLATE_IDS = CERTIFICATE_TEMPLATES.map(({ id }) => id);

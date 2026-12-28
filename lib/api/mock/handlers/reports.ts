@@ -1,13 +1,13 @@
 import { addDays, parseDay, percent, toDay } from "@/lib/utils/format";
+import { isBy, isOverdueAt, trendOf } from "@/lib/utils/trend";
 import type { Assignment } from "@/lib/validations/learning";
 import type { CompletionReport, CompletionTotals, Dashboard } from "@/lib/validations/reporting";
 
+import { courseReviewer } from "../hierarchy";
+import { countActive, countStatus, getCompletionTrends } from "../past";
 import { route, type Context } from "../router";
-import type { AssignmentRow } from "../types";
 import { toAssignment } from "./assignments";
 import { getUsage } from "./organizations";
-
-const TREND_WEEKS = 12;
 
 function totalsOf(rows: readonly Assignment[]): CompletionTotals {
   const completed = rows.filter((row) => row.completedAt);
@@ -40,13 +40,13 @@ route("GET", "/reports/completion", ["reports:read"], (context): CompletionRepor
   const courseId = request.query.get("courseId");
   const team = new Set(db.users.filter((row) => row.managerId === user.id).map((row) => row.id));
 
-  const rows = db.assignments
+  const matching = db.assignments
     .filter((row) => row.orgId === orgId)
     // Managers see their own team only.
     .filter((row) => user.role !== "manager" || team.has(row.learnerId))
     .filter((row) => !courseId || row.courseId === courseId)
-    .filter((row) => (!from || row.dueDate >= from) && (!to || row.dueDate <= to))
-    .map((row) => toAssignment(db, row, now));
+    .filter((row) => (!from || row.dueDate >= from) && (!to || row.dueDate <= to));
+  const rows = matching.map((row) => toAssignment(db, row, now));
 
   const weeks = new Map<string, { due: number; completed: number }>();
   for (const row of rows) {
@@ -59,6 +59,7 @@ route("GET", "/reports/completion", ["reports:read"], (context): CompletionRepor
 
   return {
     totals: totalsOf(rows),
+    trends: getCompletionTrends(matching, now),
     byCourse: groupBy(rows, "courseId")
       .map(([id, items]) => ({ id, label: items[0]?.courseTitle ?? "", ...totalsOf(items) }))
       .sort((a, b) => percent(a.completed, a.assigned) - percent(b.completed, b.assigned)),
@@ -86,7 +87,6 @@ route("GET", "/dashboard", ["dashboard:read"], (context): Dashboard => {
   const courses = db.courses.filter(inScope);
   const rows = db.assignments.filter(inScope);
   const assignments = rows.map((row) => toAssignment(db, row, now));
-  const recentLimit = addDays(now, -30).toISOString();
 
   return {
     scope: isPlatform ? "platform" : "organization",
@@ -96,7 +96,7 @@ route("GET", "/dashboard", ["dashboard:read"], (context): Dashboard => {
     },
     learners: users.filter((row) => row.role === "learner").length,
     users: users.length,
-    activeUsers: users.filter((row) => row.status === "active" && (row.lastActiveAt ?? "") > recentLimit).length,
+    activeUsers: countActive(users, now),
     courses: {
       total: courses.length,
       published: courses.filter((course) => course.versions.length).length,
@@ -104,7 +104,17 @@ route("GET", "/dashboard", ["dashboard:read"], (context): Dashboard => {
       pendingReview: courses.filter((course) => course.status === "in_review").length,
     },
     completion: totalsOf(assignments),
-    trend: buildTrend(rows, now),
+    trends: {
+      organizations: trendOf(now, (at) => db.organizations.filter((org) => isBy(org.createdAt, at)).length),
+      learners: trendOf(now, (at) => users.filter((row) => row.role === "learner" && isBy(row.createdAt, at)).length),
+      activeUsers: trendOf(now, (at) => countActive(users, at)),
+      assignments: trendOf(now, (at) => rows.filter((row) => isBy(row.assignedAt, at)).length),
+      overdue: trendOf(now, (at) => rows.filter((row) => isOverdueAt(row, at)).length),
+      courses: trendOf(now, (at) => courses.filter((course) => isBy(course.createdAt, at)).length),
+      published: trendOf(now, (at) => courses.filter((course) => isBy(course.versions[0]?.publishedAt, at)).length),
+      drafts: trendOf(now, (at) => countStatus(db, courses, "draft", at, now) + countStatus(db, courses, "changes_requested", at, now)),
+      pendingReview: trendOf(now, (at) => countStatus(db, courses, "in_review", at, now)),
+    },
     organizationActivity: isPlatform
       ? db.organizations.map((org) => {
           const own = db.assignments.filter((row) => row.orgId === org.id);
@@ -116,6 +126,7 @@ route("GET", "/dashboard", ["dashboard:read"], (context): Dashboard => {
             completed: own.filter((row) => row.completedAt).length,
             aiCost: getUsage(db, org, now).cost,
             aiCostCap: org.aiCostCap,
+            warnAtPercent: getUsage(db, org, now).warnAtPercent,
           };
         })
       : [],
@@ -128,25 +139,13 @@ route("GET", "/dashboard", ["dashboard:read"], (context): Dashboard => {
   };
 });
 
-function buildTrend(rows: readonly AssignmentRow[], now: Date): Dashboard["trend"] {
-  return Array.from({ length: TREND_WEEKS }, (_, i) => {
-    const week = weekStart(addDays(now, -7 * (TREND_WEEKS - 1 - i)));
-    const isInWeek = (value: string | null) => value !== null && weekStart(new Date(value)) === week;
-
-    return {
-      week,
-      assigned: rows.filter((row) => isInWeek(row.assignedAt)).length,
-      completed: rows.filter((row) => isInWeek(row.completedAt)).length,
-    };
-  });
-}
-
 function platformPending({ db, now }: Context): Dashboard["pending"] {
   const items: Dashboard["pending"] = [];
 
   for (const org of db.organizations) {
-    const used = percent(getUsage(db, org, now).cost, org.aiCostCap);
-    if (org.status === "active" && used >= db.settings.warnAtPercent) {
+    const usage = getUsage(db, org, now);
+    const used = percent(usage.cost, org.aiCostCap);
+    if (org.status === "active" && used >= usage.warnAtPercent) {
       items.push({
         id: `cap-${org.id}`,
         tone: used >= 100 ? "critical" : "warning",
@@ -188,6 +187,13 @@ function tenantPending({ db, now, user }: Context, assignments: readonly Assignm
     (event) => event.orgId === user.orgId && event.outcome === "denied" && event.at > addDays(now, -7).toISOString(),
   ).length;
 
+  const org = db.organizations.find((row) => row.id === user.orgId);
+  const usage = org && getUsage(db, org, now);
+  const used = usage ? percent(usage.cost, usage.costCap) : 0;
+
+  if (usage && used >= usage.warnAtPercent) {
+    items.push({ id: "ai-limit", tone: used >= 100 ? "critical" : "warning", title: `${used}% of your AI limit is used`, detail: used >= 100 ? "AI generation is paused until next month." : "AI generation pauses at 100%.", href: "/admin/settings?tab=limits" });
+  }
   if (overdue) {
     items.push({ id: "overdue", tone: "critical", title: `${overdue} overdue ${overdue === 1 ? "assignment" : "assignments"}`, detail: "See who still has to finish.", href: "/admin/enrollments?status=overdue" });
   }
@@ -197,8 +203,14 @@ function tenantPending({ db, now, user }: Context, assignments: readonly Assignm
   if (invited) {
     items.push({ id: "invited", tone: "warning", title: `${invited} pending ${invited === 1 ? "invitation" : "invitations"}`, detail: "Resend or copy the invitation link.", href: "/admin/people?status=invited" });
   }
+  const stuck = db.courses.filter(
+    (row) => row.orgId === user.orgId && row.status === "in_review" && courseReviewer(db, row)?.status !== "active",
+  ).length;
+  if (stuck) {
+    items.push({ id: "no-reviewer", tone: "warning", title: `${stuck} ${stuck === 1 ? "course waits" : "courses wait"} without a reviewer`, detail: "Give the author another reviewer.", href: "/admin/people?role=author" });
+  }
   if (reviews) {
-    items.push({ id: "reviews", tone: "info", title: `${reviews} ${reviews === 1 ? "course" : "courses"} in review`, detail: "Reviewers have been notified.", href: "/audit?action=course" });
+    items.push({ id: "reviews", tone: "info", title: `${reviews} ${reviews === 1 ? "course" : "courses"} in review`, detail: "The assigned reviewers have been notified.", href: "/audit?action=course" });
   }
 
   return items;

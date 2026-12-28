@@ -13,9 +13,13 @@ export const userSchema = z.object({
   orgId: z.string().nullable(),
   name: z.string(),
   email: z.string(),
+  avatarUrl: z.string().nullable().default(null),
   role: roleSchema,
   status: userStatusSchema,
+  /** For learners and reviewers. An author's manager follows from the reviewer. */
   managerId: z.string().nullable(),
+  /** For authors. */
+  reviewerId: z.string().nullable(),
   createdAt: isoDate,
   lastActiveAt: isoDate.nullable(),
   invitedAt: isoDate.nullable(),
@@ -28,8 +32,20 @@ export const sessionSchema = z.object({
   email: z.string(),
   orgId: z.string().nullable(),
   orgName: z.string().nullable(),
+  avatarUrl: z.string().nullable(),
+  managerName: z.string().nullable(),
+  reviewerName: z.string().nullable(),
   roles: z.array(roleSchema),
   permissions: z.array(z.custom<`${string}:${string}`>()),
+});
+
+/** A small picture that the browser has already cropped. Formats that can carry scripts, such as SVG, are refused. */
+export const avatarInput = z.object({
+  image: z
+    .string()
+    .max(150_000, "This picture is too large")
+    .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/, "Choose a JPG, PNG or WebP picture")
+    .nullable(),
 });
 
 export const inviteSchema = z.object({
@@ -45,6 +61,7 @@ export const inviteUserInput = z.object({
   email: z.email("Enter a valid email address"),
   role: roleSchema.exclude(["platform_admin"]),
   managerId: z.string().nullable(),
+  reviewerId: z.string().nullable(),
 });
 export type InviteUserInput = z.infer<typeof inviteUserInput>;
 

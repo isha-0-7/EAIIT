@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { activitySchema } from "./activities";
-import { isoDate } from "./common";
+import { isoDate, trendSchema } from "./common";
 import { quizSchema, richDocSchema } from "./content";
 import { certificateTemplateSchema, coverTemplateSchema } from "./templates";
 
@@ -33,6 +33,8 @@ export const courseContentSchema = z.object({
   thumbnailAssetId: z.string().nullable(),
   coverTemplate: coverTemplateSchema,
   certificateTemplate: certificateTemplateSchema,
+  /** One of the organization's own templates, which is based on `certificateTemplate`. */
+  certificateTemplateId: z.string().nullable().default(null),
   modules: z.array(moduleSchema),
   quiz: quizSchema,
 });
@@ -98,6 +100,17 @@ export const courseDetailSchema = courseSummarySchema.extend({
   reviews: z.array(reviewEventSchema),
 });
 export type CourseDetail = z.infer<typeof courseDetailSchema>;
+
+export const courseStatsSchema = z.object({
+  total: z.number(),
+  draft: z.number(),
+  inReview: z.number(),
+  changesRequested: z.number(),
+  approved: z.number(),
+  published: z.number(),
+  trends: z.object({ total: trendSchema, inReview: trendSchema, changesRequested: trendSchema, published: trendSchema }),
+});
+export type CourseStats = z.infer<typeof courseStatsSchema>;
 
 export const createCourseInput = z.object({
   title: z.string().trim().min(3, "Enter a title of at least 3 characters"),

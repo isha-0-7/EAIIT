@@ -19,12 +19,17 @@ import type {
   Organization,
   PlatformSettings,
 } from "@/lib/validations/organization";
+import type { CustomTemplate } from "@/lib/validations/templates";
 import type { User } from "@/lib/validations/user";
 
-export interface UserRow extends User {
+export interface UserRow extends Omit<User, "avatarUrl"> {
+  /** Missing until someone uploads a picture. */
+  avatarUrl?: string | null;
   /** Not a secure hash. This only lets the demo compare what was typed. */
   passwordMark: string | null;
   inviteToken: string | null;
+  /** Days on which this person used EAIIT, as `YYYY-MM-DD`. */
+  activeDays: string[];
 }
 
 export interface CourseRow {
@@ -35,6 +40,8 @@ export interface CourseRow {
   status: CourseStatus;
   createdAt: string;
   updatedAt: string;
+  /** When work on a new version of a published course began. */
+  versionStartedAt?: string;
   submittedAt: string | null;
   submittedById: string | null;
   approvedByName: string | null;
@@ -55,6 +62,8 @@ export interface AssignmentRow {
   completedLessonIds: string[];
   lastLessonId: string | null;
   lastPosition: number;
+  /** When the learner first did something in the course. */
+  startedAt: string | null;
   lastActivityAt: string | null;
   completedAt: string | null;
 }
@@ -98,7 +107,9 @@ export interface QueryRow {
   id: string;
   orgId: string;
   learnerId: string;
-  assignmentId: string;
+  /** Null when the query isn't about a course. */
+  assignmentId: string | null;
+  topic: string | null;
   lessonId: string | null;
   subject: string;
   status: QueryStatus;
@@ -111,6 +122,10 @@ export interface CertificateRow extends Certificate {
   orgId: string;
   learnerId: string;
   assignmentId: string;
+}
+
+export interface CertificateTemplateRow extends Omit<CustomTemplate, "courseCount"> {
+  orgId: string;
 }
 
 export interface JobRow extends AiJob {
@@ -138,6 +153,7 @@ export interface Db {
   assignments: AssignmentRow[];
   attempts: AttemptRow[];
   certificates: CertificateRow[];
+  certificateTemplates: CertificateTemplateRow[];
   notifications: Notification[];
   emails: EmailLog[];
   audit: AuditEvent[];

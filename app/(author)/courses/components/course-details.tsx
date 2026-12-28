@@ -1,5 +1,7 @@
 "use client";
 
+import { ClipboardCheck, Eye, History, Info, MessagesSquare } from "lucide-react";
+
 import { DetailList } from "@/components/data-display/detail-list";
 import { Panel } from "@/components/design-system/panel";
 import { QueryView } from "@/components/feedback/query-view";
@@ -10,6 +12,7 @@ import { CoursePreview } from "@/features/courses/components/course-preview";
 import { CourseStatus } from "@/features/courses/components/course-status";
 import { ReviewHistory } from "@/features/courses/components/review-history";
 import { useCourse } from "@/features/courses/queries";
+import { useCustomTemplates } from "@/features/certificates/queries";
 import { CERTIFICATE_TEMPLATES } from "@/lib/constants/templates";
 import { formatMinutes, formatRelative, plural } from "@/lib/utils/format";
 import { useUrlState } from "@/lib/utils/use-url-state";
@@ -44,12 +47,12 @@ function Details({ course }: { course: CourseDetail }) {
       />
       <StatusNotice course={course} />
       <Tabs value={tab} onValueChange={(value) => set({ tab: value === "preview" ? "" : String(value) })} className="gap-4">
-        <TabsList className="max-w-full justify-start overflow-x-auto scrollbar-none">
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-          {isPublished ? <TabsTrigger value="responses">Responses</TabsTrigger> : null}
-          <TabsTrigger value="reviews">Reviews</TabsTrigger>
-          <TabsTrigger value="versions">Versions</TabsTrigger>
-          <TabsTrigger value="details">Details</TabsTrigger>
+        <TabsList>
+          <TabsTrigger value="preview"><Eye aria-hidden /> Preview</TabsTrigger>
+          {isPublished ? <TabsTrigger value="responses"><MessagesSquare aria-hidden /> Responses</TabsTrigger> : null}
+          <TabsTrigger value="reviews"><ClipboardCheck aria-hidden /> Reviews</TabsTrigger>
+          <TabsTrigger value="versions"><History aria-hidden /> Versions</TabsTrigger>
+          <TabsTrigger value="details"><Info aria-hidden /> Details</TabsTrigger>
         </TabsList>
         <TabsContent value="preview">
           <CoursePreview content={course.content} />
@@ -79,7 +82,7 @@ function Details({ course }: { course: CourseDetail }) {
                   { label: "How it was made", value: course.source === "ai" ? "Drafted with AI, then edited and reviewed by people" : "Written by hand" },
                   { label: "Length", value: `${plural(lessons, "activity", "activities")}, ${formatMinutes(course.minutes)}` },
                   { label: "Quiz", value: `${plural(course.questionCount, "question")}, pass mark ${course.content.quiz.passMark}%` },
-                  { label: "Certificate design", value: CERTIFICATE_TEMPLATES.find(({ id }) => id === course.content.certificateTemplate)?.name },
+                  { label: "Certificate design", value: <CertificateName content={course.content} /> },
                   { label: "Last changed", value: formatRelative(course.updatedAt) },
                 ]}
               />
@@ -89,4 +92,11 @@ function Details({ course }: { course: CourseDetail }) {
       </Tabs>
     </div>
   );
+}
+
+function CertificateName({ content }: { content: CourseDetail["content"] }) {
+  const { data } = useCustomTemplates();
+  const custom = data?.find(({ id }) => id === content.certificateTemplateId);
+
+  return custom?.name ?? CERTIFICATE_TEMPLATES.find(({ id }) => id === content.certificateTemplate)?.name;
 }

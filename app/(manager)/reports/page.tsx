@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 
 import { PageBody } from "@/components/layouts/page-body";
-import { ReportView } from "@/features/analytics/components/report-view";
 
-export const metadata: Metadata = { title: "Completion report" };
+import { TeamDashboard } from "./components/team-dashboard";
+
+export const metadata: Metadata = { title: "Team dashboard" };
 
 export default function ReportsPage() {
   return (
     <PageBody>
-      <ReportView description="How your team is doing against its due dates." />
+      <TeamDashboard />
     </PageBody>
   );
 }

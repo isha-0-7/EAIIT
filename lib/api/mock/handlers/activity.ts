@@ -3,7 +3,7 @@ import { z } from "zod";
 import { toDay } from "@/lib/utils/format";
 
 import { listRows } from "../list";
-import { route } from "../router";
+import { route, type Context } from "../router";
 
 route("GET", "/notifications", [], ({ db, user }) =>
   db.notifications
@@ -33,13 +33,14 @@ route("GET", "/emails", ["organization:read", "organizations:manage"], ({ db, re
   return listRows(rows, request.query, ["to", "subject"]);
 });
 
-route("GET", "/audit", ["audit:read"], ({ db, request, user }) => {
+function findEvents({ db, request, user }: Context) {
   const { query } = request;
   const action = query.get("action");
   const outcome = query.get("outcome");
   const from = query.get("from");
   const to = query.get("to");
-  const rows = db.audit
+
+  return db.audit
     .filter((event) => user.role === "platform_admin" || event.orgId === user.orgId)
     .filter((event) => !action || event.action.startsWith(action))
     .filter((event) => !outcome || event.outcome === outcome)
@@ -47,6 +48,18 @@ route("GET", "/audit", ["audit:read"], ({ db, request, user }) => {
       const day = toDay(new Date(event.at));
       return (!from || day >= from) && (!to || day <= to);
     });
+}
 
-  return listRows(rows, query, ["actorName", "target", "detail", "orgName"]);
+const SEARCH_FIELDS = ["actorName", "target", "detail", "orgName"] as const;
+
+route("GET", "/audit", ["audit:read"], (context) => listRows(findEvents(context), context.request.query, SEARCH_FIELDS));
+
+/** Every record that matches, on one page. */
+route("GET", "/audit/export", ["audit:read"], (context) => {
+  const rows = findEvents(context);
+  const query = new URLSearchParams(context.request.query);
+  query.set("page", "1");
+  query.set("pageSize", String(rows.length || 1));
+
+  return listRows(rows, query, SEARCH_FIELDS).results;
 });

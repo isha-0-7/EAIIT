@@ -9,9 +9,8 @@ import { Panel } from "@/components/design-system/panel";
 import { Notice } from "@/components/feedback/notice";
 import { FormPanelSkeleton } from "@/components/feedback/page-skeletons";
 import { QueryView } from "@/components/feedback/query-view";
-import { PageHeader } from "@/components/layouts/page-header";
 import { Button } from "@/components/ui/button";
-import { EmailLogTable } from "@/features/notifications/components/email-log-table";
+import { SettingsTabs } from "@/features/users/components/settings-tabs";
 import { getErrorMessage } from "@/lib/api/types";
 import { platformSettingsSchema, type PlatformSettings } from "@/lib/validations/organization";
 
@@ -21,17 +20,18 @@ export function PlatformSettingsView() {
   const query = usePlatformSettings();
 
   return (
-    <>
-      <PageHeader title="Settings" description="Defaults for new organizations, and the invitation log." />
-      <QueryView query={query} skeleton={<FormPanelSkeleton />}>
-        {(settings) => (
-          <Panel title="AI limits" description="New organizations start with these limits. You can change them for each customer.">
-            <LimitsForm settings={settings} />
-          </Panel>
-        )}
-      </QueryView>
-      <EmailLogTable />
-    </>
+    <SettingsTabs
+      description="Your details, defaults for organizations and themes."
+      limits={
+        <QueryView query={query} skeleton={<FormPanelSkeleton />}>
+          {(settings) => (
+            <Panel title="AI limits" description="New organizations start with these limits. You can change them for each customer. The alert threshold applies to every organization that hasn't set its own.">
+              <LimitsForm settings={settings} />
+            </Panel>
+          )}
+        </QueryView>
+      }
+    />
   );
 }
 

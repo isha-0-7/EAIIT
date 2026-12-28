@@ -5,6 +5,9 @@ export const isoDate = z.iso.datetime();
 /** Calendar day, `YYYY-MM-DD`. */
 export const dayDate = z.iso.date();
 
+/** A number over the past 30 days, oldest first. Null where there was nothing to measure. */
+export const trendSchema = z.array(z.number().nullable());
+
 export function paginated<T extends z.ZodType>(item: T) {
   return z.object({
     results: z.array(item),

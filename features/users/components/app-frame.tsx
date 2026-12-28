@@ -10,6 +10,7 @@ import { NotificationCenter } from "@/features/notifications/components/notifica
 import { ROLE_HOME } from "@/lib/auth/role-guards";
 
 import { useSession } from "../queries";
+import { getSettingsItem } from "../navigation";
 import { useNavigation } from "../use-navigation";
 import { DemoTools } from "./demo-tools";
 import { UserMenu } from "./user-menu";
@@ -44,19 +45,21 @@ function Frame({ isVerifying, children }: { isVerifying: boolean; children: Reac
   const { data: session } = useSession();
   const role = session?.roles[0];
   const items = useNavigation(role);
+  const settings = role && getSettingsItem(role);
 
   if (PATHS_WITHOUT_SHELL.includes(pathname) || (isVerifying && pathname === "/certificates")) return children;
 
   return (
     <AppShell
       items={items}
+      pinnedItem={settings}
       homeHref={role ? ROLE_HOME[role] : "/"}
       brandDetail={session ? (session.orgName ?? "Platform administration") : undefined}
       footer={session ? <UserMenu session={session} placement="sidebar" /> : null}
       headerEnd={
         session ? (
           <>
-            <CommandMenu items={items} />
+            <CommandMenu items={settings ? [...items, settings] : items} />
             <DemoTools />
             <ThemeSwitcher />
             <NotificationCenter />

@@ -6,9 +6,10 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/api/types";
 import { ROLE_HOME } from "@/lib/auth/role-guards";
 import type { Session } from "@/lib/auth/session";
+import { toAvatarImage } from "@/lib/utils/avatar-image";
 
-import { resetDemo, setAiOutage, signOut, switchDemoRole } from "./api";
-import { demoQuery, sessionQuery } from "./queries";
+import { resetDemo, saveAvatar, setAiOutage, signOut, switchDemoRole } from "./api";
+import { demoQuery, peopleQueries, sessionQuery } from "./queries";
 
 /** Drops the previous person's data, so it can never be shown to the next. */
 export function startSession(queryClient: QueryClient, session: Session | null) {
@@ -25,6 +26,19 @@ export function useSignOut() {
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     onSuccess: () => window.location.assign("/sign-in"),
     onError: (error) => toast.error(getErrorMessage(error)),
+  });
+}
+
+/** Crops and saves the person's own picture. Null removes it. */
+export function useSaveAvatar() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (file: File | null) => saveAvatar(file && (await toAvatarImage(file))),
+    onSuccess: (session) => {
+      queryClient.setQueryData(sessionQuery.queryKey, session);
+      void queryClient.invalidateQueries({ queryKey: peopleQueries.all() });
+    },
   });
 }
 

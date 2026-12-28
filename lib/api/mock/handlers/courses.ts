@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { hasPermission, ROLE_PERMISSIONS } from "@/lib/auth/permissions";
-import {
+import { type CourseStats,
   courseContentSchema,
   courseStatusSchema,
   createCourseInput,
@@ -11,11 +11,16 @@ import {
 } from "@/lib/validations/course";
 import { findProblems } from "@/lib/validations/course-problems";
 
+import { courseReviewer, reviewerOf } from "../hierarchy";
 import { listRows } from "../list";
+import { isBy, trendOf } from "@/lib/utils/trend";
+
+import { getDefaultCertificate } from "../certificate-defaults";
+import { countStatus } from "../past";
 import { notify } from "../notify";
 import { audit, deny, findOwn, HttpError, route, type Context } from "../router";
 import { newId } from "../store";
-import type { CourseRow, Db } from "../types";
+import type { CourseRow, Db, UserRow } from "../types";
 
 function contentOf(course: CourseRow): CourseContent {
   const content = course.draft ?? course.versions.at(-1)?.content;
@@ -120,9 +125,18 @@ function record(
   });
 }
 
-/** Reviewers see a course once an author has submitted it. */
-function canList(role: Context["user"]["role"], course: CourseRow): boolean {
-  return role !== "reviewer" || course.status !== "draft" || course.versions.length > 0;
+/** Reviewers see published courses, and what their own authors have submitted. */
+function canList(db: Db, user: UserRow, course: CourseRow): boolean {
+  if (user.role !== "reviewer" || course.status === "published") return true;
+
+  return courseReviewer(db, course)?.id === user.id && (course.status !== "draft" || course.versions.length > 0);
+}
+
+/** Refuses reviewers whose authors didn't write the course. */
+function assertOwnReview(context: Context, course: CourseRow) {
+  const { db, user } = context;
+  if (user.role !== "reviewer" || course.status === "published" || courseReviewer(db, course)?.id === user.id) return;
+  deny(context, `course ${course.id}`, "Belongs to another reviewer");
 }
 
 route("GET", "/courses", ["courses:read"], ({ db, orgId, request, user }) => {
@@ -130,7 +144,7 @@ route("GET", "/courses", ["courses:read"], ({ db, orgId, request, user }) => {
   const category = request.query.get("category");
   const rows = db.courses
     .filter((course) => course.orgId === orgId)
-    .filter((course) => canList(user.role, course))
+    .filter((course) => canList(db, user, course))
     .filter((course) => !status || course.status === status)
     .map((course) => toSummary(db, course))
     .filter((course) => !category || course.category === category);
@@ -138,8 +152,8 @@ route("GET", "/courses", ["courses:read"], ({ db, orgId, request, user }) => {
   return listRows(rows, request.query, ["title", "category", "authorName"]);
 });
 
-route("GET", "/courses/stats", ["courses:read"], ({ db, orgId, user }) => {
-  const courses = db.courses.filter((course) => course.orgId === orgId && canList(user.role, course));
+route("GET", "/courses/stats", ["courses:read"], ({ db, now, orgId, user }): CourseStats => {
+  const courses = db.courses.filter((course) => course.orgId === orgId && canList(db, user, course));
   const count = (status: CourseRow["status"]) =>
     courses.filter((course) => course.status === status).length;
 
@@ -150,19 +164,28 @@ route("GET", "/courses/stats", ["courses:read"], ({ db, orgId, user }) => {
     changesRequested: count("changes_requested"),
     approved: count("approved"),
     published: count("published"),
+    trends: {
+      total: trendOf(now, (at) => courses.filter((course) => isBy(course.createdAt, at)).length),
+      inReview: trendOf(now, (at) => countStatus(db, courses, "in_review", at, now)),
+      changesRequested: trendOf(now, (at) => countStatus(db, courses, "changes_requested", at, now)),
+      published: trendOf(now, (at) => countStatus(db, courses, "published", at, now)),
+    },
   };
 });
 
-route("GET", "/courses/:id", ["courses:read"], (context) =>
-  toDetail(context.db, findCourse(context)),
-);
+route("GET", "/courses/:id", ["courses:read"], (context) => {
+  const course = findCourse(context);
+  assertOwnReview(context, course);
+
+  return toDetail(context.db, course);
+});
 
 route("POST", "/courses", ["courses:write"], (context) => {
   const { db, orgId, request, user } = context;
   const input = createCourseInput.parse(request.body);
   const course = newCourse(context, { orgId, authorId: user.id }, "manual", {
     ...input,
-    thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker",
+    thumbnailAssetId: null, coverTemplate: null, ...getDefaultCertificate(db, orgId),
     modules: [
       {
         id: newId("mod"),
@@ -222,6 +245,10 @@ route("POST", "/courses/:id/submit", ["courses:write"], (context) => {
   }
   const problems = findProblems(course.draft);
   if (problems.length) throw new HttpError(422, `${problems.join(". ")}.`);
+  const reviewer = reviewerOf(db, user);
+  if (reviewer?.status !== "active") {
+    throw new HttpError(409, "You don't have an active reviewer. Ask your administrator to assign one.");
+  }
 
   course.status = "in_review";
   course.submittedAt = now.toISOString();
@@ -230,15 +257,12 @@ route("POST", "/courses/:id/submit", ["courses:write"], (context) => {
   record(context, course, "submitted");
   audit(context, "course.submitted", course.draft.title, `Version ${workingVersion(course)} sent for review`);
 
-  for (const reviewer of db.users) {
-    if (reviewer.orgId !== course.orgId || reviewer.role !== "reviewer" || reviewer.status !== "active") continue;
-    notify(db, now, reviewer.id, {
-      type: "review",
-      title: "Course ready for review",
-      body: `${user.name} submitted ${course.draft.title}.`,
-      href: `/review?course=${course.id}`,
-    });
-  }
+  notify(db, now, reviewer.id, {
+    type: "review",
+    title: "Course ready for review",
+    body: `${user.name} submitted ${course.draft.title}.`,
+    href: `/review?course=${course.id}`,
+  });
 
   return toDetail(db, course);
 });
@@ -246,6 +270,7 @@ route("POST", "/courses/:id/submit", ["courses:write"], (context) => {
 route("POST", "/courses/:id/reviews", ["courses:review"], (context) => {
   const { db, now, request, user } = context;
   const course = findCourse(context);
+  assertOwnReview(context, course);
   const { decision, comment } = z
     .object({ decision: z.enum(["approve", "send_back", "comment"]), comment: z.string().trim() })
     .parse(request.body);
@@ -290,6 +315,7 @@ route("POST", "/courses/:id/reviews", ["courses:review"], (context) => {
 route("POST", "/courses/:id/publish", ["courses:publish"], (context) => {
   const { db, now, user } = context;
   const course = findCourse(context);
+  assertOwnReview(context, course);
 
   // A repeated request finds nothing to publish and must not add a version.
   if (course.status === "published") return toDetail(db, course);
@@ -326,6 +352,7 @@ route("POST", "/courses/:id/versions", ["courses:write"], (context) => {
 
   course.draft = structuredClone(latest.content);
   course.status = "draft";
+  course.versionStartedAt = now.toISOString();
   course.revision += 1;
   course.updatedAt = now.toISOString();
   audit(context, "course.version_created", latest.content.title, `Version ${latest.number + 1} started`);

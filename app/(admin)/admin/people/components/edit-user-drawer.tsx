@@ -12,7 +12,7 @@ import { getErrorMessage } from "@/lib/api/types";
 import { inviteUserInput } from "@/lib/validations/user";
 
 import { useUpdateUser } from "../data/mutations";
-import { ManagerField } from "./manager-field";
+import { SuperiorField, type Superior } from "./superior-field";
 
 interface EditUserDrawerProps {
   person: Person | null;
@@ -30,15 +30,15 @@ export function EditUserDrawer({ person, onClose, roles }: EditUserDrawerProps) 
 
 function EditForm({ person, roles, onDone }: { person: Person; roles: readonly Option[]; onDone: () => void }) {
   const [role, setRole] = useState<string>(person.role);
-  const [managerId, setManagerId] = useState(person.managerId);
+  const [superior, setSuperior] = useState<Superior>({ managerId: person.managerId, reviewerId: person.reviewerId });
   const update = useUpdateUser();
-  const isChanged = role !== person.role || managerId !== person.managerId;
+  const isChanged = role !== person.role || superior.managerId !== person.managerId || superior.reviewerId !== person.reviewerId;
 
   const save = () => {
     const parsed = inviteUserInput.shape.role.safeParse(role);
     if (!parsed.success) return;
     update.mutate(
-      { id: person.id, role: parsed.data, managerId },
+      { id: person.id, role: parsed.data, ...superior },
       {
         onSuccess: () => {
           toast.success(`${person.name} updated`);
@@ -60,7 +60,7 @@ function EditForm({ person, roles, onDone }: { person: Person; roles: readonly O
         <DrawerBody>
           {update.isError ? <Notice tone="critical">{getErrorMessage(update.error)}</Notice> : null}
           <SelectField label="Role" hint="Role changes are recorded in the audit log" options={roles} value={role} onChange={setRole} />
-          <ManagerField value={managerId} onChange={setManagerId} />
+          <SuperiorField role={role} value={superior} onChange={setSuperior} />
         </DrawerBody>
         <DrawerFooter>
           <DrawerCancel />

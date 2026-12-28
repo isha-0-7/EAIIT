@@ -108,6 +108,7 @@ route("POST", "/assignments", ["assignments:create"], (context) => {
       completedLessonIds: [],
       lastLessonId: null,
       lastPosition: 0,
+      startedAt: null,
       lastActivityAt: null,
       completedAt: null,
     });

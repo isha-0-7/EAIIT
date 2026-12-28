@@ -1,6 +1,6 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getOwnOrganization } from "./api";
+import { getOwnOrganization, setAlertPercent } from "./api";
 
 export const ownOrganizationQuery = queryOptions({
   queryKey: ["organization"],
@@ -11,4 +11,16 @@ export const ownOrganizationQuery = queryOptions({
 
 export function useOwnOrganization() {
   return useQuery(ownOrganizationQuery);
+}
+
+export function useSetAlertPercent() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: setAlertPercent,
+    onSuccess: async (saved) => {
+      queryClient.setQueryData(ownOrganizationQuery.queryKey, saved);
+      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+    },
+  });
 }

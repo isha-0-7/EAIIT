@@ -3,6 +3,7 @@ import { z } from "zod";
 import { formatMoney } from "@/lib/utils/format";
 import { AI_STAGES, aiOptionsSchema, type AiJob } from "@/lib/validations/ai";
 
+import { getDefaultCertificate } from "../certificate-defaults";
 import { generateCourse } from "../generate-course";
 import { audit, findOwn, HttpError, route, type Context } from "../router";
 import { newId } from "../store";
@@ -39,7 +40,7 @@ function advance(context: Context, job: JobRow) {
     return;
   }
 
-  const content = generateCourse(job.options, job.sourceText, job.id);
+  const content = { ...generateCourse(job.options, job.sourceText, job.id), ...getDefaultCertificate(db, job.orgId) };
   const lessons = job.options.moduleCount * job.options.lessonsPerModule;
   const course = newCourse(context, { orgId: job.orgId, authorId: job.createdById }, "ai", content);
   db.courses.push(course);

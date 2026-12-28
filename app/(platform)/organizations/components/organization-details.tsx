@@ -66,9 +66,9 @@ function Details({ org }: { org: OrganizationDetail }) {
         </Notice>
       )}
       <StatStrip className="grid-cols-1 sm:grid-cols-3">
-        <StatCard label="Users" value={formatNumber(org.userCount)} icon={Users} />
-        <StatCard label="Active users" value={formatNumber(org.activeUserCount)} icon={UserCheck} />
-        <StatCard label="Learners" value={formatNumber(org.learnerCount)} icon={UserRound} />
+        <StatCard label="Users" value={formatNumber(org.userCount)} icon={Users} trend={{ points: org.trends.users, better: "up" }} />
+        <StatCard label="Active users" value={formatNumber(org.activeUserCount)} icon={UserCheck} trend={{ points: org.trends.activeUsers, better: "up" }} />
+        <StatCard label="Learners" value={formatNumber(org.learnerCount)} icon={UserRound} trend={{ points: org.trends.learners, better: "up" }} />
       </StatStrip>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <Panel title="AI usage and cost">

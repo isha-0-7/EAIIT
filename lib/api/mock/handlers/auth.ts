@@ -4,11 +4,14 @@ import { ROLE_PERMISSIONS } from "@/lib/auth/permissions";
 import { ROLES } from "@/lib/auth/role-guards";
 import type { Session } from "@/lib/auth/session";
 import { DEMO_CODE, DEMO_PASSWORD, DEMO_USERS } from "@/lib/constants/demo";
-import { signInInput } from "@/lib/validations/user";
+import { toDay } from "@/lib/utils/format";
+import { avatarInput, signInInput } from "@/lib/validations/user";
 
+import { managerOf, reviewerOf } from "../hierarchy";
 import { audit, HttpError, publicRoute, route, type PublicContext } from "../router";
 import { markPassword, resetDb } from "../store";
 import type { Db, UserRow } from "../types";
+import { findManager } from "./queries";
 
 function toSession(db: Db, user: UserRow): Session {
   return {
@@ -17,6 +20,9 @@ function toSession(db: Db, user: UserRow): Session {
     email: user.email,
     orgId: user.orgId,
     orgName: db.organizations.find((org) => org.id === user.orgId)?.name ?? null,
+    avatarUrl: user.avatarUrl ?? null,
+    managerName: (user.role === "learner" ? findManager(db, user.id) : managerOf(db, user))?.name ?? null,
+    reviewerName: reviewerOf(db, user)?.name ?? null,
     roles: [user.role],
     permissions: ROLE_PERMISSIONS[user.role],
   };
@@ -31,16 +37,22 @@ function assertCanSignIn(db: Db, user: UserRow) {
   }
 }
 
+function markActive(user: UserRow, now: Date) {
+  user.lastActiveAt = now.toISOString();
+  const day = toDay(now);
+  if (!user.activeDays.includes(day)) user.activeDays.push(day);
+}
+
 function startSession({ db, now }: PublicContext, user: UserRow): Session {
   assertCanSignIn(db, user);
   db.sessionUserId = user.id;
   db.mfaUserId = null;
-  user.lastActiveAt = now.toISOString();
+  markActive(user, now);
 
   return toSession(db, user);
 }
 
-publicRoute("GET", "/auth/session", ({ db }) => {
+publicRoute("GET", "/auth/session", ({ db, now }) => {
   const user = db.users.find((row) => row.id === db.sessionUserId);
   const org = db.organizations.find((row) => row.id === user?.orgId);
 
@@ -48,6 +60,8 @@ publicRoute("GET", "/auth/session", ({ db }) => {
     db.sessionUserId = null;
     return null;
   }
+  // People stay signed in, so opening the app counts too.
+  markActive(user, now);
 
   return toSession(db, user);
 });
@@ -89,6 +103,13 @@ publicRoute("POST", "/auth/mfa", (context) => {
 publicRoute("POST", "/auth/sign-out", ({ db }) => {
   db.sessionUserId = null;
   db.mfaUserId = null;
+});
+
+/** Everyone may change their own picture, and nobody else's. */
+route("PUT", "/auth/avatar", [], ({ db, request, user }) => {
+  user.avatarUrl = avatarInput.parse(request.body).image;
+
+  return toSession(db, user);
 });
 
 function findInvite(db: Db, token: string | undefined): UserRow {

@@ -1,7 +1,6 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -15,14 +14,14 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
-import { THEMES } from "@/lib/constants/themes";
-
 import type { NavItem } from "./nav-types";
+import { THEME_MODES } from "./theme-modes";
+import { useAppearance } from "./use-appearance";
 
 /** Quick navigation, opened with Ctrl K or Command K. */
 export function CommandMenu({ items }: { items: readonly NavItem[] }) {
   const [isOpen, setIsOpen] = useState(false);
-  const { setTheme } = useTheme();
+  const { setMode } = useAppearance();
   const router = useRouter();
 
   useEffect(() => {
@@ -69,12 +68,9 @@ export function CommandMenu({ items }: { items: readonly NavItem[] }) {
               ))}
             </CommandGroup>
             <CommandGroup heading="Theme">
-              {THEMES.map(({ name, label }) => (
-                <CommandItem key={name} value={`${label} theme`} onSelect={() => run(() => setTheme(name))}>
-                  <span aria-hidden data-theme={name} className="flex size-5 overflow-hidden rounded-full border">
-                    <span className="w-1/2 bg-sidebar" />
-                    <span className="w-1/2 bg-primary" />
-                  </span>
+              {THEME_MODES.map(({ value, label, icon: Icon }) => (
+                <CommandItem key={value} value={`${label} theme`} onSelect={() => run(() => setMode(value))}>
+                  <Icon />
                   {label}
                 </CommandItem>
               ))}

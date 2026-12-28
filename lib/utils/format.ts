@@ -9,6 +9,7 @@ const shortDateFormat = new Intl.DateTimeFormat(LOCALE, {
   day: "numeric",
   month: "short",
 });
+const monthFormat = new Intl.DateTimeFormat(LOCALE, { month: "short", year: "numeric" });
 const dateTimeFormat = new Intl.DateTimeFormat(LOCALE, {
   day: "numeric",
   month: "short",
@@ -41,6 +42,9 @@ export function toDay(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
+/** `YYYY-MM` in local time. */
+export const toMonth = (date: Date) => toDay(date).slice(0, 7);
+
 export function addDays(date: Date, days: number): Date {
   const next = new Date(date);
   next.setDate(next.getDate() + days);
@@ -48,9 +52,20 @@ export function addDays(date: Date, days: number): Date {
   return next;
 }
 
+/** Formats `YYYY-MM`. */
+export const formatMonth = (value: string) => monthFormat.format(parseDay(`${value}-01`));
 export const formatDate = (value: string) => dateFormat.format(parseDay(value));
 export const formatShortDate = (value: string) =>
   shortDateFormat.format(parseDay(value));
+/** Two days as one phrase. The first year is left out when both are the same. */
+export function formatDateRange(from: string, to: string): string {
+  if (!from) return to ? `Until ${formatDate(to)}` : "Any date";
+  if (!to) return `From ${formatDate(from)}`;
+  if (from === to) return formatDate(from);
+
+  return `${from.slice(0, 4) === to.slice(0, 4) ? formatShortDate(from) : formatDate(from)} to ${formatDate(to)}`;
+}
+
 export const formatDateTime = (value: string) =>
   dateTimeFormat.format(new Date(value));
 /** `HH:MM` in local time, as time inputs need it. */
@@ -128,3 +143,13 @@ export function formatBytes(bytes: number): string {
 
   return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
 }
+
+/** A length of time in the largest unit that fits. */
+export function formatHours(hours: number): string {
+  if (hours < 1) return "Under 1 hour";
+  if (hours < 36) return plural(Math.round(hours), "hour");
+
+  return plural(Math.round(hours / 24), "day");
+}
+
+export const hoursSince = (value: string) => (Date.now() - Date.parse(value)) / 3_600_000;

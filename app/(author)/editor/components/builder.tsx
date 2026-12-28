@@ -1,5 +1,7 @@
 "use client";
 
+import { Eye, Info, ListChecks, ListTree } from "lucide-react";
+
 import { LessonTrack } from "@/components/design-system/lesson-track";
 import { PageHeader } from "@/components/layouts/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,10 +17,10 @@ import { SaveStatus } from "./save-status";
 import { SubmitButton } from "./submit-button";
 
 const VIEWS = [
-  { value: "content", label: "Content" },
-  { value: "quiz", label: "Quiz" },
-  { value: "details", label: "Details" },
-  { value: "preview", label: "Preview" },
+  { value: "content", label: "Content", icon: ListTree },
+  { value: "quiz", label: "Quiz", icon: ListChecks },
+  { value: "details", label: "Details", icon: Info },
+  { value: "preview", label: "Preview", icon: Eye },
 ];
 
 export function Builder() {
@@ -48,9 +50,9 @@ export function Builder() {
       <LessonTrack modules={perModule} label={`${plural(lessons.length, "activity", "activities")} in ${plural(perModule.length, "module")}`} />
       <Tabs value={view} onValueChange={(value) => set({ view: value === "content" ? "" : String(value) })} className="gap-4">
         <TabsList className="w-full sm:w-fit">
-          {VIEWS.map(({ value, label }) => (
+          {VIEWS.map(({ value, label, icon: Icon }) => (
             <TabsTrigger key={value} value={value}>
-              {label}
+              <Icon aria-hidden className="max-sm:hidden" /> {label}
             </TabsTrigger>
           ))}
         </TabsList>

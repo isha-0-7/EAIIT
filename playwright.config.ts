@@ -10,6 +10,8 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   reporter: isCI ? "github" : "list",
+  // The first pages are slow, while the server and every browser start together.
+  expect: { timeout: 10_000 },
   use: { baseURL, trace: "on-first-retry" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // Tests the production build: run `npm run build` first.

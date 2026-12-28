@@ -73,7 +73,7 @@ export function AssignmentsView() {
 
   return (
     <>
-      <PageHeader title="Assignments" description="Who has to learn what, and by when." />
+      <PageHeader title="Assign Course" description="Who has to learn what, and by when." />
       <FilterBar action={assignButton}>
         <SearchFilter label="Search learners and courses" value={list.params.search} onChange={list.setSearch} />
         <SelectFilter label="Status" allLabel="All statuses" options={STATUSES} value={list.value("status")} onChange={(value) => list.setFilter("status", value)} />

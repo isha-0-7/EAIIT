@@ -23,11 +23,13 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "reports:read",
     "dashboard:read",
     "organization:read",
+    "organization:configure",
+    "certificates:design",
     "audit:read",
   ],
   author: ["courses:read", "courses:write", "courses:publish", "ai:generate"],
   reviewer: ["courses:read", "courses:review", "courses:publish", "assignments:create"],
-  manager: ["reports:read", "cohorts:manage", "queries:answer"],
+  manager: ["reports:read", "team:read", "cohorts:manage", "queries:answer", "certificates:design"],
   learner: ["learning:read", "catalog:read", "queries:raise"],
 };
 

@@ -8,12 +8,13 @@ import { Panel } from "@/components/design-system/panel";
 import { StatusBadge } from "@/components/design-system/status-badge";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
+import { PageHeader } from "@/components/layouts/page-header";
 import { IS_DEMO } from "@/lib/constants/demo";
 import { formatDateTime } from "@/lib/utils/format";
 import { useListState } from "@/lib/utils/use-url-state";
 import type { EmailLog } from "@/lib/validations/activity";
 
-import { useEmails } from "../queries";
+import { useEmails } from "../data/queries";
 
 const TYPES = [
   { value: "invite", label: "Invitation" },
@@ -44,18 +45,13 @@ const COLUMNS: DataColumn<EmailLog>[] = [
   { id: "at", header: "Logged", sortKey: "at", className: "whitespace-nowrap", cell: (email) => formatDateTime(email.at) },
 ];
 
-export function EmailLogTable() {
+export function EmailLogView() {
   const list = useListState({ filters: ["type"], defaultSort: "-at" });
   const query = useEmails(list.params);
 
   return (
-    <section aria-labelledby="email-log" className="space-y-4">
-      <div className="space-y-1">
-        <h2 id="email-log" className="text-base leading-snug font-semibold">Email log</h2>
-        <p className="text-sm text-muted-foreground">
-          {IS_DEMO ? "What the system would send. This demo doesn't send any email." : "Emails sent to your users."}
-        </p>
-      </div>
+    <>
+      <PageHeader title="Email log" description={IS_DEMO ? "What the system would send. This demo doesn't send any email." : "Emails sent to your users."} />
       <FilterBar>
         <SearchFilter label="Search emails" value={list.params.search} onChange={list.setSearch} />
         <SelectFilter label="Email type" allLabel="All types" options={TYPES} value={list.value("type")} onChange={(value) => list.setFilter("type", value)} />
@@ -79,6 +75,6 @@ export function EmailLogTable() {
           />
         )}
       </Panel>
-    </section>
+    </>
   );
 }
