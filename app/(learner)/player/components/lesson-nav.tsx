@@ -57,7 +57,7 @@ export function LessonNav({ data, selectedId, onSelect }: LessonNavProps) {
         <ChevronDown aria-hidden className={cn("size-5 shrink-0 transition-transform", isOpen && "rotate-180")} />
       </button>
       <nav aria-label="Activities" className={cn("min-h-0 flex-1 flex-col lg:flex", isOpen ? "flex max-lg:border-t" : "hidden")}>
-        <div className="min-h-0 flex-1 space-y-4 p-3 lg:overflow-y-auto">
+        <div className="min-h-0 flex-1 scrollbar-slim space-y-4 p-3 lg:overflow-y-auto">
           <button type="button" aria-current={current ? undefined : "page"} onClick={() => select("overview")} className={cn(NAV_ITEM, "items-center font-medium", !current && NAV_ITEM_ACTIVE)}>
             <span className="grid size-6 shrink-0 place-items-center">
               <Info aria-hidden className="size-4.5" />

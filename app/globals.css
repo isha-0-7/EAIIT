@@ -70,7 +70,7 @@
 
 /*
  * Themes. A theme sets a few colors, and the rest of its palette is mixed from
- * `--tint`. These defaults make the light themes; Miro Canary is the first one.
+ * `--tint`. These defaults make the light themes; Amber Executive is the one for a new visitor.
  * `[data-theme]` repeats them, so a preview can show a theme that isn't active.
  * `lib/constants/themes.ts` lists the themes for the menu.
  */
@@ -80,15 +80,12 @@
   --radius: 0.75rem;
 
   /* What a theme sets. */
-  --tint: #5f63a8;
-  --primary: #ffd02f;
   --primary-foreground: #ffffff;
-  --sidebar: #1c1a35;
-  --sidebar-end: #2f2b5a;
   --sidebar-active: #ffd02f;
   --sidebar-active-foreground: #1c1a35;
-  --chart-1: #4a55d8;
-  --chart-2: #c07d00;
+  /* Drawn course covers use hues around the theme's own. The spread is how far they go. */
+  --cover-spread: 0.9;
+  --cover-chroma: 1;
 
   /* The page is gray, so white cards stand out on it. */
   --background: #eff0f3;
@@ -155,17 +152,8 @@
   --gloss-edge: rgb(255 255 255 / 85%);
 }
 
-/* Yellow and amber are too light for text and thin lines, so those get deeper colors. */
+/* Amber and orange are too light for text and thin lines, so those get deeper colors. */
 :root:not([data-theme]),
-[data-theme="miro-canary"] {
-  --primary-foreground: #1c1a35;
-  --primary-hover: #f5c211;
-  --primary-soft: #fff0b3;
-  --primary-ink: #3b42a8;
-  --primary-strong: #2f2c5c;
-  --ring: #a87900;
-}
-
 [data-theme="amber-executive"] {
   --radius: 0.5rem;
   --tint: #a8804f;
@@ -182,55 +170,94 @@
   --sidebar-active-foreground: #2b1c07;
   --chart-1: #b86a00;
   --chart-2: #3f6fb0;
+  --cover-hue: 58;
+  --cover-spread: 0.7;
+}
+
+[data-theme="harbor-teal"] {
+  --radius: 0.625rem;
+  --tint: #244258;
+  --primary: #00a78e;
+  --primary-foreground: #06231f;
+  --primary-hover: #00957f;
+  --primary-soft: #d7f5ef;
+  --primary-ink: #08695a;
+  --primary-strong: #058472;
+  --ring: #058472;
+  --sidebar: #102238;
+  --sidebar-end: #1b3650;
+  --sidebar-active: #63dcc7;
+  --sidebar-active-foreground: #0c2233;
+  --chart-1: #0a8f78;
+  --chart-2: #4a63d8;
+  --cover-hue: 200;
+  --cover-spread: 0.9;
 }
 
 [data-theme="rose-quartz"] {
   --radius: 0.75rem;
-  --tint: #cf7f9c;
-  --primary: #b8486e;
-  --sidebar: #5e2740;
-  --sidebar-end: #8a4260;
-  /* Weaker than in other themes, so that white text stays readable. */
+  --tint: #e11d48;
+  --primary: #e11d48;
+  --primary-soft: #fde4e9;
+  --primary-ink: #b0123a;
+  --sidebar: #210d13;
+  --sidebar-end: #5a172b;
   --sidebar-accent: color-mix(in oklab, var(--sidebar-active) 16%, transparent);
-  --sidebar-active: #ffdbe6;
-  --sidebar-active-foreground: #5a2039;
-  --chart-1: #b8486e;
-  --chart-2: #3f7fb5;
+  --sidebar-active: #ff9db1;
+  --sidebar-active-foreground: #3a0715;
+  --chart-1: #d81b47;
+  --chart-2: #2f7fc0;
+  --cover-hue: 14;
+  --cover-spread: 0.65;
 }
 
 [data-theme="emerald-workspace"] {
   --radius: 0.625rem;
   --tint: #0b7d5a;
   --primary: #0b7d5a;
-  --sidebar: #07382a;
-  --sidebar-end: #0e5a42;
-  --sidebar-active: #93f0c8;
-  --sidebar-active-foreground: #06382a;
+  --sidebar: #0a1c16;
+  --sidebar-end: #134233;
+  --sidebar-active: #6fe0b0;
+  --sidebar-active-foreground: #05281c;
   --chart-1: #0b7d5a;
   --chart-2: #8a5cd6;
+  --cover-hue: 162;
+  --cover-spread: 0.65;
+  --primary-soft: #d8f3e6;
 }
 
-[data-theme="sapphire-office"] {
-  --tint: #1f5fd6;
-  --primary: #1f5fd6;
-  --sidebar: #0d2f7a;
-  --sidebar-end: #1450ad;
-  --sidebar-active: #bfe0ff;
-  --sidebar-active-foreground: #0a2c6e;
-  --chart-1: #1f5fd6;
-  --chart-2: #c2680a;
+[data-theme="tangerine-office"] {
+  --radius: 0.625rem;
+  --tint: #c2581c;
+  --primary: #f26a1b;
+  --primary-foreground: #2e1003;
+  --primary-hover: #dd5a0d;
+  --primary-soft: #ffe4d4;
+  --primary-ink: #9a3a05;
+  --primary-strong: #cc4c08;
+  --ring: #cc4c08;
+  --sidebar: #1f0f08;
+  --sidebar-end: #6a2c10;
+  --sidebar-active: #ff9350;
+  --sidebar-active-foreground: #2e1003;
+  --chart-1: #d9540b;
+  --chart-2: #3f6fb0;
+  --cover-hue: 42;
+  --cover-spread: 0.6;
 }
 
 [data-theme="amethyst-studio"] {
   --radius: 0.75rem;
   --tint: #7043d6;
   --primary: #7043d6;
-  --sidebar: #37207f;
-  --sidebar-end: #5b36b5;
-  --sidebar-active: #ecdcff;
-  --sidebar-active-foreground: #35207a;
+  --sidebar: #181128;
+  --sidebar-end: #3b2768;
+  --sidebar-active: #c0a6ff;
+  --sidebar-active-foreground: #1f1142;
   --chart-1: #7043d6;
-  --chart-2: #c07d00;
+  --chart-2: #0891a8;
+  --cover-hue: 298;
+  --primary-soft: #ece4ff;
 }
 
 /*
@@ -292,52 +319,123 @@
 }
 
 [data-theme="midnight"] {
-  --tint: #2f6fed;
-  --primary: #2f6fed;
-  --primary-hover: #2860d0;
+  --tint: #3f6fd0;
+  --background: #060a13;
+  --card: #0e1524;
+  --popover: #121b2d;
+  --field: #060a13;
+  --sidebar: #0a1222;
+  --sidebar-end: #111d36;
+  --primary: #5b96ff;
+  --primary-foreground: #071330;
+  --primary-hover: #7aaaff;
   --chart-1: #4a85f2;
-  --chart-2: #c98a10;
+  --chart-2: #d8629a;
+  --cover-hue: 258;
+  --cover-spread: 0.9;
 }
 
-[data-theme="canary-night"] {
-  --tint: #a88400;
-  --primary: #ffd02f;
-  --primary-foreground: #1a1730;
-  --chart-1: #c48f10;
-  --chart-2: #6f86e8;
+[data-theme="amber-night"] {
+  --tint: #a8804f;
+  --background: #0b0806;
+  --card: #17120d;
+  --popover: #1e1812;
+  --field: #0b0806;
+  --sidebar: #1a140f;
+  --sidebar-end: #2a2018;
+  --primary: #ffb84a;
+  --primary-foreground: #2b1c07;
+  --primary-hover: #ffc76e;
+  --chart-1: #c98a10;
+  --chart-2: #5b8fe0;
+  --cover-hue: 58;
+  --cover-spread: 0.7;
+}
+
+[data-theme="harbor-night"] {
+  --tint: #2f6f86;
+  --background: #050c13;
+  --card: #0c1822;
+  --popover: #11202d;
+  --field: #050c13;
+  --sidebar: #0c1c2e;
+  --sidebar-end: #14304a;
+  --primary: #2fcfb4;
+  --primary-foreground: #04231d;
+  --primary-hover: #55dcc5;
+  --chart-1: #1fa58a;
+  --chart-2: #7a80ec;
+  --cover-hue: 200;
+  --cover-spread: 0.9;
 }
 
 [data-theme="rose-night"] {
-  --tint: #d43a78;
-  --primary: #f47aa5;
-  --primary-foreground: #2b0a18;
-  --chart-1: #e0608f;
+  --tint: #c0405f;
+  --background: #0a0708;
+  --card: #161113;
+  --popover: #1d1619;
+  --field: #0a0708;
+  --sidebar: #1a0c11;
+  --sidebar-end: #2b121b;
+  --primary: #ff6685;
+  --primary-foreground: #31060f;
+  --primary-hover: #ff8099;
+  --chart-1: #e8507a;
   --chart-2: #4a90d0;
+  --cover-hue: 14;
+  --cover-spread: 0.65;
 }
 
 [data-theme="emerald-night"] {
-  --tint: #0f9d6c;
-  --primary: #25c48b;
-  --primary-foreground: #04271a;
-  --chart-1: #22a877;
+  --tint: #3f8f5c;
+  --background: #060a07;
+  --card: #101712;
+  --popover: #151e18;
+  --field: #060a07;
+  --sidebar: #0b1710;
+  --sidebar-end: #12271a;
+  --primary: #52d983;
+  --primary-foreground: #052312;
+  --primary-hover: #74e39c;
+  --chart-1: #2aa85a;
   --chart-2: #9a7ae8;
+  --cover-hue: 155;
+  --cover-spread: 0.65;
 }
 
 [data-theme="amethyst-night"] {
-  --tint: #8052f0;
-  --primary: #8052f0;
-  --primary-hover: #6f43dc;
+  --tint: #7a5fd0;
+  --background: #09070f;
+  --card: #141022;
+  --popover: #1a152c;
+  --field: #09070f;
+  --sidebar: #140e26;
+  --sidebar-end: #211740;
+  --primary: #ab8fff;
+  --primary-foreground: #1b0f3d;
+  --primary-hover: #bda8ff;
   --chart-1: #8f68f2;
-  --chart-2: #c98a10;
+  --chart-2: #1f9fb0;
+  --cover-hue: 298;
+  --cover-spread: 0.9;
 }
 
 [data-theme="graphite"] {
   --tint: #8b909c;
-  --primary: #f1f1f3;
-  --primary-foreground: #14171d;
-  --primary-hover: #cfd0d6;
+  --background: #080809;
+  --card: #151517;
+  --popover: #1c1c1f;
+  --field: #080809;
+  --sidebar: #121214;
+  --sidebar-end: #202024;
+  --primary: #e9e9ed;
+  --primary-foreground: #17171a;
+  --primary-hover: #cfcfd6;
   --chart-1: #5b9df0;
-  --chart-2: #c98a10;
+  --chart-2: #d0699c;
+  --cover-hue: 265;
+  --cover-spread: 0.9;
+  --cover-chroma: 0.3;
 }
 
 @layer base {
@@ -446,6 +544,14 @@
         transform: translateY(-4px) scale(1.035);
       }
     }
+  }
+}
+/* For a list inside a card, where the normal scrollbar looks heavy. */
+@utility scrollbar-slim {
+  --scrollbar: color-mix(in oklab, var(--primary-ink) 40%, transparent);
+  &::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
   }
 }
 @utility scrollbar-none {

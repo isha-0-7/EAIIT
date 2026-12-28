@@ -34,7 +34,7 @@ export function QuizResult({ quiz, result, onRetry }: QuizResultProps) {
               <span className="text-3xl text-muted-foreground">%</span>
             </p>
             <div className="relative mt-4 h-3 rounded-full bg-track" aria-hidden>
-              <div className={cn("h-full rounded-full", passed ? "bg-success" : "bg-chart-2")} style={{ width: `${score}%` }} />
+              <div className={cn("h-full rounded-full", passed ? "bg-success" : "bg-warning")} style={{ width: `${score}%` }} />
               <span className="absolute -top-1 h-5 w-0.5 bg-foreground" style={{ left: `${passMark}%` }} />
             </div>
           </div>

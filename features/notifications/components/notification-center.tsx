@@ -132,11 +132,11 @@ function NotificationRow({ item, onOpen, onToggle }: NotificationRowProps) {
   const isUnread = !item.readAt;
 
   return (
-    <li className={cn("flex items-start gap-1 pr-3", isUnread && "bg-primary-soft/50")}>
+    <li className={cn("flex items-start gap-1 pr-3 transition-colors", isUnread ? "bg-primary-soft/50 hover:bg-primary-soft" : "hover:bg-accent")}>
       <button
         type="button"
         onClick={onOpen}
-        className="flex min-w-0 flex-1 gap-3 p-4 text-left outline-none hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        className="flex min-w-0 flex-1 gap-3 p-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
       >
         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-ink">
           <Icon aria-hidden className="size-4.5" />

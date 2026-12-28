@@ -38,7 +38,7 @@ export function MyLearningView() {
             <Tabs value={view} onValueChange={(value) => set({ view: String(value) })} className="gap-5">
               <TabsList className="w-full sm:w-fit">
                 {TABS.map(({ value, label }) => (
-                  <TabsTrigger key={value} value={value} className="max-sm:gap-1 max-sm:px-1.5 max-sm:text-[0.8125rem]">
+                  <TabsTrigger key={value} value={value} className="max-sm:gap-1 max-sm:px-1 max-sm:text-[0.8125rem]">
                     {label} <Count value={groups[value].length} />
                   </TabsTrigger>
                 ))}

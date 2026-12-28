@@ -9,16 +9,20 @@ export interface CoverColors {
   paper: string;
 }
 
-/** Each category keeps one hue, in a light and a deep tone. */
-const HUES: Record<string, { light: string; deep: string; pop: string }> = {
-  Compliance: { light: "#ffcf3d", deep: "#43307f", pop: "#ff8f6b" },
-  "Information security": { light: "#9cc8f7", deep: "#1d4f9c", pop: "#ffcf3d" },
-  "Health and safety": { light: "#ffa07f", deep: "#a33a1d", pop: "#ffcf3d" },
-  "People and culture": { light: "#f6acc9", deep: "#8a2b5b", pop: "#ffcf3d" },
-  "Customer service": { light: "#a3dfb8", deep: "#17634a", pop: "#ff8f6b" },
-  Operations: { light: "#c6b6f7", deep: "#4b35a0", pop: "#ffcf3d" },
+/** How far each category's hue lies from the theme's, in degrees. */
+const HUE_SHIFTS: Record<string, number> = {
+  Compliance: 0,
+  "Information security": -50,
+  "Health and safety": 50,
+  "People and culture": 25,
+  "Customer service": -25,
+  Operations: -38,
 };
-const FALLBACK = { light: "#cfd3dc", deep: "#454c5c", pop: "#ffcf3d" };
+
+/** A color near the theme's hue, which `app/globals.css` sets. */
+function mix(lightness: number, chroma: number, shift: number): string {
+  return `oklch(${lightness} calc(${chroma} * var(--cover-chroma)) calc(var(--cover-hue) + ${shift} * var(--cover-spread)))`;
+}
 
 /** Always the same for a title, so a course keeps its cover. */
 export function getCoverChoices(title: string): { isDeep: boolean; pattern: number } {
@@ -29,7 +33,11 @@ export function getCoverChoices(title: string): { isDeep: boolean; pattern: numb
 }
 
 export function getCoverColors(category: string, isDeep: boolean): CoverColors {
-  const { light, deep, pop } = HUES[category] ?? FALLBACK;
+  const shift = HUE_SHIFTS[category] ?? 0;
+  const light = mix(0.85, 0.09, shift);
+  const deep = mix(0.37, 0.1, shift);
+  // From the other side of the theme's hue, so that it stands out.
+  const pop = mix(isDeep ? 0.78 : 0.68, 0.15, shift > 0 ? shift - 60 : shift + 60);
 
   return { ground: isDeep ? deep : light, shape: isDeep ? light : deep, tone: isDeep ? light : deep, pop, ink: "#1d1829", paper: "#ffffff" };
 }

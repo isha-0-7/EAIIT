@@ -16,7 +16,7 @@ interface CourseCoverProps {
 
 /**
  * The author's thumbnail, or a drawing of the course's subject. The category
- * sets the hue, and the title picks the drawing, the tone and the pattern.
+ * shifts the theme's hue, and the title picks the drawing, the tone and the pattern.
  */
 export function CourseCover({ title, category, thumbnailAssetId, className }: CourseCoverProps) {
   const { data: url } = useAssetUrl(thumbnailAssetId);

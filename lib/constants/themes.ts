@@ -1,13 +1,14 @@
 /** The colors of each theme are in `app/globals.css`. The first one is the default. */
 export const THEMES = [
-  { name: "miro-canary", label: "Miro Canary", mode: "light" },
-  { name: "rose-quartz", label: "Rose Quartz", mode: "light" },
   { name: "amber-executive", label: "Amber Executive", mode: "light" },
+  { name: "harbor-teal", label: "Harbor Teal", mode: "light" },
+  { name: "rose-quartz", label: "Rose Quartz", mode: "light" },
   { name: "emerald-workspace", label: "Emerald Workspace", mode: "light" },
-  { name: "sapphire-office", label: "Sapphire Office", mode: "light" },
+  { name: "tangerine-office", label: "Tangerine Office", mode: "light" },
   { name: "amethyst-studio", label: "Amethyst Studio", mode: "light" },
   { name: "midnight", label: "Midnight", mode: "dark" },
-  { name: "canary-night", label: "Canary Night", mode: "dark" },
+  { name: "harbor-night", label: "Harbor Night", mode: "dark" },
+  { name: "amber-night", label: "Amber Night", mode: "dark" },
   { name: "rose-night", label: "Rose Night", mode: "dark" },
   { name: "emerald-night", label: "Emerald Night", mode: "dark" },
   { name: "amethyst-night", label: "Amethyst Night", mode: "dark" },
@@ -21,16 +22,19 @@ export const THEME_NAMES: ThemeName[] = THEMES.map(({ name }) => name);
 
 /** Names that browsers may still have saved, and the theme that replaced each. */
 const RETIRED: Record<string, ThemeName> = {
-  light: "miro-canary",
-  marigold: "miro-canary",
-  ocean: "sapphire-office",
+  light: "amber-executive",
+  marigold: "amber-executive",
+  ocean: "harbor-teal",
   forest: "emerald-workspace",
   sunset: "amber-executive",
   rose: "rose-quartz",
   orchid: "amethyst-studio",
   dark: "midnight",
   glass: "midnight",
-  plum: "canary-night",
+  plum: "amber-night",
+  "canary-night": "amber-night",
+  "miro-canary": "amber-executive",
+  "sapphire-office": "tangerine-office",
 };
 
 export const THEME_STORAGE_KEY = "eaiit.theme";

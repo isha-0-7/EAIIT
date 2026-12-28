@@ -47,9 +47,9 @@ const SOURCE_LINES = [
 ] as const;
 
 const COURSE = [
-  { title: "Why it matters", lessons: 2, tone: "bg-[#ffcf3d]" },
-  { title: "Know your customer", lessons: 3, tone: "bg-[#c6b6f7]" },
-  { title: "Spot it and report it", lessons: 2, tone: "bg-[#ffa07f]" },
+  { title: "Why it matters", lessons: 2, tone: "bg-chart-1" },
+  { title: "Know your customer", lessons: 3, tone: "bg-chart-2" },
+  { title: "Spot it and report it", lessons: 2, tone: "bg-[color-mix(in_oklab,var(--chart-1)_45%,white)]" },
 ] as const;
 
 /** What the product does, in one picture: a policy becomes a course. */
@@ -69,7 +69,7 @@ function DocumentToCourse() {
               {SOURCE_LINES.map(({ width, module }, i) => (
                 <span
                   key={i}
-                  className={`block h-2.5 rounded-sm ${module === 1 ? "bg-[#ffcf3d]" : module === 2 ? "bg-[#c6b6f7]" : "bg-[#ffa07f]"} ${i > 0 && SOURCE_LINES[i - 1]?.module !== module ? "mt-4!" : ""}`}
+                  className={`block h-2.5 rounded-sm ${module === 1 ? "bg-chart-1" : module === 2 ? "bg-chart-2" : "bg-[color-mix(in_oklab,var(--chart-1)_45%,white)]"} ${i > 0 && SOURCE_LINES[i - 1]?.module !== module ? "mt-4!" : ""}`}
                   style={{ width }}
                 />
               ))}

@@ -141,14 +141,14 @@ test("the chosen theme reaches the main buttons and the background, and stays af
   await signIn(page, "tenant_admin");
   const button = page.getByRole("link", { name: "Assign a course" });
   const background = () => button.evaluate((element) => getComputedStyle(element).backgroundColor);
-  await expect.poll(background).toBe("rgb(47, 43, 90)");
+  await expect.poll(background).toBe("rgb(59, 47, 37)");
 
   await page.getByRole("button", { name: "Change theme" }).click();
-  await page.getByRole("menuitemradio", { name: "Sapphire Office" }).click();
-  await expect.poll(background).toBe("rgb(20, 80, 173)");
-  await expect(page.locator("[data-app-shell]")).toHaveCSS("background-image", /rgb\(13, 47, 122\)/);
+  await page.getByRole("menuitemradio", { name: "Tangerine Office" }).click();
+  await expect.poll(background).toBe("rgb(106, 44, 16)");
+  await expect(page.locator("[data-app-shell]")).toHaveCSS("background-image", /rgb\(31, 15, 8\)/);
   await page.reload();
-  await expect.poll(background).toBe("rgb(20, 80, 173)");
+  await expect.poll(background).toBe("rgb(106, 44, 16)");
 });
 
 test("the page around the app never scrolls", async ({ page }) => {
