@@ -141,6 +141,26 @@ test("a course goes from draft to a verified certificate", async ({ page }) => {
   });
 });
 
+test("a reviewer approves a course and assigns it straight away", async ({ page }) => {
+  await signIn(page, "reviewer");
+  await page.getByRole("main").getByRole("listitem").first().getByRole("link").click();
+  await page.getByRole("button", { name: "Approve" }).click();
+  const title = await page.getByRole("heading", { level: 1 }).innerText();
+
+  await page.getByRole("button", { name: "Assign to learners" }).click();
+  const drawer = page.getByRole("dialog", { name: `Assign ${title}` });
+  await expect(drawer.getByText("will be published first")).toBeVisible();
+  await drawer.getByRole("searchbox").fill("Arjun");
+  await drawer.getByText("Arjun Iyer").click();
+  await drawer.getByRole("button", { name: "Publish and assign" }).click();
+  await expect(page.getByText("Assigned to 1 learner")).toBeVisible();
+  await expect(drawer).toBeHidden();
+
+  await switchRole(page, "learner");
+  await page.goto("/my-learning");
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+});
+
 test("the player resumes at the lesson where the learner stopped", async ({ page }) => {
   await signIn(page, "learner");
   await page.goto("/my-learning");

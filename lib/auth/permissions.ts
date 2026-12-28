@@ -18,6 +18,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   tenant_admin: [
     "users:manage",
     "assignments:manage",
+    "assignments:create",
     "catalog:read",
     "reports:read",
     "dashboard:read",
@@ -25,7 +26,7 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "audit:read",
   ],
   author: ["courses:read", "courses:write", "courses:publish", "ai:generate"],
-  reviewer: ["courses:read", "courses:review", "courses:publish"],
+  reviewer: ["courses:read", "courses:review", "courses:publish", "assignments:create"],
   manager: ["reports:read", "cohorts:manage", "queries:answer"],
   learner: ["learning:read", "catalog:read", "queries:raise"],
 };

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/feedback/confirm-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { usePublishCourse, useStartVersion, useSubmitCourse } from "@/features/courses/mutations";
+import { AssignCourseButton } from "@/features/enrollments/components/assign-course-button";
 import { useCan } from "@/features/users/queries";
 import { getErrorMessage } from "@/lib/api/types";
 import type { CourseDetail } from "@/lib/validations/course";
@@ -57,6 +58,7 @@ export function CourseActions({ course }: { course: CourseDetail }) {
           <ClipboardCheck /> Review
         </Link>
       ) : null}
+      <AssignCourseButton course={course} variant={status === "published" ? "default" : "outline"} />
       {canPublish && status === "approved" ? (
         <Button onClick={() => setIsPublishing(true)}>
           <Rocket /> Publish

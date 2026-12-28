@@ -49,6 +49,14 @@ export const assignInput = z.object({
 });
 export type AssignInput = z.infer<typeof assignInput>;
 
+/** Only what choosing learners takes, because reviewers see it too. */
+export const assignableLearnerSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string(),
+  isInvited: z.boolean(),
+});
+
 export const assignResultSchema = z.object({
   created: z.number(),
   skipped: z.number(),

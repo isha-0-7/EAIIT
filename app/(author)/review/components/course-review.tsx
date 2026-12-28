@@ -12,6 +12,7 @@ import { CoursePreview } from "@/features/courses/components/course-preview";
 import { CourseStatus } from "@/features/courses/components/course-status";
 import { ReviewHistory } from "@/features/courses/components/review-history";
 import { useCourse } from "@/features/courses/queries";
+import { AssignCourseButton } from "@/features/enrollments/components/assign-course-button";
 import type { CourseDetail } from "@/lib/validations/course";
 
 import { DecisionPanel } from "./decision-panel";
@@ -43,10 +44,16 @@ function Review({ course }: { course: CourseDetail }) {
           {isOpen ? (
             <DecisionPanel course={course} />
           ) : (
-            <Panel title="This review is closed">
-              <Link href={`/courses?course=${course.id}`} className={buttonVariants({ variant: "outline" })}>
-                Open the course
-              </Link>
+            <Panel
+              title={course.status === "approved" ? "Approved" : "This review is closed"}
+              description={course.status === "approved" ? "You can assign it to learners now." : undefined}
+            >
+              <div className="flex flex-wrap gap-2">
+                <AssignCourseButton course={course} />
+                <Link href={`/courses?course=${course.id}`} className={buttonVariants({ variant: "outline" })}>
+                  Open the course
+                </Link>
+              </div>
             </Panel>
           )}
           {course.description ? (

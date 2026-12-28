@@ -36,6 +36,25 @@ function upgradeFrom3(db: Db) {
   saveDb(db);
 }
 
+/** Schema 5 had two more courses, for a feature that was withdrawn. Everything else stays. */
+function downgradeFrom5(db: Db) {
+  const isKept = ({ courseId }: { courseId: string }) => !courseId.startsWith("crs_sahyadri_optional_");
+  const removed = new Set(db.assignments.filter((row) => !isKept(row)).map(({ id }) => id));
+  const hasAssignment = ({ assignmentId }: { assignmentId: string }) => !removed.has(assignmentId);
+
+  db.courses = db.courses.filter(({ id }) => isKept({ courseId: id }));
+  db.reviews = db.reviews.filter(isKept);
+  db.assignments = db.assignments.filter(isKept);
+  db.responses = db.responses.filter(isKept);
+  db.queries = db.queries.filter(hasAssignment);
+  db.cohorts = db.cohorts.filter(isKept);
+  db.sessions = db.sessions.filter(({ cohortId }) => db.cohorts.some(({ id }) => id === cohortId));
+  db.attempts = db.attempts.filter(hasAssignment);
+  db.certificates = db.certificates.filter(hasAssignment);
+  db.schema = 4;
+  saveDb(db);
+}
+
 export function loadDb(): Db {
   const raw = storage()?.getItem(KEY) ?? memory;
 
@@ -43,6 +62,7 @@ export function loadDb(): Db {
     const db = JSON.parse(raw) as Db;
     if (db.schema === 2) upgradeFrom2(db);
     if (db.schema === 3) upgradeFrom3(db);
+    if (db.schema === 5) downgradeFrom5(db);
     if (db.schema === SEED_SCHEMA) return db;
   }
 

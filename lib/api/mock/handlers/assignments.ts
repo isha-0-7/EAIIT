@@ -66,7 +66,14 @@ route("GET", "/assignments", ["assignments:manage"], ({ db, now, orgId, request 
   return listRows(rows, request.query, ["learnerName", "courseTitle", "learnerEmail"]);
 });
 
-route("POST", "/assignments", ["assignments:manage"], (context) => {
+route("GET", "/assignments/learners", ["assignments:create"], ({ db, orgId }) =>
+  db.users
+    .filter((user) => user.orgId === orgId && user.role === "learner" && user.status !== "deactivated")
+    .map(({ id, name, email, status }) => ({ id, name, email, isInvited: status === "invited" }))
+    .sort((a, b) => a.name.localeCompare(b.name)),
+);
+
+route("POST", "/assignments", ["assignments:create"], (context) => {
   const { db, now, orgId, request, user } = context;
   const input = assignInput.parse(request.body);
   const course = findOwn(context, db.courses, input.courseId, "course");

@@ -15,7 +15,7 @@ Test files are in `tests/`. `uat` stands for `integration/uat-scenarios.test.ts`
 | BR-05 | Turn an approved document into an editable AI draft | `/ai-studio` | Partly done. Generation is simulated, and only reads the text of `.txt` and `.md` files | `uat` (UAT-01), `e2e/ai-studio` |
 | BR-06 | Keep AI output as a draft until a person approves it | `/ai-studio`, `/review` | Done | `uat` (UAT-01), `e2e/ai-studio` |
 | BR-07 | Approve or send back; published versions never change | `/review`, `/courses` | Done | `uat` (UAT-01), `journey` |
-| BR-08 | Assign published courses with a due date | `/admin/enrollments` | Done | `uat` (UAT-02), `journey` |
+| BR-08 | Assign published courses with a due date | `/admin/enrollments`, `/review`, `/courses` | Done. Reviewers can assign too, at the owner's request | `uat` (UAT-02), `journey` |
 | BR-09 | Find assigned courses, learn on any device, resume | `/home`, `/my-learning`, `/player` | Done | `uat` (UAT-02), `journey`, `e2e/interface` |
 | BR-10 | Quizzes with a pass mark, scored by the server | `/quiz`, `/editor` | Done | `uat` (UAT-02), `components/quiz-attempt`, `journey` |
 | BR-11 | PDF certificates that anyone can verify | `/certificates` | Done | `integration/content-safety`, `uat` (UAT-02), `journey` |

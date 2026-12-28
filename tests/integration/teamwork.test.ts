@@ -123,3 +123,20 @@ it("keeps stored demo data when it adds templates, cohorts and queries", async (
   const { data } = await call<EarnedCertificate[]>("GET", "/certificates");
   expect(data.every(({ template }) => template === "marker")).toBe(true);
 });
+
+it("keeps stored demo data from schema 5, without the withdrawn courses", () => {
+  const old = loadDb();
+  const [course] = old.courses;
+  const [assignment] = old.assignments;
+  if (!course || !assignment) throw new Error("No demo data");
+  const id = "crs_sahyadri_optional_1";
+  const stored = {
+    ...old,
+    schema: 5,
+    courses: [...old.courses, { ...course, id }],
+    assignments: [...old.assignments, { ...assignment, id: "asg_withdrawn", courseId: id }],
+  };
+  localStorage.setItem("eaiit.mock-db", JSON.stringify(stored));
+
+  expect(loadDb()).toEqual(old);
+});

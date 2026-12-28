@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorState } from "@/components/feedback/error-state";
 import { PageHeader } from "@/components/layouts/page-header";
 import { Button } from "@/components/ui/button";
+import { AssignDrawer } from "@/features/enrollments/components/assign-drawer";
 import { AssignmentStatus } from "@/features/learning/components/assignment-status";
 import { useCatalog } from "@/features/learning/queries";
 import { formatDate } from "@/lib/utils/format";
@@ -19,7 +20,6 @@ import { useListState, useUrlState } from "@/lib/utils/use-url-state";
 import type { Assignment } from "@/lib/validations/learning";
 
 import { useAssignments } from "../data/queries";
-import { AssignDrawer } from "./assign-drawer";
 
 const STATUSES = [
   { value: "not_started", label: "Not started" },

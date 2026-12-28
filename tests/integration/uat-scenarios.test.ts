@@ -201,6 +201,33 @@ describe("UAT-02 learning", () => {
   });
 });
 
+describe("reviewers assign courses", () => {
+  it("lets a reviewer assign a course they approved, once it's published", async () => {
+    const course = await generateDraft();
+    await call("POST", `/courses/${course.id}/submit`);
+    await signInAs("reviewer");
+    await call("POST", `/courses/${course.id}/reviews`, { decision: "approve", comment: "" });
+    const input = { courseId: course.id, learnerIds: [LEARNER], dueDate };
+    expect((await call("POST", "/assignments", input)).status).toBe(409);
+
+    await call("POST", `/courses/${course.id}/publish`);
+    const { data: learners } = await call<{ id: string }[]>("GET", "/assignments/learners");
+    expect(learners.map(({ id }) => id)).toContain(LEARNER);
+    expect((await call("POST", "/assignments", input)).data).toEqual({ created: 1, skipped: 0 });
+
+    await signInAs("learner");
+    expect(await findAssignment(course.id)).toBeTruthy();
+  });
+
+  it("keeps other people's records from reviewers, and assigning from authors", async () => {
+    await signInAs("reviewer");
+    expect((await call("GET", "/assignments")).status).toBe(403);
+    expect((await call("GET", "/users")).status).toBe(403);
+    await signInAs("author");
+    expect((await call("POST", "/assignments", { courseId: "crs_sahyadri_1", learnerIds: [LEARNER], dueDate })).status).toBe(403);
+  });
+});
+
 describe("UAT-03 data separation", () => {
   it.each([
     ["author", "GET", "/courses/crs_kaveri_5"],
