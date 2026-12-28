@@ -18,6 +18,7 @@ Do not add, move, rename or remove top-level directories, route groups or the ma
 | Writing any TypeScript or React | `react-typescript` |
 | Creating or changing a component | `component-reusability` |
 | Styling, or adding a shadcn/ui component | `shadcn-tailwind` |
+| Designing or reviewing how a screen looks and works | `ui-ux-pro-max`, after `shadcn-tailwind` |
 | Reading or changing server data | `tanstack-query` |
 | Calling an endpoint, or changing `lib/api/` | `api-architecture` |
 | Adding behavior or fixing a bug | `testing` |
