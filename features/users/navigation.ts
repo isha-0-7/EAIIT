@@ -7,12 +7,14 @@ import {
   Compass,
   GraduationCap,
   House,
+  MessageCircleQuestionMark,
   LayoutDashboard,
   ScrollText,
   Settings,
   Sparkles,
   UserRoundCheck,
   Users,
+  UsersRound,
 } from "lucide-react";
 
 import type { NavItem } from "@/components/navigation/nav-types";
@@ -41,11 +43,16 @@ export const ROLE_NAVIGATION: Record<Role, readonly NavItem[]> = {
     { label: "Review queue", shortLabel: "Review", href: "/review", icon: ClipboardCheck, group: "Review" },
     { label: "Courses", href: "/courses", icon: BookOpen, group: "Review" },
   ],
-  manager: [{ label: "Completion report", shortLabel: "Report", href: "/reports", icon: ChartColumn, group: "Team" }],
+  manager: [
+    { label: "Completion report", shortLabel: "Report", href: "/reports", icon: ChartColumn, group: "Team" },
+    { label: "Cohorts", href: "/cohorts", icon: UsersRound, group: "Team" },
+    { label: "Queries", href: "/queries", icon: MessageCircleQuestionMark, group: "Team" },
+  ],
   learner: [
     { label: "Home", href: "/home", icon: House },
     { label: "My learning", shortLabel: "Learning", href: "/my-learning", icon: GraduationCap, related: ["/player", "/quiz"], group: "Learn" },
     { label: "Catalog", href: "/catalog", icon: Compass, group: "Learn" },
+    { label: "Queries", href: "/my-queries", icon: MessageCircleQuestionMark, group: "Learn" },
     { label: "Certificates", href: "/certificates", icon: Award, group: "Achievements" },
   ],
 };

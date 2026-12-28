@@ -34,10 +34,20 @@ Test files are in `tests/`. `uat` stands for `integration/uat-scenarios.test.ts`
 | UAT-03 | Data separation: access is denied and logged | `uat`, `e2e/administration` |
 | UAT-04 | Resilience: AI outage, repeated requests, usage limit | `uat`, `e2e/ai-studio` |
 
+## Added by the project owner
+
+These weren't planned for R1. The owner asked for them on 28 December 2026.
+
+| Feature | BRD release | Module | Status | Test |
+| --- | --- | --- | --- | --- |
+| Cohorts with planned sessions and attendance | Live sessions R2, manager view R1.1 | `/cohorts`, `/home` | Done. Sessions have a place or a link; there is no video call inside EAIIT | `integration/teamwork`, `e2e/teamwork` |
+| Learners send queries about a course to their manager | Not mentioned | `/queries`, `/my-queries`, `/player` | Done | `integration/teamwork`, `e2e/teamwork` |
+| Templates for thumbnails and certificates | Not mentioned | `/editor`, `/certificates` | Done | `integration/content-safety`, `integration/teamwork`, `e2e/teamwork` |
+
 ## Left out on purpose
 
 The BRD places these after R1, so the interface doesn't offer them:
 
-- **R1.1:** regenerating one section with AI, citation checks, CSV export, bulk import, organization hierarchy, tenant branding, revoking or reissuing certificates, reminders, a dedicated manager view, and the integration API and webhooks. `/team` and `/assignments` redirect to `/reports` until the manager view exists.
-- **Later releases:** AI tutor, Moodle migration, SSO, SCORM, H5P and IMS packages, learning paths, live sessions and training events, HRIS integration, billing, marketplace, offline app, and AI avatar or video.
+- **R1.1:** regenerating one section with AI, citation checks, CSV export, bulk import, organization hierarchy, tenant branding, revoking or reissuing certificates, reminders, the rest of the dedicated manager view, and the integration API and webhooks. `/team` and `/assignments` redirect to `/reports`.
+- **Later releases:** AI tutor, Moodle migration, SSO, SCORM, H5P and IMS packages, learning paths, live video sessions and training events, HRIS integration, billing, marketplace, offline app, and AI avatar or video.
 - **Waiting for details:** the “DTskill evidence” activity from the current Moodle site.

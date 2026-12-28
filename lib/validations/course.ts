@@ -3,6 +3,7 @@ import { z } from "zod";
 import { activitySchema } from "./activities";
 import { isoDate } from "./common";
 import { quizSchema, richDocSchema } from "./content";
+import { certificateTemplateSchema, coverTemplateSchema } from "./templates";
 
 export * from "./content";
 
@@ -30,6 +31,8 @@ export const courseContentSchema = z.object({
   description: z.string(),
   category: z.string(),
   thumbnailAssetId: z.string().nullable(),
+  coverTemplate: coverTemplateSchema,
+  certificateTemplate: certificateTemplateSchema,
   modules: z.array(moduleSchema),
   quiz: quizSchema,
 });
@@ -71,6 +74,7 @@ export const courseSummarySchema = z.object({
   description: z.string(),
   category: z.string(),
   thumbnailAssetId: z.string().nullable(),
+  coverTemplate: coverTemplateSchema,
   status: courseStatusSchema,
   source: z.enum(["manual", "ai"]),
   authorId: z.string(),

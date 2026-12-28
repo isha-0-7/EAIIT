@@ -15,7 +15,7 @@ export function CourseCard({ course, href }: { course: CourseSummary; href: stri
 
   return (
     <article className="surface group relative flex flex-col overflow-hidden card-pop rounded-2xl">
-      <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[5/2]" />
+      <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} coverTemplate={course.coverTemplate} className="aspect-[5/2]" />
       <div className="flex flex-1 flex-col gap-2.5 p-3.5">
         <div className="flex flex-wrap items-center gap-2">
           <CourseStatus status={course.status} />

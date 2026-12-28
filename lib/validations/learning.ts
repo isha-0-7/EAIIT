@@ -3,6 +3,7 @@ import { z } from "zod";
 import { dayDate, isoDate } from "./common";
 import { learnerActivitySchema } from "./activities";
 import { courseContentSchema, lessonSchema, moduleSchema, questionSchema } from "./course";
+import { certificateTemplateSchema, coverTemplateSchema } from "./templates";
 
 export const assignmentStatusSchema = z.enum([
   "not_started",
@@ -18,6 +19,7 @@ export const assignmentSchema = z.object({
   courseDescription: z.string(),
   category: z.string(),
   thumbnailAssetId: z.string().nullable(),
+  coverTemplate: coverTemplateSchema,
   versionNumber: z.number(),
   learnerId: z.string(),
   learnerName: z.string(),
@@ -126,6 +128,8 @@ export const certificateSchema = z.object({
   courseTitle: z.string(),
   versionNumber: z.number(),
   score: z.number(),
+  /** Kept from the day it was issued, so later versions of the course can't change it. */
+  template: certificateTemplateSchema,
   issuedAt: isoDate,
 });
 export type Certificate = z.infer<typeof certificateSchema>;
@@ -138,6 +142,7 @@ export const verificationSchema = certificateSchema.omit({
   id: true,
   score: true,
   versionNumber: true,
+  template: true,
 });
 export type Verification = z.infer<typeof verificationSchema>;
 
@@ -147,6 +152,7 @@ export const catalogCourseSchema = z.object({
   description: z.string(),
   category: z.string(),
   thumbnailAssetId: z.string().nullable(),
+  coverTemplate: coverTemplateSchema,
   versionNumber: z.number(),
   publishedAt: isoDate,
   lessonsPerModule: z.array(z.number()),

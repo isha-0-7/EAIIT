@@ -42,8 +42,8 @@ Route groups such as `(author)` organize files and do not appear in the URL, so 
 | `(platform)` | `/organizations`, `/settings`, `/audit` |
 | `(admin)` | `/admin/overview`, `/admin/people`, `/admin/enrollments`, `/admin/analytics`, `/admin/settings` |
 | `(author)` | `/courses`, `/ai-studio`, `/editor`, `/review` |
-| `(learner)` | `/home`, `/my-learning`, `/catalog`, `/player`, `/quiz`, `/certificates` |
-| `(manager)` | `/team`, `/assignments`, `/reports` |
+| `(learner)` | `/home`, `/my-learning`, `/catalog`, `/player`, `/quiz`, `/my-queries`, `/certificates` |
+| `(manager)` | `/team`, `/assignments`, `/reports`, `/cohorts`, `/queries` |
 
 Details open through search parameters on the same page, so links can be shared:
 
@@ -55,10 +55,12 @@ Details open through search parameters on the same page, so links can be shared:
 | `/ai-studio` | `job` |
 | `/player` | `assignment`, `lesson` |
 | `/quiz` | `assignment` |
+| `/cohorts` | `cohort` |
+| `/queries`, `/my-queries` | `query`, `status`, `courseId` |
 | `/certificates` | `certificate`, or `verify` for the public check |
 | `/set-password` | `invite` |
 
-`/team` and `/assignments` redirect to `/reports`, because the BRD schedules a dedicated manager view after R1.
+`/team` and `/assignments` redirect to `/reports`, because the report covers both. Cohorts and queries have pages of their own, added at the owner's request ahead of the BRD's schedule.
 
 ## Reusable components
 
@@ -119,7 +121,9 @@ An API used by one page stays in that page's `data/`. Once a second page needs i
 - **Access:** `lib/auth/permissions.ts` defines what each role may do. The interface uses it to hide pages and actions, and the demo backend checks it again. This is not security: the real backend must enforce access.
 - **Themes:** Six light and seven dark themes are sets of CSS variables in `app/globals.css`, chosen by `data-theme` on `<html>` and listed in `lib/constants/themes.ts`. A light theme sets a few colors and the rest is mixed from its `--tint`. Its sidebar is a quiet, very dark shade, and its accent is a bright color from the same family, never the opposite one. Pages are gray with white cards. Everything else that would be gray (hovers, soft boxes, lines, card borders) is mixed from the theme's main color; only status colors stay the same in every theme. The dark themes are nearly black with a hint of their `--tint`, and show their color in buttons, icons, highlights and charts. Components use the tokens and never check the theme. The look is a marked-up page: ink on white, with one main color for where people are. Miro Canary, with yellow, is the default. Use `button` for filled buttons (as deep as the sidebar in light themes, the main color in dark ones), `primary` for small highlights, `primary-ink` for text and `primary-strong` for thin lines and bars, because yellow is too light for those. Pages lie as a sheet next to the navigation, numbers sit together in a `StatStrip`, and buttons have the same corner radius as fields (`rounded-lg`). The `glossy` utility gives badges and icon tiles their finish. Desktop sizes come from the root font size, so use rem-based classes and not fixed pixels.
 - **Cards:** pages of cards use `CardGrid` (four in a row on a desktop), and cards that open something use the `card-pop` utility. Every button has a border or a fill; `Count` shows a live number beside a label.
-- **Course covers:** without a thumbnail, `CourseCover` draws a scene for the category, in hues around the theme's own (`--cover-hue`). Each category has a light and a deep one in `cover-scenes.tsx`, and the title decides which one and which background pattern. Certificates have their own `CertificateCover`.
+- **Course covers:** without a thumbnail, `CourseCover` draws a scene for the category, in hues around the theme's own (`--cover-hue`). Each category has a light and a deep one in `cover-scenes.tsx`, and the title decides which one and which background pattern. Certificates have their own `CertificateCover`. Authors can pick a cover template instead (`features/courses/cover-templates.ts`).
+- **Certificate designs:** `features/certificates/designs.ts` holds the shapes and colors that both the screen and the PDF draw. The design is part of the course version, and is copied to the certificate when it's issued, so later changes don't affect it. Template names are in `lib/constants/templates.ts`.
+- **Queries:** a learner's query goes to whoever is their manager now (`findManager` in the demo backend). When the manager changes, their queries move along.
 - **Page titles and scrolling:** `PageHeader` puts the title and description in the navbar. Only `<main>` scrolls, never the window, so use `getPageScroller()` from `lib/utils/page-scroll.ts` for scroll positions.
 - **Tables:** `DataTable` switches between cards and columns by its own width, not the screen's.
 - **Utilities path:** shadcn/ui expects `@/lib/utils`. That resolves to `lib/utils/index.ts`, because `lib/utils/` is a directory here.

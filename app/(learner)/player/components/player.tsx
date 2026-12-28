@@ -1,9 +1,12 @@
 "use client";
 
+import { MessageCircleQuestionMark } from "lucide-react";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/layouts/page-header";
+import { Button } from "@/components/ui/button";
 import { DueBadge } from "@/features/learning/components/assignment-status";
+import { AskQueryDrawer } from "@/features/queries/components/ask-query-drawer";
 import { useUrlState } from "@/lib/utils/use-url-state";
 import type { PlayerData } from "@/lib/validations/learning";
 import { scrollPageToTop } from "@/lib/utils/page-scroll";
@@ -29,6 +32,7 @@ export function Player({ data }: { data: PlayerData }) {
   const { get, set } = useUrlState();
   // Where the learner stopped last time. Later saves must not move it.
   const [resume] = useState(() => getResumePoint(data));
+  const [isAsking, setIsAsking] = useState(false);
   const save = useSaveProgress(assignment.id);
 
   const lessons = modules.flatMap((module) => module.lessons);
@@ -45,7 +49,16 @@ export function Player({ data }: { data: PlayerData }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title={assignment.courseTitle} crumbs={[{ label: "My learning", href: "/my-learning" }]} meta={<DueBadge assignment={assignment} />} />
+      <PageHeader
+        title={assignment.courseTitle}
+        crumbs={[{ label: "My learning", href: "/my-learning" }]}
+        meta={<DueBadge assignment={assignment} />}
+        actions={
+          <Button variant="outline" onClick={() => setIsAsking(true)}>
+            <MessageCircleQuestionMark /> Ask your manager
+          </Button>
+        }
+      />
       {/* Both columns fill the window: it less the frame, the navbar, and the breadcrumbs. */}
       <div className="grid items-start gap-5 [--player-height:calc(100dvh-10.75rem)] lg:grid-cols-[20rem_minmax(0,1fr)]">
         <LessonNav data={data} selectedId={lesson?.id ?? OVERVIEW} onSelect={open} />
@@ -76,6 +89,7 @@ export function Player({ data }: { data: PlayerData }) {
           />
         )}
       </div>
+      <AskQueryDrawer open={isAsking} assignments={[assignment]} lesson={lesson} onClose={() => setIsAsking(false)} />
     </div>
   );
 }

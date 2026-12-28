@@ -1,15 +1,10 @@
 import { formatDate } from "@/lib/utils/format";
 import type { Certificate } from "@/lib/validations/learning";
 
-/** A4 landscape, in points. */
-const WIDTH = 842;
-const HEIGHT = 595;
-const LEFT = 292;
-const RIGHT = WIDTH - 48;
-const MARKER = "1 0.812 0.239";
-const PURPLE = "0.208 0.129 0.373";
-const INK = "0.114 0.094 0.161";
-const GRAY = "0.384 0.357 0.451";
+import { CERTIFICATE_DESIGNS, PAGE_HEIGHT as HEIGHT, PAGE_WIDTH as WIDTH, type CertificateDesign } from "./designs";
+
+/** A color as the PDF writes it: three numbers from 0 to 1. */
+const toPdfColor = (hex: string) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(" ");
 
 interface Line {
   text: string;
@@ -32,11 +27,13 @@ const simplify = (text: string) =>
 
 const escape = (text: string) => text.replace(/[\\()]/g, (char) => `\\${char}`);
 
-/** Shrinks long text until it fits on one line. */
-function fit(text: string, size: number, bold: boolean): number {
-  const width = text.length * (bold ? 0.58 : 0.53);
+/** Arial is as wide as Helvetica. Without a canvas this is an estimate. */
+function measure(text: string, size: number, isBold: boolean): number {
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) return text.length * size * (isBold ? 0.58 : 0.53);
+  context.font = `${isBold ? "bold " : ""}100px Helvetica, Arial, sans-serif`;
 
-  return Math.min(size, (RIGHT - LEFT) / width);
+  return (context.measureText(text).width / 100) * size;
 }
 
 function toBytes(text: string): Uint8Array {
@@ -44,20 +41,20 @@ function toBytes(text: string): Uint8Array {
 }
 
 /** Draws text in other scripts with the browser's own fonts. */
-function drawAsImage({ text, size, font, color }: Line) {
+function drawAsImage({ text, size, font, color, maxWidth, paper }: Line & { maxWidth: number; paper: string }) {
   const scale = 4;
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   if (!context) throw new Error("This browser can't draw the certificate.");
   const style = `${font === "F2" ? "bold " : ""}${size * scale}px sans-serif`;
   context.font = style;
-  const width = Math.min(context.measureText(text).width, (RIGHT - LEFT) * scale);
+  const width = Math.min(context.measureText(text).width, maxWidth * scale);
   canvas.width = Math.ceil(width);
   canvas.height = Math.ceil(size * scale * 1.5);
-  context.fillStyle = "#fff";
+  context.fillStyle = paper;
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.font = style;
-  context.fillStyle = `rgb(${color.split(" ").map((part) => Math.round(Number(part) * 255)).join(" ")})`;
+  context.fillStyle = color;
   context.fillText(text, 0, size * scale * 1.1, width);
 
   return {
@@ -68,12 +65,14 @@ function drawAsImage({ text, size, font, color }: Line) {
   };
 }
 
-/** A marked-up page: lines of text on the marker color, and a stroke behind the heading. */
-function drawArtwork(): string {
-  const widths = [72, 100, 90, 48, 94, 84, 100, 62];
-  const lines = widths.map((width, i) => `${PURPLE} rg 33 ${36 + i * 24} ${(width * 1.7).toFixed(1)} 9 re f`);
+/** The design's paper and shapes. PDFs measure from the bottom of the page. */
+function drawArtwork({ paper, shapes }: CertificateDesign): string {
+  const polygons = shapes.map(({ fill, points }) => {
+    const path = points.map(([x, y], i) => `${x} ${HEIGHT - y} ${i ? "l" : "m"}`).join(" ");
+    return `${toPdfColor(fill)} rg ${path} h f`;
+  });
 
-  return [`${MARKER} rg 0 0 236 ${HEIGHT} re f`, ...lines, `${MARKER} rg ${LEFT - 4} 496 208 10 re f`].join("\n");
+  return [`${toPdfColor(paper)} rg 0 0 ${WIDTH} ${HEIGHT} re f`, ...polygons].join("\n");
 }
 
 /**
@@ -81,33 +80,39 @@ function drawArtwork(): string {
  * would only add weight to the download.
  */
 export function createCertificatePdf(certificate: Certificate, verifyUrl: string): Blob {
-  const line = (text: string, y: number, size: number, isBold = false, color = INK): Line => {
+  const design = CERTIFICATE_DESIGNS[certificate.template];
+  const { left, right, align, ink, muted, heading, paper } = design;
+  const maxWidth = right - left;
+  const line = (text: string, y: number, size: number, isBold = false, color = ink): Line => {
     const clean = simplify(text);
-    return { text: clean, y, size: fit(clean, size, isBold), font: isBold ? "F2" : "F1", color };
+    // Shrinks long text until it fits on one line.
+    const fitted = Math.min(size, maxWidth / (measure(clean, size, isBold) / size));
+    return { text: clean, y, size: fitted, font: isBold ? "F2" : "F1", color };
   };
+  const startOf = (width: number) => (align === "center" ? left + Math.max(0, maxWidth - width) / 2 : left).toFixed(2);
   const lines = [
-    line("Certificate of completion", 500, 17, true, PURPLE),
+    line("Certificate of completion", 500, 17, true, heading),
     line(certificate.learnerName, 424, 44, true),
-    line("has completed the course and passed its assessment", 384, 14, false, GRAY),
+    line("has completed the course and passed its assessment", 384, 14, false, muted),
     line(certificate.courseTitle, 326, 26, true),
-    line(`Score ${certificate.score}%, course version ${certificate.versionNumber}`, 298, 13, false, GRAY),
+    line(`Score ${certificate.score}%, course version ${certificate.versionNumber}`, 298, 13, false, muted),
     line(`Issued by ${certificate.orgName}`, 204, 14, true),
-    line(formatDate(certificate.issuedAt), 184, 13, false, GRAY),
+    line(formatDate(certificate.issuedAt), 184, 13, false, muted),
     line(`Certificate ID: ${certificate.code}`, 96, 11, true),
-    line(`Check that it's genuine: ${verifyUrl}`, 78, 10, false, GRAY),
+    line(`Check that it's genuine: ${verifyUrl}`, 78, 10, false, muted),
   ];
 
   const images: ReturnType<typeof drawAsImage>[] = [];
-  const content = [drawArtwork()];
+  const content = [drawArtwork(design)];
   for (const item of lines) {
     if (isLatin(item.text)) {
-      content.push(`BT /${item.font} ${item.size.toFixed(2)} Tf ${item.color} rg ${LEFT} ${item.y} Td (${escape(item.text)}) Tj ET`);
+      content.push(`BT /${item.font} ${item.size.toFixed(2)} Tf ${toPdfColor(item.color)} rg ${startOf(measure(item.text, item.size, item.font === "F2"))} ${item.y} Td (${escape(item.text)}) Tj ET`);
     } else {
-      const image = drawAsImage(item);
+      const image = drawAsImage({ ...item, maxWidth, paper });
       images.push(image);
       const width = image.width / image.scale;
       const height = image.height / image.scale;
-      content.push(`q ${width.toFixed(2)} 0 0 ${height.toFixed(2)} ${LEFT} ${(item.y - item.size * 0.4).toFixed(2)} cm /Im${images.length} Do Q`);
+      content.push(`q ${width.toFixed(2)} 0 0 ${height.toFixed(2)} ${startOf(width)} ${(item.y - item.size * 0.4).toFixed(2)} cm /Im${images.length} Do Q`);
     }
   }
 

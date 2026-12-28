@@ -14,7 +14,7 @@ function Lines({ x, y, widths, fill }: { x: number; y: number; widths: readonly 
   return widths.map((width, i) => <rect key={i} x={x} y={y + i * 12} width={width} height={5} rx={2.5} fill={fill} opacity={0.3} />);
 }
 
-const Scales: Scene = ({ c }) => (
+export const Scales: Scene = ({ c }) => (
   <>
     <rect x={157} y={44} width={6} height={78} fill={c.shape} />
     <rect x={130} y={118} width={60} height={9} rx={4.5} fill={c.shape} />
@@ -31,7 +31,7 @@ const Scales: Scene = ({ c }) => (
   </>
 );
 
-const ApprovedPolicy: Scene = ({ c }) => (
+export const ApprovedPolicy: Scene = ({ c }) => (
   <>
     <rect x={128} y={26} width={84} height={112} rx={8} fill={c.shape} transform="rotate(7 170 82)" />
     <rect x={106} y={26} width={84} height={112} rx={8} fill={c.paper} />
@@ -42,7 +42,7 @@ const ApprovedPolicy: Scene = ({ c }) => (
   </>
 );
 
-const Padlock: Scene = ({ c }) => (
+export const Padlock: Scene = ({ c }) => (
   <>
     {[34, 214].map((x) => (
       <g key={x}>
@@ -57,7 +57,7 @@ const Padlock: Scene = ({ c }) => (
   </>
 );
 
-const SafeLaptop: Scene = ({ c }) => (
+export const SafeLaptop: Scene = ({ c }) => (
   <>
     <rect x={98} y={30} width={124} height={88} rx={9} fill={c.paper} />
     <rect x={106} y={38} width={108} height={72} rx={4} fill={c.shape} />
@@ -67,7 +67,7 @@ const SafeLaptop: Scene = ({ c }) => (
   </>
 );
 
-const Fire: Scene = ({ c }) => (
+export const Fire: Scene = ({ c }) => (
   <>
     <rect x={36} y={56} width={58} height={42} rx={7} fill={c.paper} />
     <path d="M50 77h28M68 67l11 10-11 10" fill="none" stroke={c.shape} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
@@ -80,7 +80,7 @@ const Fire: Scene = ({ c }) => (
   </>
 );
 
-const HardHat: Scene = ({ c }) => (
+export const HardHat: Scene = ({ c }) => (
   <>
     <path d="M106 102A54 54 0 0 1 214 102Z" fill={c.pop} />
     <rect x={149} y={42} width={22} height={60} rx={9} fill={c.paper} />
@@ -89,7 +89,7 @@ const HardHat: Scene = ({ c }) => (
   </>
 );
 
-const Team: Scene = ({ c }) => (
+export const Team: Scene = ({ c }) => (
   <>
     {[96, 224].map((x) => (
       <g key={x}>
@@ -103,7 +103,7 @@ const Team: Scene = ({ c }) => (
   </>
 );
 
-const KindWords: Scene = ({ c }) => (
+export const KindWords: Scene = ({ c }) => (
   <>
     <path d="M102 28h82a16 16 0 0 1 16 16v32a16 16 0 0 1-16 16h-54l-18 16V92h-10a16 16 0 0 1-16-16V44a16 16 0 0 1 16-16Z" fill={c.paper} />
     <path d="M143 80C128 70 121 62 121 53a11 11 0 0 1 22-3 11 11 0 0 1 22 3C165 62 158 70 143 80Z" fill={c.pop} />
@@ -112,7 +112,7 @@ const KindWords: Scene = ({ c }) => (
   </>
 );
 
-const Headset: Scene = ({ c }) => (
+export const Headset: Scene = ({ c }) => (
   <>
     <path d="M112 92V78a48 48 0 0 1 96 0v14" fill="none" stroke={c.shape} strokeWidth={11} />
     <path d="M208 112c0 18-14 23-34 23" fill="none" stroke={c.shape} strokeWidth={6} />
@@ -126,7 +126,7 @@ const Headset: Scene = ({ c }) => (
   </>
 );
 
-const Rating: Scene = ({ c }) => (
+export const Rating: Scene = ({ c }) => (
   <>
     <path d="M98 34h124a18 18 0 0 1 18 18v28a18 18 0 0 1-18 18h-78l-22 20V98H98a18 18 0 0 1-18-18V52a18 18 0 0 1 18-18Z" fill={c.paper} />
     {[108, 134, 160, 186, 212].map((x, i) => <path key={x} d={STAR} transform={`translate(${x} 66) scale(1.15)`} fill={i < 4 ? c.pop : c.shape} />)}
@@ -146,7 +146,7 @@ function Gear({ x, y, r, fill, hole }: { x: number; y: number; r: number; fill: 
   );
 }
 
-const Gears: Scene = ({ c }) => (
+export const Gears: Scene = ({ c }) => (
   <>
     <Gear x={138} y={72} r={34} fill={c.shape} hole={c.ground} />
     <Gear x={200} y={106} r={22} fill={c.pop} hole={c.ground} />
@@ -154,7 +154,7 @@ const Gears: Scene = ({ c }) => (
   </>
 );
 
-const Workflow: Scene = ({ c }) => (
+export const Workflow: Scene = ({ c }) => (
   <>
     <path d="M92 80h136M160 80v38" stroke={c.shape} strokeWidth={5} strokeDasharray="8 6" />
     <rect x={62} y={58} width={52} height={44} rx={9} fill={c.paper} />

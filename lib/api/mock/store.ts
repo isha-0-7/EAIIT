@@ -1,5 +1,6 @@
 import { createSeed, SEED_SCHEMA } from "./seed";
 import { addShowcase } from "./seed/showcase";
+import { addTeamwork } from "./seed/teamwork";
 import type { Db } from "./types";
 
 const KEY = "eaiit.mock-db";
@@ -19,6 +20,19 @@ function upgradeFrom2(db: Db) {
   db.responses = [];
   addShowcase(db, new Date());
   db.schema = 3;
+}
+
+/** Adds templates, cohorts and queries. What was already published or issued looks the same. */
+function upgradeFrom3(db: Db) {
+  for (const course of db.courses) {
+    for (const content of [course.draft, ...course.versions.map((version) => version.content)]) {
+      if (content) Object.assign(content, { coverTemplate: null, certificateTemplate: "marker" });
+    }
+  }
+  for (const certificate of db.certificates) certificate.template = "marker";
+  Object.assign(db, { cohorts: [], sessions: [], queries: [] });
+  addTeamwork(db, new Date());
+  db.schema = 4;
   saveDb(db);
 }
 
@@ -28,6 +42,7 @@ export function loadDb(): Db {
   if (raw) {
     const db = JSON.parse(raw) as Db;
     if (db.schema === 2) upgradeFrom2(db);
+    if (db.schema === 3) upgradeFrom3(db);
     if (db.schema === SEED_SCHEMA) return db;
   }
 

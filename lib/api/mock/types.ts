@@ -13,6 +13,8 @@ import type {
   ReviewEvent,
 } from "@/lib/validations/course";
 import type { AttemptResult, Certificate } from "@/lib/validations/learning";
+import type { CohortSession } from "@/lib/validations/cohort";
+import type { QueryMessage, QueryStatus } from "@/lib/validations/query";
 import type {
   Organization,
   PlatformSettings,
@@ -78,6 +80,33 @@ export interface ResponseRow {
   data: ResponseData;
 }
 
+export interface CohortRow {
+  id: string;
+  orgId: string;
+  managerId: string;
+  name: string;
+  courseId: string;
+  learnerIds: string[];
+  createdAt: string;
+}
+
+export interface SessionRow extends CohortSession {
+  orgId: string;
+}
+
+export interface QueryRow {
+  id: string;
+  orgId: string;
+  learnerId: string;
+  assignmentId: string;
+  lessonId: string | null;
+  subject: string;
+  status: QueryStatus;
+  createdAt: string;
+  updatedAt: string;
+  messages: QueryMessage[];
+}
+
 export interface CertificateRow extends Certificate {
   orgId: string;
   learnerId: string;
@@ -117,6 +146,9 @@ export interface Db {
   /** `ownerId` is set for files that a learner handed in. */
   assets: (Asset & { orgId: string; ownerId?: string | null })[];
   responses: ResponseRow[];
+  cohorts: CohortRow[];
+  sessions: SessionRow[];
+  queries: QueryRow[];
   settings: PlatformSettings;
   sessionUserId: string | null;
   mfaUserId: string | null;

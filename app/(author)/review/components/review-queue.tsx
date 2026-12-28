@@ -50,7 +50,7 @@ function CourseRows({ courses, getHref }: { courses: readonly CourseSummary[]; g
             href={getHref(course.id)}
             className="flex items-center gap-4 px-4 py-4 outline-none hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset sm:px-5"
           >
-            <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} className="h-14 w-20 shrink-0 rounded-lg sm:h-16 sm:w-28" />
+            <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} coverTemplate={course.coverTemplate} className="h-14 w-20 shrink-0 rounded-lg sm:h-16 sm:w-28" />
             <span className="min-w-0 flex-1 text-sm">
               <span className="block text-[0.9375rem] font-semibold">{course.title}</span>
               <span className="block text-muted-foreground">

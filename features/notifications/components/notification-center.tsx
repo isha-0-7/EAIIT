@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, Bell, BookOpen, CheckCheck, ClipboardCheck, Mail, MailOpen, type LucideIcon } from "lucide-react";
+import { Award, Bell, BookOpen, CalendarClock, CheckCheck, ClipboardCheck, Mail, MailOpen, MessageCircleQuestionMark, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -21,6 +21,8 @@ const ICONS: Record<Notification["type"], LucideIcon> = {
   assignment: BookOpen,
   completion: Award,
   review: ClipboardCheck,
+  query: MessageCircleQuestionMark,
+  session: CalendarClock,
 };
 
 export function NotificationCenter() {

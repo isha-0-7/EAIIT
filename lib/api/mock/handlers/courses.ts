@@ -46,7 +46,7 @@ function toSummary(db: Db, course: CourseRow): CourseSummary {
     title: content.title,
     description: content.description,
     category: content.category,
-    thumbnailAssetId: content.thumbnailAssetId,
+    thumbnailAssetId: content.thumbnailAssetId, coverTemplate: content.coverTemplate,
     status: course.status,
     source: course.source,
     authorId: course.authorId,
@@ -162,7 +162,7 @@ route("POST", "/courses", ["courses:write"], (context) => {
   const input = createCourseInput.parse(request.body);
   const course = newCourse(context, { orgId, authorId: user.id }, "manual", {
     ...input,
-    thumbnailAssetId: null,
+    thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker",
     modules: [
       {
         id: newId("mod"),

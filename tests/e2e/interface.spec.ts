@@ -20,8 +20,8 @@ const PAGES: [Role, string[]][] = [
   ["tenant_admin", ["/admin/overview", "/admin/people", "/admin/enrollments", "/admin/analytics", "/admin/settings"]],
   ["author", ["/courses", "/courses?course=crs_sahyadri_1", "/ai-studio"]],
   ["reviewer", ["/review"]],
-  ["manager", ["/reports"]],
-  ["learner", ["/home", "/my-learning", "/catalog", "/certificates"]],
+  ["manager", ["/reports", "/cohorts", "/cohorts?cohort=coh_aml", "/queries", "/queries?query=qry_2"]],
+  ["learner", ["/home", "/my-learning", "/catalog", "/certificates", "/my-queries", "/my-queries?query=qry_1"]],
 ];
 
 const SIZES = [
@@ -37,7 +37,8 @@ for (const { name, ...size } of SIZES) for (const [role, paths] of PAGES) {
 
     for (const path of paths) {
       await page.goto(path);
-      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // An open drawer hides the page behind it from assistive technology.
+      await expect(page.getByRole("heading", { level: 1, includeHidden: true })).toBeVisible();
       await expect(page.getByRole("status", { name: /Loading/ })).toHaveCount(0);
       const overflow = await page.locator("main").evaluate((main) => main.scrollWidth - main.clientWidth);
       expect(overflow, path).toBeLessThanOrEqual(0);

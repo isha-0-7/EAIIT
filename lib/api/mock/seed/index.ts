@@ -7,10 +7,11 @@ import type { User } from "@/lib/validations/user";
 import type { AssignmentRow, CourseRow, Db, UserRow } from "../types";
 import { buildContent, COURSE_TEMPLATES } from "./courses";
 import { addShowcase } from "./showcase";
+import { addTeamwork } from "./teamwork";
 import { LEARNER_NAMES, ORGANIZATIONS, OTHER_NAMES } from "./people";
 
 /** Raise this when stored data can no longer be read by the current code. */
-export const SEED_SCHEMA = 3;
+export const SEED_SCHEMA = 4;
 
 const MAIN = "org_sahyadri";
 
@@ -55,6 +56,9 @@ export function createSeed(now: Date): Db {
     usage: [],
     assets: [],
     responses: [],
+    cohorts: [],
+    sessions: [],
+    queries: [],
     settings: { defaultCostCap: 100, defaultTokenCap: 2_000_000, warnAtPercent: 80 },
     sessionUserId: null,
     mfaUserId: null,
@@ -84,6 +88,7 @@ export function createSeed(now: Date): Db {
   seedActivity(db, at);
   seedUsage(db, now, next);
   addShowcase(db, now);
+  addTeamwork(db, now);
 
   return db;
 }
@@ -334,6 +339,7 @@ function addPass(db: Db, row: AssignmentRow, questionCount: number, passMark: nu
     courseTitle: content.title,
     versionNumber: row.versionNumber,
     score,
+    template: content.certificateTemplate,
     issuedAt: row.completedAt,
   });
 }

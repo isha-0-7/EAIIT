@@ -16,6 +16,7 @@ import type { Assignment } from "@/lib/validations/learning";
 
 import { ContinueCard } from "./continue-card";
 import { DeadlineList } from "./deadline-list";
+import { SessionPanel } from "./session-panel";
 
 const MAX_CARDS = 3;
 
@@ -87,6 +88,7 @@ function Home({ assignments }: { assignments: readonly Assignment[] }) {
           </ul>
         </section>
         <div className="space-y-6">
+          <SessionPanel />
           <DeadlineList assignments={open} />
           <Panel title="Completed">
             <div className="flex items-center gap-4">

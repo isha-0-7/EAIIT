@@ -22,7 +22,7 @@ export function AssignmentCard({ assignment }: { assignment: Assignment }) {
 
   return (
     <article className="surface relative flex flex-col overflow-hidden card-pop rounded-2xl">
-      <CourseCover title={assignment.courseTitle} category={assignment.category} thumbnailAssetId={assignment.thumbnailAssetId} className="aspect-[5/2]" />
+      <CourseCover title={assignment.courseTitle} category={assignment.category} thumbnailAssetId={assignment.thumbnailAssetId} coverTemplate={assignment.coverTemplate} className="aspect-[5/2]" />
       <div className="flex flex-1 flex-col gap-2.5 p-3.5">
         <div className="flex flex-wrap gap-2">
           {assignment.status === "completed" ? <AssignmentStatus status="completed" /> : <DueBadge assignment={assignment} />}

@@ -5,7 +5,7 @@ import type { CourseContent, CourseModule, Lesson, Quiz } from "@/lib/validation
 export type Update<T> = (current: T) => T;
 
 export type DraftAction =
-  | { type: "details"; patch: Partial<Pick<CourseContent, "title" | "description" | "category" | "thumbnailAssetId">> }
+  | { type: "details"; patch: Partial<Pick<CourseContent, "title" | "description" | "category" | "thumbnailAssetId" | "coverTemplate" | "certificateTemplate">> }
   | { type: "module.add"; moduleId: string; lesson: Lesson }
   | { type: "module.rename"; moduleId: string; title: string }
   | { type: "module.remove"; moduleId: string }

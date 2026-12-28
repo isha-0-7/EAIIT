@@ -71,7 +71,7 @@ function CatalogCard({ course, onOpen }: { course: CatalogCourse; onOpen: () => 
 
   return (
     <article className="surface relative flex flex-col overflow-hidden card-pop rounded-2xl">
-      <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} className="aspect-[5/2]" />
+      <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} coverTemplate={course.coverTemplate} className="aspect-[5/2]" />
       <div className="flex flex-1 flex-col gap-2.5 p-3.5">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 text-[0.8125rem] text-muted-foreground">
           {course.category}

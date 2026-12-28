@@ -14,6 +14,8 @@ export const courseContent = (): CourseContent => ({
   description: "What it covers",
   category: "Compliance",
   thumbnailAssetId: null,
+  coverTemplate: null,
+  certificateTemplate: "marker",
   modules: [
     { id: "m1", title: "First", lessons: [lesson("l1"), lesson("l2")] },
     { id: "m2", title: "Second", lessons: [lesson("l3")] },

@@ -32,7 +32,7 @@ export function toAssignment(db: Db, row: AssignmentRow, now: Date): Assignment 
     courseTitle: content.title,
     courseDescription: content.description,
     category: content.category,
-    thumbnailAssetId: content.thumbnailAssetId,
+    thumbnailAssetId: content.thumbnailAssetId, coverTemplate: content.coverTemplate,
     versionNumber: row.versionNumber,
     learnerId: row.learnerId,
     learnerName: learner?.name ?? "Former learner",

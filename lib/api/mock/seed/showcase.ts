@@ -31,7 +31,7 @@ const content: CourseContent = {
   title: "Customer service in practice",
   description: "Handle difficult conversations with confidence. This course uses every type of activity.",
   category: "Customer service",
-  thumbnailAssetId: null,
+  thumbnailAssetId: null, coverTemplate: null, certificateTemplate: "marker",
   modules: [
     {
       id: `${ID}-m1`,

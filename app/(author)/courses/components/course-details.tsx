@@ -10,6 +10,7 @@ import { CoursePreview } from "@/features/courses/components/course-preview";
 import { CourseStatus } from "@/features/courses/components/course-status";
 import { ReviewHistory } from "@/features/courses/components/review-history";
 import { useCourse } from "@/features/courses/queries";
+import { CERTIFICATE_TEMPLATES } from "@/lib/constants/templates";
 import { formatMinutes, formatRelative, plural } from "@/lib/utils/format";
 import { useUrlState } from "@/lib/utils/use-url-state";
 import type { CourseDetail } from "@/lib/validations/course";
@@ -68,7 +69,7 @@ function Details({ course }: { course: CourseDetail }) {
         <TabsContent value="details">
           <Panel>
             <div className="grid gap-6 sm:grid-cols-[minmax(0,20rem)_1fr]">
-              <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} className="aspect-video rounded-xl" />
+              <CourseCover title={course.title} category={course.category} thumbnailAssetId={course.thumbnailAssetId} coverTemplate={course.coverTemplate} className="aspect-video rounded-xl" />
               <DetailList
                 items={[
                   { label: "Description", value: course.description || "None yet" },
@@ -77,6 +78,7 @@ function Details({ course }: { course: CourseDetail }) {
                   { label: "How it was made", value: course.source === "ai" ? "Drafted with AI, then edited and reviewed by people" : "Written by hand" },
                   { label: "Length", value: `${plural(lessons, "activity", "activities")}, ${formatMinutes(course.minutes)}` },
                   { label: "Quiz", value: `${plural(course.questionCount, "question")}, pass mark ${course.content.quiz.passMark}%` },
+                  { label: "Certificate design", value: CERTIFICATE_TEMPLATES.find(({ id }) => id === course.content.certificateTemplate)?.name },
                   { label: "Last changed", value: formatRelative(course.updatedAt) },
                 ]}
               />

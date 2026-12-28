@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { toEmbedUrl, toSafeHref } from "@/editor/utils/embed-url";
 import { createCertificatePdf } from "@/features/certificates/certificate-pdf";
+import { CERTIFICATE_TEMPLATE_IDS } from "@/lib/constants/templates";
 import type { Certificate } from "@/lib/validations/learning";
 
 describe("toEmbedUrl", () => {
@@ -40,8 +41,16 @@ describe("createCertificatePdf", () => {
     learnerName: "José Álvarez",
     orgName: "Example",
     score: 90,
+    template: "marker",
     issuedAt: "2026-12-01T10:00:00.000Z",
   };
+
+  it.each(CERTIFICATE_TEMPLATE_IDS)("writes the %s design with every detail", async (template) => {
+    const text = new TextDecoder("latin1").decode(await readBytes(createCertificatePdf({ ...certificate, template }, "https://example.com/check")));
+
+    expect(text).not.toMatch(/NaN|undefined/);
+    expect(text).toContain("EAIIT-TEST-0001");
+  });
 
   it("writes a valid file with the certificate's details", async () => {
     const pdf = createCertificatePdf(certificate, "https://example.com/check");

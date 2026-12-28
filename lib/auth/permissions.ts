@@ -26,8 +26,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   ],
   author: ["courses:read", "courses:write", "courses:publish", "ai:generate"],
   reviewer: ["courses:read", "courses:review", "courses:publish"],
-  manager: ["reports:read"],
-  learner: ["learning:read", "catalog:read"],
+  manager: ["reports:read", "cohorts:manage", "queries:answer"],
+  learner: ["learning:read", "catalog:read", "queries:raise"],
 };
 
 export function hasPermission(

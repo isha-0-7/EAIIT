@@ -166,7 +166,7 @@ function issueCertificate(context: Context, row: AssignmentRow, score: number): 
   const existing = db.certificates.find((cert) => cert.assignmentId === row.id);
   if (existing) return existing;
 
-  const { title } = versionContent(db, row);
+  const { title, certificateTemplate } = versionContent(db, row);
   const code = newId("x").slice(2, 14).toUpperCase();
   const certificate: CertificateRow = {
     id: newId("crt"),
@@ -179,6 +179,7 @@ function issueCertificate(context: Context, row: AssignmentRow, score: number): 
     courseTitle: title,
     versionNumber: row.versionNumber,
     score,
+    template: certificateTemplate,
     issuedAt: now.toISOString(),
   };
   db.certificates.push(certificate);
@@ -221,7 +222,7 @@ route("GET", "/catalog", ["catalog:read"], ({ db, orgId, user }): CatalogCourse[
       title: content.title,
       description: content.description,
       category: content.category,
-      thumbnailAssetId: content.thumbnailAssetId,
+      thumbnailAssetId: content.thumbnailAssetId, coverTemplate: content.coverTemplate,
       versionNumber: version.number,
       publishedAt: version.publishedAt,
       lessonsPerModule: countLessons(content),

@@ -6,6 +6,7 @@ import type { NavItem } from "@/components/navigation/nav-types";
 import { reportQuery } from "@/features/analytics/queries";
 import { courseQueries } from "@/features/courses/queries";
 import { learningQueries } from "@/features/learning/queries";
+import { courseQueryQueries } from "@/features/queries/queries";
 import type { Role } from "@/lib/auth/role-guards";
 
 import { ROLE_NAVIGATION } from "./navigation";
@@ -25,12 +26,14 @@ export function useNavigation(role: Role | undefined): readonly NavItem[] {
     enabled: role === "tenant_admin" || role === "manager",
     select: (report) => report.totals.overdue,
   });
+  const { data: queries } = useQuery({ ...courseQueryQueries.stats(), enabled: role === "manager", select: (counts) => counts.open });
   if (!role) return NO_ITEMS;
 
   const waiting: Record<string, NavItem["waiting"]> = {
     "/my-learning": { count: open ?? 0, label: "to finish" },
     "/admin/enrollments": { count: overdue ?? 0, label: "overdue" },
     "/reports": { count: overdue ?? 0, label: "overdue" },
+    "/queries": { count: queries ?? 0, label: "to answer" },
     ...(role === "reviewer" && { "/review": { count: stats?.inReview ?? 0, label: "to review" } }),
     ...(role === "author" && { "/courses": { count: stats?.changesRequested ?? 0, label: "to change" } }),
   };

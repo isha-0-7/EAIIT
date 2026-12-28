@@ -14,7 +14,7 @@ export function CourseOverview({ data, onStart }: { data: PlayerData; onStart: (
     <Panel flush className="lg:min-h-(--player-height) [&>div]:pt-0">
       <div className="space-y-6 p-5 sm:p-8 xl:px-10">
         <div className="flex flex-col gap-6 md:flex-row-reverse md:items-center">
-          <CourseCover title={assignment.courseTitle} category={assignment.category} thumbnailAssetId={assignment.thumbnailAssetId} className="aspect-[2/1] shrink-0 rounded-xl md:w-80" />
+          <CourseCover title={assignment.courseTitle} category={assignment.category} thumbnailAssetId={assignment.thumbnailAssetId} coverTemplate={assignment.coverTemplate} className="aspect-[2/1] shrink-0 rounded-xl md:w-80" />
           <div className="min-w-0 flex-1 space-y-6">
             <p className="text-lg leading-relaxed">{description}</p>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm xl:grid-cols-4">

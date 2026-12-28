@@ -53,6 +53,18 @@ export const formatShortDate = (value: string) =>
   shortDateFormat.format(parseDay(value));
 export const formatDateTime = (value: string) =>
   dateTimeFormat.format(new Date(value));
+/** `HH:MM` in local time, as time inputs need it. */
+export function toTime(date: Date): string {
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
+
+export function formatTimeRange(startsAt: string, minutes: number): string {
+  const start = new Date(startsAt);
+
+  return `${toTime(start)} to ${toTime(new Date(start.getTime() + minutes * 60_000))}`;
+}
+
+export const isPast = (value: string) => new Date(value).getTime() <= Date.now();
 export const formatNumber = (value: number) => numberFormat.format(value);
 export const formatCompact = (value: number) => compactFormat.format(value);
 export const formatMoney = (value: number) => moneyFormat.format(value);

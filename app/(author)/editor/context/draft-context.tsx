@@ -42,6 +42,7 @@ export function DraftProvider({ course, children }: { course: CourseDetail; chil
               description: next.description,
               category: next.category,
               thumbnailAssetId: next.thumbnailAssetId,
+              coverTemplate: next.coverTemplate,
               lessonsPerModule: next.modules.map((module) => module.lessons.length),
               minutes: next.modules.flatMap((module) => module.lessons).reduce((sum, lesson) => sum + lesson.minutes, 0),
               questionCount: next.quiz.questions.length,
