@@ -3,9 +3,8 @@
 import { NodeViewContent, NodeViewWrapper, type NodeViewProps } from "@tiptap/react";
 import { GripVertical, Trash2 } from "lucide-react";
 
+import { MultilineInput, TextInput } from "@/components/data-entry/text-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 
 import { textAttr } from "../utils/attrs";
 import { Callout, CALLOUT_TONES, toCalloutTone } from "./callout";
@@ -29,6 +28,9 @@ const FIELDS: Record<MediaType, readonly MediaField[]> = {
   embed: [{ key: "title", label: "Video title" }],
   attachment: [{ key: "name", label: "File name" }],
 };
+
+/** About three hours of speech. */
+const TRANSCRIPT_LIMIT = 150_000;
 
 const LABELS: Record<MediaType, string> = {
   image: "image",
@@ -57,7 +59,7 @@ export function MediaNodeView({ node, updateAttributes, deleteNode }: NodeViewPr
                 onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
                   updateAttributes({ [key]: event.target.value }),
               };
-              return isLong ? <Textarea key={key} rows={2} {...props} /> : <Input key={key} {...props} />;
+              return isLong ? <MultilineInput key={key} rows={2} maxLength={TRANSCRIPT_LIMIT} {...props} /> : <TextInput key={key} {...props} />;
             })}
           </div>
           <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${LABELS[type]}`} onClick={deleteNode}>

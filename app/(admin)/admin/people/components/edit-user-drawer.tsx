@@ -59,7 +59,7 @@ function EditForm({ person, roles, onDone }: { person: Person; roles: readonly O
       >
         <DrawerBody>
           {update.isError ? <Notice tone="critical">{getErrorMessage(update.error)}</Notice> : null}
-          <SelectField label="Role" hint="Role changes are recorded in the audit log" options={roles} value={role} onChange={setRole} />
+          <SelectField label="Role" isRequired hint="Role changes are recorded in the audit log" options={roles} value={role} onChange={setRole} />
           <SuperiorField role={role} value={superior} onChange={setSuperior} />
         </DrawerBody>
         <DrawerFooter>

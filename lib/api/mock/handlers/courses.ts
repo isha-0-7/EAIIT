@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { hasPermission, ROLE_PERMISSIONS } from "@/lib/auth/permissions";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
 import { type CourseStats,
   courseContentSchema,
   courseStatusSchema,
@@ -10,6 +11,7 @@ import { type CourseStats,
   type CourseSummary,
 } from "@/lib/validations/course";
 import { findProblems } from "@/lib/validations/course-problems";
+import { optionalText } from "@/lib/validations/text";
 
 import { courseReviewer, reviewerOf } from "../hierarchy";
 import { listRows } from "../list";
@@ -272,7 +274,7 @@ route("POST", "/courses/:id/reviews", ["courses:review"], (context) => {
   const course = findCourse(context);
   assertOwnReview(context, course);
   const { decision, comment } = z
-    .object({ decision: z.enum(["approve", "send_back", "comment"]), comment: z.string().trim() })
+    .object({ decision: z.enum(["approve", "send_back", "comment"]), comment: optionalText(TEXT_LIMITS.notes) })
     .parse(request.body);
 
   if (course.status !== "in_review" || !course.draft) {

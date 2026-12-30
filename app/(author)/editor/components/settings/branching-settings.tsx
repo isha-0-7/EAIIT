@@ -3,8 +3,8 @@
 import { Plus, X } from "lucide-react";
 
 import { TextField } from "@/components/data-entry/field";
+import { TextInput } from "@/components/data-entry/text-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RichTextEditor } from "@/editor/rich-text-editor";
 import { uploadAsset } from "@/features/courses/api";
@@ -64,7 +64,7 @@ function Choices({ choices, targets, onChange }: ChoicesProps) {
       <legend className="mb-1.5 text-sm font-semibold">Choices</legend>
       {choices.map((choice, i) => (
         <div key={choice.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:grid-cols-[minmax(0,1fr)_14rem_auto]">
-          <Input aria-label={`Choice ${i + 1}`} placeholder={`Choice ${i + 1}`} value={choice.text} onChange={(event) => patch(choice.id, { text: event.target.value })} />
+          <TextInput aria-label={`Choice ${i + 1}`} placeholder={`Choice ${i + 1}`} value={choice.text} onChange={(event) => patch(choice.id, { text: event.target.value })} />
           <Select items={targets} value={choice.target} onValueChange={(target) => target && patch(choice.id, { target })}>
             <SelectTrigger aria-label={`Choice ${i + 1} opens`} className="order-last col-span-2 w-full min-w-0 sm:order-none sm:col-span-1">
               <SelectValue />

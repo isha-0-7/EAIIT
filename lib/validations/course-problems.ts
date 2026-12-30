@@ -64,9 +64,12 @@ export function findActivityProblem({ title, doc, activity }: Lesson): string | 
 export function findProblems(content: CourseContent): string[] {
   const problems: string[] = [];
 
+  if (!content.title.trim()) problems.push("Add a course title");
   if (!content.description.trim()) problems.push("Add a course description");
   if (!content.modules.length) problems.push("Add at least one module");
-  content.modules.forEach((module) => {
+  content.modules.forEach((module, i) => {
+    if (!module.title.trim()) problems.push(`Add a title to module ${i + 1}`);
+    if (module.lessons.some((lesson) => !lesson.title.trim())) problems.push(`Add a title to every activity in module ${i + 1}`);
     if (!module.lessons.length) problems.push(`Add an activity to “${module.title}”`);
     module.lessons.forEach((lesson) => {
       const problem = findActivityProblem(lesson);

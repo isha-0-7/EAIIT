@@ -75,6 +75,7 @@ export function CodeForm() {
       ) : null}
       <TextField
         label="Verification code"
+        isRequired
         hint={pending.data?.email ? `For ${pending.data.email}` : undefined}
         error={
           isIncomplete

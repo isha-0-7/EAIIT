@@ -43,15 +43,17 @@ interface QuestionProps {
 
 function Question({ question, value, onChange }: QuestionProps) {
   const name = useId();
-  const label = question.isRequired ? question.prompt : `${question.prompt} (optional)`;
 
   if (question.kind === "text") {
-    return <TextareaField label={label} rows={3} value={value} onChange={(event) => onChange(event.target.value)} />;
+    return <TextareaField label={question.prompt} isRequired={question.isRequired} rows={3} value={value} onChange={(event) => onChange(event.target.value)} />;
   }
 
   return (
     <fieldset>
-      <legend className="mb-3 text-sm font-semibold">{label}</legend>
+      <legend className="mb-3 text-sm font-semibold">
+        {question.prompt}
+        {question.isRequired ? <span className="text-critical"><span aria-hidden> *</span><span className="sr-only"> (required)</span></span> : null}
+      </legend>
       {question.kind === "choice" ? (
         <OptionCards name={name} options={question.options} value={[value]} onChange={([id = ""]) => onChange(id)} />
       ) : (

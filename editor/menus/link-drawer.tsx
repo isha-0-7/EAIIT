@@ -35,7 +35,10 @@ export function LinkDrawer({ title, label, hint, submitLabel, initialValue = "",
         }}
       >
         <DrawerBody>
-          <TextField label={label} hint={hint} error={error} type="url" inputMode="url" placeholder="https://" value={value} onChange={(event) => setValue(event.target.value)} />
+          <TextField label={label} isRequired hint={hint} error={error} type="url" inputMode="url" placeholder="https://" value={value} onChange={(event) => {
+            setValue(event.target.value);
+            setError(undefined);
+          }} />
         </DrawerBody>
         <DrawerFooter>
           {onRemove ? (

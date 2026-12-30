@@ -79,7 +79,6 @@ function Thread({ thread, onClose }: { thread: QueryThread; onClose: () => void 
             label={isManager ? "Your reply" : "Your message"}
             hint={isResolved && !isManager ? "Sending a message opens this query again" : undefined}
             rows={3}
-            maxLength={2000}
             value={text}
             onChange={(event) => setText(event.target.value)}
           />

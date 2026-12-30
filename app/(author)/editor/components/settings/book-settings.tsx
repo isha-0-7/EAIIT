@@ -16,7 +16,7 @@ export function BookSettings({ activity, onChange }: SettingsProps<"book">) {
     >
       {(chapter, update, index) => (
         <div className="space-y-5">
-          <TextField label="Chapter title" value={chapter.title} onChange={(event) => update({ title: event.target.value })} />
+          <TextField label="Chapter title" isRequired value={chapter.title} onChange={(event) => update({ title: event.target.value })} />
           <RichTextEditor label={`Text of chapter ${index + 1}`} isCompact initialDoc={chapter.doc} onChange={(doc) => update({ doc })} onUpload={uploadAsset} />
         </div>
       )}

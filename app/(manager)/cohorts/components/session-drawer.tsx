@@ -9,6 +9,7 @@ import { Notice } from "@/components/feedback/notice";
 import { Drawer, DrawerBody, DrawerCancel, DrawerFooter, DrawerForm, DrawerHeader } from "@/components/layouts/drawer";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/types";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
 import { addDays, toDay, toTime } from "@/lib/utils/format";
 import { sessionForm, type CohortSession, type SessionForm } from "@/lib/validations/cohort";
 
@@ -64,21 +65,23 @@ function SessionFields({ cohortId, session, onDone }: { cohortId: string; sessio
     >
       <DrawerBody>
         {save.isError ? <Notice tone="critical">{getErrorMessage(save.error)}</Notice> : null}
-        <TextField label="Title" error={errors.title?.message} {...register("title")} />
+        <TextField label="Title" isRequired error={errors.title?.message} {...register("title")} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Date" type="date" min={toDay(new Date())} error={errors.date && "Choose a date"} {...register("date")} />
-          <TextField label="Start time" type="time" error={errors.time?.message} {...register("time")} />
+          <TextField label="Date" isRequired type="date" min={toDay(new Date())} error={errors.date?.message} {...register("date")} />
+          <TextField label="Start time" isRequired type="time" error={errors.time?.message} {...register("time")} />
           <Controller control={control} name="minutes" render={({ field }) => <NumberField label="Length in minutes" min={5} max={480} value={field.value} onChange={field.onChange} />} />
           <Controller control={control} name="mode" render={({ field }) => <SelectField label="Type" options={MODES} value={field.value} onChange={field.onChange} />} />
         </div>
         <TextField
           label={isOnline ? "Meeting link" : "Place"}
+          isRequired
           type={isOnline ? "url" : "text"}
+          maxLength={isOnline ? TEXT_LIMITS.url : TEXT_LIMITS.place}
           placeholder={isOnline ? "https://" : "Room or address"}
           error={errors.place?.message}
           {...register("place")}
         />
-        <TextareaField label="Notes" hint="What to prepare or bring. You can leave this empty." rows={3} error={errors.notes?.message} {...register("notes")} />
+        <TextareaField label="Notes" hint="What to prepare or bring" rows={3} maxLength={TEXT_LIMITS.notes} error={errors.notes?.message} {...register("notes")} />
       </DrawerBody>
       <DrawerFooter>
         <DrawerCancel />

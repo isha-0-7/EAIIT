@@ -4,8 +4,8 @@ import { Plus, X } from "lucide-react";
 import { useId } from "react";
 
 import { TextareaField } from "@/components/data-entry/field";
+import { TextInput } from "@/components/data-entry/text-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import type { Question } from "@/lib/validations/course";
 
 const MIN_OPTIONS = 2;
@@ -22,7 +22,7 @@ export function QuestionEditor({ question, onChange: update }: QuestionEditorPro
 
   return (
     <div className="space-y-5">
-      <TextareaField label="Question text" rows={2} value={question.prompt} onChange={(event) => update({ prompt: event.target.value })} />
+      <TextareaField label="Question text" isRequired rows={2} value={question.prompt} onChange={(event) => update({ prompt: event.target.value })} />
       <fieldset className="space-y-2">
         <legend className="mb-1.5 text-sm font-semibold">Answers</legend>
         <p className="text-[0.8125rem] text-muted-foreground">Select the correct one.</p>
@@ -36,7 +36,7 @@ export function QuestionEditor({ question, onChange: update }: QuestionEditorPro
               onChange={() => update({ correctOptionId: option.id })}
               className="size-5 shrink-0 accent-(--primary)"
             />
-            <Input
+            <TextInput
               aria-label={`Answer ${i + 1}`}
               placeholder={`Answer ${i + 1}`}
               value={option.text}

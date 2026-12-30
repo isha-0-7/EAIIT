@@ -14,10 +14,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
+import { formatNumber } from "@/lib/utils/format";
+
+import { getInputLimit, MultilineInput, TextInput } from "./text-input";
 
 interface FieldProps {
   label: string;
+  /** Marks the field as mandatory. The schema still has to check it. */
+  isRequired?: boolean | undefined;
   hint?: string | undefined;
   error?: string | undefined;
 }
@@ -25,12 +30,14 @@ interface FieldProps {
 interface FieldIds {
   id: string;
   "aria-invalid": boolean;
+  "aria-required": true | undefined;
   "aria-describedby": string | undefined;
 }
 
 /** Connects a label, a hint and an error message to one control. */
 export function Field({
   label,
+  isRequired,
   hint,
   error,
   children,
@@ -40,11 +47,15 @@ export function Field({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="font-semibold">
-        {label}
-      </Label>
+      <div className="flex gap-1">
+        <Label htmlFor={id} className="font-semibold">
+          {label}
+        </Label>
+        {isRequired ? <span aria-hidden className="text-sm leading-none font-semibold text-critical">*</span> : null}
+      </div>
       {children({
         id,
+        "aria-required": isRequired || undefined,
         "aria-invalid": Boolean(error),
         "aria-describedby": message ? `${id}-message` : undefined,
       })}
@@ -61,44 +72,89 @@ export function Field({
   );
 }
 
+/** Says so when a field is full, because the browser silently drops the rest. */
+function useLimitHint(value: unknown, limit: number | undefined) {
+  const [typedLength, setTypedLength] = useState(0);
+  const length = typeof value === "string" ? value.length : typedLength;
+
+  return {
+    limitHint: limit !== undefined && length >= limit ? `You've reached the limit of ${formatNumber(limit)} characters` : undefined,
+    onLength: setTypedLength,
+  };
+}
+
 export function TextField({
   label,
+  isRequired,
   hint,
   error,
+  maxLength,
+  onChange,
   ...props
-}: FieldProps & React.ComponentProps<typeof Input>) {
+}: FieldProps & React.ComponentProps<typeof TextInput>) {
+  const limit = maxLength ?? getInputLimit(props.type);
+  const { limitHint, onLength } = useLimitHint(props.value, limit);
+
   return (
-    <Field label={label} hint={hint} error={error}>
-      {(ids) => <Input {...props} {...ids} />}
+    <Field label={label} isRequired={isRequired} hint={limitHint ?? hint} error={error}>
+      {(ids) => (
+        <TextInput
+          {...props}
+          {...ids}
+          maxLength={limit}
+          onChange={(event) => {
+            onLength(event.target.value.length);
+            onChange?.(event);
+          }}
+        />
+      )}
     </Field>
   );
 }
 
 export function TextareaField({
   label,
+  isRequired,
   hint,
   error,
   rows = 2,
+  maxLength = TEXT_LIMITS.text,
+  onChange,
   ...props
-}: FieldProps & React.ComponentProps<typeof Textarea>) {
+}: FieldProps & React.ComponentProps<typeof MultilineInput>) {
+  const { limitHint, onLength } = useLimitHint(props.value, maxLength);
+
   // The field grows with its text, so `rows` alone wouldn't set a height.
   return (
-    <Field label={label} hint={hint} error={error}>
-      {(ids) => <Textarea {...props} {...ids} rows={rows} style={{ minHeight: `calc(${rows}lh + 1.125rem)` }} />}
+    <Field label={label} isRequired={isRequired} hint={limitHint ?? hint} error={error}>
+      {(ids) => (
+        <MultilineInput
+          {...props}
+          {...ids}
+          rows={rows}
+          maxLength={maxLength}
+          style={{ minHeight: `calc(${rows}lh + 1.125rem)` }}
+          onChange={(event) => {
+            onLength(event.target.value.length);
+            onChange?.(event);
+          }}
+        />
+      )}
     </Field>
   );
 }
 
 export function PasswordField({
   label,
+  isRequired,
   hint,
   error,
   ...props
-}: FieldProps & React.ComponentProps<typeof Input>) {
+}: FieldProps & React.ComponentProps<typeof TextInput>) {
   const [isVisible, setIsVisible] = useState(false);
 
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} isRequired={isRequired} hint={hint} error={error}>
       {(ids) => (
         <div className="relative">
           <Input {...props} {...ids} type={isVisible ? "text" : "password"} className="pr-11" />
@@ -133,6 +189,7 @@ interface SelectFieldProps extends FieldProps {
 
 export function SelectField({
   label,
+  isRequired,
   hint,
   error,
   options,
@@ -142,7 +199,7 @@ export function SelectField({
   disabled = false,
 }: SelectFieldProps) {
   return (
-    <Field label={label} hint={hint} error={error}>
+    <Field label={label} isRequired={isRequired} hint={hint} error={error}>
       {(ids) => (
         <Select
           items={[...options]}
@@ -173,16 +230,36 @@ interface NumberFieldProps extends FieldProps {
   onChange: (value: number) => void;
 }
 
-/** Whole numbers only, kept between `min` and `max`. */
-export function NumberField({ value, min, max, onChange, ...field }: NumberFieldProps) {
+/**
+ * Whole numbers only. Text that isn't in range yet, such as the 3 of 30, stays
+ * in the field, and becomes the nearest number that is once the person is done.
+ */
+export function NumberField({ value, min, max, onChange, hint, ...field }: NumberFieldProps) {
+  const [text, setText] = useState<string | null>(null);
+  const isAllowed = (number: number) => Number.isInteger(number) && number >= min && number <= max;
+  const finish = () => {
+    if (text === null) return;
+    const number = Number(text);
+    if (text.trim() && !isAllowed(number)) onChange(Math.max(min, Math.min(max, Math.round(number))));
+    setText(null);
+  };
+
   return (
     <TextField
       {...field}
+      hint={text !== null && !(text.trim() && isAllowed(Number(text))) ? `Enter a whole number from ${formatNumber(min)} to ${formatNumber(max)}` : hint}
       type="number"
       min={min}
       max={max}
-      value={value}
-      onChange={(event) => onChange(Math.max(min, Math.min(max, Math.round(event.target.valueAsNumber || min))))}
+      value={text ?? String(value)}
+      onChange={(event) => {
+        setText(event.target.value);
+        const number = event.target.valueAsNumber;
+        if (isAllowed(number)) onChange(number);
+      }}
+      onBlur={finish}
+      // Enter submits a form without leaving the field.
+      onKeyDown={(event) => event.key === "Enter" && finish()}
     />
   );
 }

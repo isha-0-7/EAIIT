@@ -7,6 +7,8 @@ import { TextareaField, TextField } from "@/components/data-entry/field";
 import { FilterBar, SearchFilter } from "@/components/data-entry/filters";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Button } from "@/components/ui/button";
+import { termInput } from "@/lib/validations/activity-responses";
+import { getFieldErrors } from "@/lib/validations/text";
 
 import { EntryDrawer } from "./entry-drawer";
 import type { ActivityProps } from "./types";
@@ -17,6 +19,20 @@ export function GlossaryActivity({ activity, session }: ActivityProps<"glossary"
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [entry, setEntry] = useState(EMPTY);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const change = (values: Partial<typeof EMPTY>) => {
+    setEntry({ ...entry, ...values });
+    setErrors({});
+  };
+  const add = () => {
+    const problems = getFieldErrors(termInput, entry);
+    setErrors(problems);
+    if (Object.keys(problems).length) return;
+    session.send({ type: "glossary", ...entry }, () => {
+      setIsOpen(false);
+      setEntry(EMPTY);
+    });
+  };
   const added = session.responses.flatMap(({ id, userName, data }) => (data.type === "glossary" ? [{ ...data, id, author: userName }] : []));
   const needle = search.trim().toLowerCase();
   const entries = [...activity.entries.map((item) => ({ ...item, author: null })), ...added]
@@ -56,15 +72,10 @@ export function GlossaryActivity({ activity, session }: ActivityProps<"glossary"
         description="Everyone who takes this course can see it."
         submitLabel="Add term"
         session={session}
-        onSubmit={() =>
-          session.send({ type: "glossary", ...entry }, () => {
-            setIsOpen(false);
-            setEntry(EMPTY);
-          })
-        }
+        onSubmit={add}
       >
-        <TextField label="Term" value={entry.term} onChange={(event) => setEntry({ ...entry, term: event.target.value })} />
-        <TextareaField label="Definition" rows={4} value={entry.definition} onChange={(event) => setEntry({ ...entry, definition: event.target.value })} />
+        <TextField label="Term" isRequired error={errors.term} value={entry.term} onChange={(event) => change({ term: event.target.value })} />
+        <TextareaField label="Definition" isRequired rows={4} error={errors.definition} value={entry.definition} onChange={(event) => change({ definition: event.target.value })} />
       </EntryDrawer>
     </div>
   );

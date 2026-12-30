@@ -61,13 +61,14 @@ interface PersonFieldProps {
 }
 
 function PersonField({ role, label, noneLabel, value, onChange, getHint }: PersonFieldProps) {
-  const { data } = usePeople({ role, status: "active", sort: "name", pageSize: 100 });
+  const { data, isError } = usePeople({ role, status: "active", sort: "name", pageSize: 100 });
   const people = data?.results ?? [];
   const selected = people.find(({ id }) => id === value);
 
   return (
     <SelectField
       label={label}
+      error={isError ? `We couldn't load the list of ${role}s. Close this and try again` : undefined}
       hint={data ? getHint(selected) : undefined}
       options={[{ value: NONE, label: noneLabel }, ...people.map(({ id, name }) => ({ value: id, label: name }))]}
       // Someone who was deactivated isn't in the list any more.

@@ -33,7 +33,7 @@ export function CourseSheet({ course, onClose }: { course: CatalogCourse | null;
                   {course.moduleTitles.map((title, i) => (
                     <li key={i} className="flex justify-between gap-3 rounded-lg bg-muted px-3 py-2.5">
                       <span>{title}</span>
-                      <span className="shrink-0 text-muted-foreground">{plural(course.lessonsPerModule[i] ?? 0, "lesson")}</span>
+                      <span className="shrink-0 text-muted-foreground">{plural(course.lessonsPerModule[i] ?? 0, "activity", "activities")}</span>
                     </li>
                   ))}
                 </ol>

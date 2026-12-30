@@ -32,6 +32,7 @@ export function SignInForm() {
         {mutation.isError ? <Notice tone="critical">{getErrorMessage(mutation.error)}</Notice> : null}
         <TextField
           label="Work email"
+          isRequired
           type="email"
           autoComplete="username"
           error={formState.errors.email?.message}
@@ -39,6 +40,7 @@ export function SignInForm() {
         />
         <PasswordField
           label="Password"
+          isRequired
           autoComplete="current-password"
           error={formState.errors.password?.message}
           {...register("password")}

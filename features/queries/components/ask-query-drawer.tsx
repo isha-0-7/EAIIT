@@ -76,12 +76,12 @@ function AskForm({ assignments, isCourseFixed = false, lesson, onClose }: AskFor
             control={control}
             name="assignmentId"
             render={({ field }) => (
-              <SelectField label="Course" options={[...assignments.map(({ id, courseTitle }) => ({ value: id, label: courseTitle })), { value: OTHER_COURSE, label: "Others" }]} value={field.value ?? OTHER_COURSE} onChange={(value) => field.onChange(value === OTHER_COURSE ? null : value)} error={errors.assignmentId?.message} />
+              <SelectField label="Course" isRequired options={[...assignments.map(({ id, courseTitle }) => ({ value: id, label: courseTitle })), { value: OTHER_COURSE, label: "Others" }]} value={field.value ?? OTHER_COURSE} onChange={(value) => field.onChange(value === OTHER_COURSE ? null : value)} error={errors.assignmentId?.message} />
             )}
           />
         )}
         {assignmentId === null ? (
-          <TextField label="What is it about?" hint="For example, building access or your account" maxLength={120} error={errors.topic?.message} {...register("topic")} />
+          <TextField label="What is it about?" isRequired hint="For example, building access or your account" error={errors.topic?.message} {...register("topic")} />
         ) : null}
         {lesson ? (
           <SelectField
@@ -91,8 +91,8 @@ function AskForm({ assignments, isCourseFixed = false, lesson, onClose }: AskFor
             onChange={(value) => setValue("lessonId", value === "course" ? null : value)}
           />
         ) : null}
-        <TextField label="Subject" error={errors.subject?.message} {...register("subject")} />
-        <TextareaField label="Your question" rows={5} error={errors.text?.message} {...register("text")} />
+        <TextField label="Subject" isRequired error={errors.subject?.message} {...register("subject")} />
+        <TextareaField label="Your question" isRequired rows={5} error={errors.text?.message} {...register("text")} />
       </DrawerBody>
       <DrawerFooter>
         <DrawerCancel />

@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/feedback/empty-state";
 import { Button } from "@/components/ui/button";
 import { plural } from "@/lib/utils/format";
 import type { DatabaseField } from "@/lib/validations/activities";
+import { findEntryProblem } from "@/lib/validations/activity-responses";
 
 import { DatabaseEntries } from "./database-entries";
 import { EntryDrawer } from "./entry-drawer";
@@ -21,6 +22,16 @@ export function DatabaseActivity({ activity, session }: ActivityProps<"database"
   const [search, setSearch] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [values, setValues] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
+  const add = () => {
+    const problems = Object.fromEntries(fields.map((field) => [field.id, findEntryProblem(field, values[field.id])]));
+    setErrors(problems);
+    if (Object.values(problems).some(Boolean)) return;
+    session.send({ type: "database", values }, () => {
+      setIsOpen(false);
+      setValues({});
+    });
+  };
   const missing = minEntries - session.responses.filter((response) => response.isMine).length;
   const needle = search.trim().toLowerCase();
   const matches = session.responses.filter(({ data }) => data.type === "database" && Object.values(data.values).join(" ").toLowerCase().includes(needle));
@@ -49,24 +60,35 @@ export function DatabaseActivity({ activity, session }: ActivityProps<"database"
         description="Everyone who takes this course can see it."
         submitLabel="Add entry"
         session={session}
-        onSubmit={() =>
-          session.send({ type: "database", values }, () => {
-            setIsOpen(false);
-            setValues({});
-          })
-        }
+        onSubmit={add}
       >
         {fields.map((field) => (
-          <EntryField key={field.id} field={field} value={values[field.id] ?? ""} onChange={(value) => setValues((current) => ({ ...current, [field.id]: value }))} />
+          <EntryField
+            key={field.id}
+            field={field}
+            error={errors[field.id]}
+            value={values[field.id] ?? ""}
+            onChange={(value) => {
+              setValues((current) => ({ ...current, [field.id]: value }));
+              setErrors((current) => ({ ...current, [field.id]: undefined }));
+            }}
+          />
         ))}
       </EntryDrawer>
     </div>
   );
 }
 
-function EntryField({ field, value, onChange }: { field: DatabaseField; value: string; onChange: (value: string) => void }) {
-  const label = field.isRequired ? field.label : `${field.label} (optional)`;
-  if (field.kind === "long") return <TextareaField label={label} rows={4} value={value} onChange={(event) => onChange(event.target.value)} />;
+interface EntryFieldProps {
+  field: DatabaseField;
+  error: string | undefined;
+  value: string;
+  onChange: (value: string) => void;
+}
 
-  return <TextField label={label} type={INPUT_TYPES[field.kind]} value={value} onChange={(event) => onChange(event.target.value)} />;
+function EntryField({ field, error, value, onChange }: EntryFieldProps) {
+  const { label, isRequired } = field;
+  if (field.kind === "long") return <TextareaField label={label} isRequired={isRequired} error={error} rows={4} value={value} onChange={(event) => onChange(event.target.value)} />;
+
+  return <TextField label={label} isRequired={isRequired} error={error} type={INPUT_TYPES[field.kind]} value={value} onChange={(event) => onChange(event.target.value)} />;
 }

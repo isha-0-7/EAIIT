@@ -2,7 +2,10 @@ import { z } from "zod";
 
 import { ROLES } from "@/lib/auth/role-guards";
 
+import { PASSWORD_LENGTH } from "@/lib/constants/limits";
+
 import { isoDate } from "./common";
+import { emailAddress, personName } from "./text";
 
 export const roleSchema = z.enum(ROLES);
 export const userStatusSchema = z.enum(["active", "invited", "deactivated"]);
@@ -57,8 +60,8 @@ export const inviteSchema = z.object({
 });
 
 export const inviteUserInput = z.object({
-  name: z.string().trim().min(2, "Enter the person's full name"),
-  email: z.email("Enter a valid email address"),
+  name: personName("Enter the person's full name"),
+  email: emailAddress,
   role: roleSchema.exclude(["platform_admin"]),
   managerId: z.string().nullable(),
   reviewerId: z.string().nullable(),
@@ -66,20 +69,32 @@ export const inviteUserInput = z.object({
 export type InviteUserInput = z.infer<typeof inviteUserInput>;
 
 export const signInInput = z.object({
-  email: z.email("Enter a valid email address"),
+  email: emailAddress,
   password: z.string().min(1, "Enter your password"),
 });
 export type SignInInput = z.infer<typeof signInInput>;
 
+const { min, max } = PASSWORD_LENGTH;
+
+/** The password standard. The form lists every rule and ticks off the ones that are met. */
+export const PASSWORD_RULES = [
+  { label: `${min} to ${max} characters`, error: `Use ${min} to ${max} characters`, test: (value: string) => value.length >= min && value.length <= max },
+  { label: "An uppercase letter", error: "Add an uppercase letter", test: (value: string) => /[A-Z]/.test(value) },
+  { label: "A lowercase letter", error: "Add a lowercase letter", test: (value: string) => /[a-z]/.test(value) },
+  { label: "A number", error: "Add a number", test: (value: string) => /\d/.test(value) },
+  { label: "A symbol, such as ! or #", error: "Add a symbol, such as ! or #", test: (value: string) => /[^\p{L}\p{N}\s]/u.test(value) },
+  { label: "No spaces", error: "Remove the spaces", test: (value: string) => value !== "" && !/\s/.test(value) },
+] as const;
+
+export const passwordSchema = z.string().superRefine((value, context) => {
+  const broken = PASSWORD_RULES.find(({ test }) => !test(value));
+  if (broken) context.addIssue({ code: "custom", message: value ? broken.error : "Enter a password" });
+});
+
 export const setPasswordInput = z
   .object({
-    password: z
-      .string()
-      .min(12, "Use at least 12 characters")
-      .regex(/[a-z]/, "Add a lowercase letter")
-      .regex(/[A-Z]/, "Add an uppercase letter")
-      .regex(/\d/, "Add a number"),
-    confirm: z.string(),
+    password: passwordSchema,
+    confirm: z.string().min(1, "Enter the password again"),
   })
   .refine((value) => value.password === value.confirm, {
     path: ["confirm"],

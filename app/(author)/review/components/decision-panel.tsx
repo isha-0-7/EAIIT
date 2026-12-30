@@ -9,6 +9,7 @@ import { Panel } from "@/components/design-system/panel";
 import { Notice } from "@/components/feedback/notice";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/types";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
 import type { CourseDetail } from "@/lib/validations/course";
 
 import { useReviewCourse, type Decision } from "../data/mutations";
@@ -45,6 +46,7 @@ export function DecisionPanel({ course }: { course: CourseDetail }) {
         {review.isError ? <Notice tone="critical">{getErrorMessage(review.error)}</Notice> : null}
         <TextareaField
           label="Comment"
+          maxLength={TEXT_LIMITS.notes}
           hint="Required when you send the course back"
           rows={4}
           error={error}

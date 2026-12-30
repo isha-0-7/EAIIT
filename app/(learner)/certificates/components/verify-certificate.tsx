@@ -15,6 +15,9 @@ import { formatDate } from "@/lib/utils/format";
 
 import { useVerification } from "../data/queries";
 
+const CODE_PATTERN = /^EAIIT(-[A-Z0-9]+)+$/;
+const CODE_LENGTH = 40;
+
 export function VerifyCertificate({ code }: { code: string }) {
   return (
     <AuthLayout title="Check a certificate" description="Enter the ID printed on an EAIIT certificate to see if it's genuine.">
@@ -38,11 +41,15 @@ function CodeForm({ code }: { code: string }) {
       onSubmit={(event) => {
         event.preventDefault();
         const next = value.trim().toUpperCase();
-        if (next) router.replace(`/certificates?verify=${encodeURIComponent(next)}`);
-        else setError("Enter a certificate ID");
+        if (!next) setError("Enter a certificate ID");
+        else if (!CODE_PATTERN.test(next)) setError("Enter the full ID, which starts with EAIIT-");
+        else router.replace(`/certificates?verify=${encodeURIComponent(next)}`);
       }}
     >
-      <TextField label="Certificate ID" placeholder="EAIIT-XXXX-XXXX-XXXX" autoComplete="off" spellCheck={false} error={error} value={value} onChange={(event) => setValue(event.target.value)} />
+      <TextField label="Certificate ID" isRequired hint="For example, EAIIT-7F3A-92C4-B81E" maxLength={CODE_LENGTH} autoComplete="off" spellCheck={false} error={error} value={value} onChange={(event) => {
+        setValue(event.target.value);
+        setError(undefined);
+      }} />
       <Button type="submit" size="lg" className="w-full">Check certificate</Button>
     </form>
   );

@@ -9,7 +9,8 @@ import { TextareaField, TextField } from "@/components/data-entry/field";
 import { Notice } from "@/components/feedback/notice";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api/types";
-import { gradeInput, type ActivityResponse, type GradeInput } from "@/lib/validations/activity-responses";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
+import { gradeForm, type ActivityResponse, type GradeInput } from "@/lib/validations/activity-responses";
 
 import { useGrade } from "../../data/queries";
 
@@ -25,7 +26,7 @@ export function GradeForm({ courseId, response, maxPoints, passPoints }: GradeFo
   const [isOpen, setIsOpen] = useState(!grade);
   const save = useGrade(courseId, response.id);
   const { register, handleSubmit, formState } = useForm<GradeInput>({
-    resolver: zodResolver(gradeInput),
+    resolver: zodResolver(gradeForm(maxPoints, passPoints)),
     defaultValues: { comment: grade?.comment ?? "", ...(grade && { points: grade.points }) },
   });
 
@@ -51,8 +52,8 @@ export function GradeForm({ courseId, response, maxPoints, passPoints }: GradeFo
       )}
     >
       {save.isError ? <Notice tone="critical">{getErrorMessage(save.error)}</Notice> : null}
-      <TextField label={`Points out of ${maxPoints}`} hint={`${passPoints} or more is a pass`} type="number" min={0} max={maxPoints} error={formState.errors.points?.message} {...register("points", { valueAsNumber: true })} />
-      <TextareaField label="Comment" hint="Required when the work doesn't pass" rows={3} {...register("comment")} />
+      <TextField label={`Points out of ${maxPoints}`} isRequired hint={`${passPoints} or more is a pass`} type="number" min={0} max={maxPoints} error={formState.errors.points?.message} {...register("points", { valueAsNumber: true })} />
+      <TextareaField label="Comment" hint="Required when the work doesn't pass" rows={3} maxLength={TEXT_LIMITS.notes} error={formState.errors.comment?.message} {...register("comment")} />
       <Button type="submit" disabled={save.isPending}>
         {save.isPending ? "Saving…" : "Save grade"}
       </Button>

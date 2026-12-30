@@ -1,9 +1,12 @@
 import { z } from "zod";
 
+import { TEXT_LIMITS } from "@/lib/constants/limits";
+
 import { activitySchema } from "./activities";
 import { isoDate, trendSchema } from "./common";
 import { quizSchema, richDocSchema } from "./content";
 import { certificateTemplateSchema, coverTemplateSchema } from "./templates";
+import { lineText, optionalText } from "./text";
 
 export * from "./content";
 
@@ -113,8 +116,8 @@ export const courseStatsSchema = z.object({
 export type CourseStats = z.infer<typeof courseStatsSchema>;
 
 export const createCourseInput = z.object({
-  title: z.string().trim().min(3, "Enter a title of at least 3 characters"),
-  description: z.string().trim(),
+  title: lineText({ message: "Enter a title of at least 3 characters", min: 3 }),
+  description: optionalText(TEXT_LIMITS.description),
   category: z.string().min(1, "Choose a category"),
 });
 export type CreateCourseInput = z.infer<typeof createCourseInput>;

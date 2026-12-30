@@ -12,8 +12,8 @@ export function AssignmentSettings({ activity, onChange }: SettingsProps<"assign
         <SwitchField label="Learners can write an answer" checked={activity.allowText} onChange={(allowText) => patch({ allowText })} />
         <SwitchField label="Learners can upload files" checked={activity.allowFiles} onChange={(allowFiles) => patch({ allowFiles })} />
         <div className="grid gap-5 sm:grid-cols-2">
-          <NumberField label="Highest number of points" min={1} max={1000} value={activity.maxPoints} onChange={(maxPoints) => patch({ maxPoints })} />
-          <NumberField label="Points needed to pass" min={0} max={1000} value={activity.passPoints} onChange={(passPoints) => patch({ passPoints })} />
+          <NumberField label="Highest number of points" min={1} max={1000} value={activity.maxPoints} onChange={(maxPoints) => patch({ maxPoints, passPoints: Math.min(activity.passPoints, maxPoints) })} />
+          <NumberField label="Points needed to pass" min={0} max={activity.maxPoints} value={activity.passPoints} onChange={(passPoints) => patch({ passPoints })} />
         </div>
         <SwitchField
           label="Learners have to pass"

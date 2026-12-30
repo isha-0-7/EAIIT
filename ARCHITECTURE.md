@@ -30,7 +30,7 @@ page-name/
 
 `tests/integration/architecture.test.ts` fails when a page misses part of it. Empty directories hold a `.gitkeep`; delete it when you add the first real file.
 
-`app/page.tsx` is the exception. It exists only so that `/` resolves.
+`app/page.tsx` is the exception. It exists only so that `/` resolves. `app/not-found.tsx` and `app/error.tsx` show unknown addresses and unexpected failures.
 
 ## Routes
 

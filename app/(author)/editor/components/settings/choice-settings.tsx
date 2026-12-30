@@ -10,7 +10,7 @@ export function ChoiceSettings({ activity, onChange }: SettingsProps<"choice">) 
   return (
     <Panel title="The question">
       <div className="space-y-5">
-        <TextField label="Question" value={activity.question} onChange={(event) => patch({ question: event.target.value })} />
+        <TextField label="Question" isRequired value={activity.question} onChange={(event) => patch({ question: event.target.value })} />
         <OptionsEditor options={activity.options} onChange={(options) => patch({ options })} />
         <SwitchField label="Learners can choose several options" checked={activity.allowMultiple} onChange={(allowMultiple) => patch({ allowMultiple })} />
         <SwitchField label="Show the results after voting" hint="Learners see totals, not who voted for what" checked={activity.showResults} onChange={(showResults) => patch({ showResults })} />

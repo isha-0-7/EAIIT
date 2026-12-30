@@ -2,8 +2,8 @@
 
 import { Plus, X } from "lucide-react";
 
+import { TextInput } from "@/components/data-entry/text-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 import { newOption } from "../../context/new-lesson";
 
@@ -27,7 +27,7 @@ export function OptionsEditor({ options, onChange }: OptionsEditorProps) {
       <legend className="mb-1.5 text-sm font-semibold">Options</legend>
       {options.map((option, i) => (
         <div key={option.id} className="flex items-center gap-2">
-          <Input
+          <TextInput
             aria-label={`Option ${i + 1}`}
             placeholder={`Option ${i + 1}`}
             value={option.text}

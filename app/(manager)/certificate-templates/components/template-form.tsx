@@ -14,6 +14,7 @@ import { CertificateArt } from "@/features/certificates/components/certificate-a
 import { CertificateDocument } from "@/features/certificates/components/certificate-document";
 import { useSession } from "@/features/users/queries";
 import { getErrorMessage } from "@/lib/api/types";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
 import { CERTIFICATE_TEMPLATES, CERTIFICATE_TEXT, DESIGN_COLORS, type DesignColors } from "@/lib/constants/templates";
 import { templateInput, type CustomTemplate, type TemplateInput } from "@/lib/validations/templates";
 
@@ -73,7 +74,7 @@ export function TemplateForm({ template, onDone }: { template: CustomTemplate | 
         <DrawerBody>
           {save.isError ? <Notice tone="critical">{getErrorMessage(save.error)}</Notice> : null}
           <CertificateDocument certificate={{ ...SAMPLE, orgName: session?.orgName ?? "", template: base, style: { colors, heading, statement } }} />
-          <TextField label="Template name" autoComplete="off" error={errors.name?.message} {...register("name")} />
+          <TextField label="Template name" isRequired maxLength={TEXT_LIMITS.template} autoComplete="off" error={errors.name?.message} {...register("name")} />
           <div className="space-y-1.5">
             <p aria-hidden className="text-sm font-semibold">Design</p>
             <TemplatePicker
@@ -110,8 +111,8 @@ export function TemplateForm({ template, onDone }: { template: CustomTemplate | 
               <RotateCcw /> Use the design&apos;s colors
             </Button>
           </fieldset>
-          <TextField label="Heading" maxLength={60} error={errors.heading?.message} {...register("heading")} />
-          <TextField label="Sentence below the learner's name" maxLength={120} error={errors.statement?.message} {...register("statement")} />
+          <TextField label="Heading" isRequired maxLength={TEXT_LIMITS.template} error={errors.heading?.message} {...register("heading")} />
+          <TextField label="Sentence below the learner's name" isRequired error={errors.statement?.message} {...register("statement")} />
         </DrawerBody>
         <DrawerFooter>
           <DrawerCancel />

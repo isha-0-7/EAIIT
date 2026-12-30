@@ -4,7 +4,6 @@ import { Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -14,6 +13,7 @@ import {
 } from "@/components/ui/select";
 
 import type { Option } from "./field";
+import { TextInput } from "./text-input";
 
 const SEARCH_DELAY_MS = 250;
 const ALL = "all";
@@ -64,7 +64,7 @@ export function SearchFilter({ label, value, onChange }: SearchFilterProps) {
   return (
     <div className="relative col-span-2 min-w-48 sm:flex-1 sm:max-w-72">
       <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input
+      <TextInput
         type="search"
         aria-label={label}
         placeholder={label}

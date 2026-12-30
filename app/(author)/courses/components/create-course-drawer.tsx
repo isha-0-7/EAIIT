@@ -10,6 +10,7 @@ import { Drawer, DrawerBody, DrawerCancel, DrawerFooter, DrawerForm, DrawerHeade
 import { Button } from "@/components/ui/button";
 import { useCreateCourse } from "@/features/courses/mutations";
 import { getErrorMessage } from "@/lib/api/types";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
 import { COURSE_CATEGORIES } from "@/lib/constants/options";
 import { createCourseInput, type CreateCourseInput } from "@/lib/validations/course";
 
@@ -49,14 +50,15 @@ function CreateForm({ onDone }: { onDone: () => void }) {
     >
       <DrawerBody>
         {create.isError ? <Notice tone="critical">{getErrorMessage(create.error)}</Notice> : null}
-        <TextField label="Title" error={errors.title?.message} {...register("title")} />
-        <TextareaField label="Description" hint="Tell learners what they will be able to do" rows={3} error={errors.description?.message} {...register("description")} />
+        <TextField label="Title" isRequired error={errors.title?.message} {...register("title")} />
+        <TextareaField label="Description" maxLength={TEXT_LIMITS.description} hint="Tell learners what they will be able to do" rows={3} error={errors.description?.message} {...register("description")} />
         <Controller
           control={control}
           name="category"
           render={({ field }) => (
             <SelectField
               label="Category"
+              isRequired
               options={COURSE_CATEGORIES.map((value) => ({ value, label: value }))}
               value={field.value}
               onChange={field.onChange}

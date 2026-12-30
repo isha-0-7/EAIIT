@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { toDay } from "@/lib/utils/format";
+
 import { dayDate, isoDate } from "./common";
 import { learnerActivitySchema } from "./activities";
 import { courseContentSchema, lessonSchema, moduleSchema, questionSchema } from "./course";
@@ -45,7 +47,7 @@ export type Assignment = z.infer<typeof assignmentSchema>;
 export const assignInput = z.object({
   courseId: z.string().min(1, "Choose a course"),
   learnerIds: z.array(z.string()).min(1, "Choose at least one learner"),
-  dueDate: dayDate,
+  dueDate: dayDate.refine((day) => day >= toDay(new Date()), "Choose a due date from today onwards"),
 });
 export type AssignInput = z.infer<typeof assignInput>;
 

@@ -47,7 +47,7 @@ export function CatalogView() {
           if (!courses.length) {
             return (
               <Panel>
-                <EmptyState icon={Compass} title="No courses match" description="Try another search or category." />
+                <EmptyState icon={Compass} title={all.length ? "No courses match" : "No courses yet"} description={all.length ? "Change or clear the filters." : "Courses show up here once they are published."} />
               </Panel>
             );
           }

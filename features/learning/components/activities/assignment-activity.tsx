@@ -5,6 +5,7 @@ import { useState } from "react";
 import { TextareaField } from "@/components/data-entry/field";
 import { Button } from "@/components/ui/button";
 import { AssetUploads } from "@/features/courses/components/asset-uploads";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
 import type { Asset } from "@/lib/validations/course";
 
 import { Submission } from "./submission";
@@ -43,7 +44,7 @@ export function AssignmentActivity({ activity, session }: ActivityProps<"assignm
             });
           }}
         >
-          {allowText ? <TextareaField label={submissions.length ? "Your improved answer" : "Your answer"} rows={8} value={text} onChange={(event) => setText(event.target.value)} /> : null}
+          {allowText ? <TextareaField label={submissions.length ? "Your improved answer" : "Your answer"} rows={8} maxLength={TEXT_LIMITS.answer} value={text} onChange={(event) => setText(event.target.value)} /> : null}
           {allowFiles && !session.isPreview ? (
             <fieldset>
               <legend className="mb-1.5 text-sm font-semibold">Files</legend>

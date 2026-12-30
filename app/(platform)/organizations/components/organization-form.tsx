@@ -6,11 +6,13 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { SelectField, TextField } from "@/components/data-entry/field";
+import { ErrorState } from "@/components/feedback/error-state";
 import { Notice } from "@/components/feedback/notice";
 import { Drawer, DrawerBody, DrawerCancel, DrawerFooter, DrawerForm, DrawerHeader } from "@/components/layouts/drawer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/types";
+import { AI_LIMITS, TEXT_LIMITS } from "@/lib/constants/limits";
 import { INDUSTRIES } from "@/lib/constants/options";
 import {
   organizationInput,
@@ -46,6 +48,7 @@ export function OrganizationForm({ open, onOpenChange, organization }: Organizat
 
 function FormLoader({ organization, onDone }: { organization: Organization | null; onDone: () => void }) {
   const defaults = useLimitDefaults();
+  if (defaults.isError) return <ErrorState error={defaults.error} onRetry={() => void defaults.refetch()} />;
   if (!defaults.data) return <Skeleton className="m-5 h-80 rounded-xl" />;
 
   return <Fields organization={organization} defaults={defaults.data} onDone={onDone} />;
@@ -91,13 +94,14 @@ function Fields({ organization, defaults, onDone }: FieldsProps) {
       <DrawerBody>
         {save.isError ? <Notice tone="critical">{getErrorMessage(save.error)}</Notice> : null}
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField label="Name" error={errors.name?.message} {...register("name")} />
+          <TextField label="Name" isRequired maxLength={TEXT_LIMITS.organization} error={errors.name?.message} {...register("name")} />
           <Controller
             control={control}
             name="industry"
             render={({ field }) => (
               <SelectField
                 label="Industry"
+                isRequired
                 options={INDUSTRIES.map((value) => ({ value, label: value }))}
                 value={field.value}
                 onChange={field.onChange}
@@ -105,20 +109,25 @@ function Fields({ organization, defaults, onDone }: FieldsProps) {
               />
             )}
           />
-          <TextField label="Contact name" autoComplete="off" error={errors.contactName?.message} {...register("contactName")} />
-          <TextField label="Contact email" type="email" autoComplete="off" error={errors.contactEmail?.message} {...register("contactEmail")} />
+          <TextField label="Contact name" isRequired maxLength={TEXT_LIMITS.name} autoComplete="off" error={errors.contactName?.message} {...register("contactName")} />
+          <TextField label="Contact email" isRequired type="email" autoComplete="off" error={errors.contactEmail?.message} {...register("contactEmail")} />
           <TextField
             label="Monthly AI cost limit (USD)"
+            isRequired
             type="number"
             min={0}
+            max={AI_LIMITS.cost}
+            step={0.01}
             hint="AI generation stops at this amount"
             error={errors.aiCostCap?.message}
             {...register("aiCostCap", { valueAsNumber: true })}
           />
           <TextField
             label="Monthly AI token limit"
+            isRequired
             type="number"
             min={0}
+            max={AI_LIMITS.tokens}
             step={1000}
             error={errors.aiTokenCap?.message}
             {...register("aiTokenCap", { valueAsNumber: true })}

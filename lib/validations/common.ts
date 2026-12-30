@@ -3,7 +3,7 @@ import { z } from "zod";
 export const isoDate = z.iso.datetime();
 
 /** Calendar day, `YYYY-MM-DD`. */
-export const dayDate = z.iso.date();
+export const dayDate = z.iso.date("Choose a date");
 
 /** A number over the past 30 days, oldest first. Null where there was nothing to measure. */
 export const trendSchema = z.array(z.number().nullable());

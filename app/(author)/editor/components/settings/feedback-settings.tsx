@@ -32,7 +32,7 @@ export function FeedbackSettings({ activity, onChange }: SettingsProps<"feedback
       >
         {(question, update) => (
           <div className="space-y-5">
-            <TextField label="Question text" value={question.prompt} onChange={(event) => update({ prompt: event.target.value })} />
+            <TextField label="Question text" isRequired value={question.prompt} onChange={(event) => update({ prompt: event.target.value })} />
             <SelectField
               label="Type of answer"
               options={KINDS}

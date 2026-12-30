@@ -33,6 +33,7 @@ export function AlertThreshold({ organization }: { organization: OrganizationDet
         {save.isError ? <Notice tone="critical">{getErrorMessage(save.error)}</Notice> : null}
         <TextField
           label="Alert at (% of limit)"
+          isRequired
           type="number"
           min={50}
           max={95}

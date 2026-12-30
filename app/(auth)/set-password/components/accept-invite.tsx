@@ -14,15 +14,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getErrorMessage } from "@/lib/api/types";
 import { ROLE_LABELS } from "@/lib/auth/role-guards";
 import { cn } from "@/lib/utils";
-import { setPasswordInput, type SetPasswordInput } from "@/lib/validations/user";
+import { PASSWORD_RULES, setPasswordInput, type SetPasswordInput } from "@/lib/validations/user";
 
 import { acceptInvite, getInvite } from "../data/api";
-
-const RULES = [
-  { label: "12 characters or more", test: (value: string) => value.length >= 12 },
-  { label: "An uppercase and a lowercase letter", test: (value: string) => /[a-z]/.test(value) && /[A-Z]/.test(value) },
-  { label: "A number", test: (value: string) => /\d/.test(value) },
-];
 
 export function AcceptInvite() {
   const router = useRouter();
@@ -68,12 +62,13 @@ export function AcceptInvite() {
       <input type="hidden" autoComplete="username" value={invite.data.email} readOnly />
       <PasswordField
         label="New password"
+        isRequired
         autoComplete="new-password"
         error={formState.errors.password?.message}
         {...register("password")}
       />
       <ul className="space-y-1.5 text-sm">
-        {RULES.map(({ label, test }) => {
+        {PASSWORD_RULES.map(({ label, test }) => {
           const isMet = test(password);
           return (
             <li key={label} className={cn("flex items-center gap-2 text-muted-foreground", isMet && "text-primary-ink")}>
@@ -86,6 +81,7 @@ export function AcceptInvite() {
       </ul>
       <PasswordField
         label="Confirm password"
+        isRequired
         autoComplete="new-password"
         error={formState.errors.confirm?.message}
         {...register("confirm")}

@@ -84,7 +84,7 @@ function AssignForm({ course, courses, initialCourseId, onDone }: CourseChoice &
             control={control}
             name="courseId"
             render={({ field }) => (
-              <SelectField label="Course" hint="Only published courses can be assigned" options={courses} value={field.value} onChange={field.onChange} error={errors.courseId?.message} />
+              <SelectField label="Course" isRequired hint="Only published courses can be assigned" options={courses} value={field.value} onChange={field.onChange} error={errors.courseId?.message} />
             )}
           />
         ) : null}
@@ -93,7 +93,7 @@ function AssignForm({ course, courses, initialCourseId, onDone }: CourseChoice &
           name="learnerIds"
           render={({ field }) => <LearnerPicker value={field.value} onChange={field.onChange} error={errors.learnerIds?.message} />}
         />
-        <TextField label="Due date" type="date" min={toDay(new Date())} error={errors.dueDate && "Choose a date"} {...register("dueDate")} />
+        <TextField label="Due date" isRequired type="date" min={toDay(new Date())} error={errors.dueDate?.message} {...register("dueDate")} />
       </DrawerBody>
       <DrawerFooter>
         <DrawerCancel />

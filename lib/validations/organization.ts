@@ -1,6 +1,10 @@
 import { z } from "zod";
 
+import { AI_LIMITS, TEXT_LIMITS } from "@/lib/constants/limits";
+import { formatNumber } from "@/lib/utils/format";
+
 import { isoDate, trendSchema } from "./common";
+import { emailAddress, lineText, personName } from "./text";
 
 export const organizationSchema = z.object({
   id: z.string(),
@@ -42,19 +46,24 @@ export const organizationDetailSchema = organizationSchema.extend({
 });
 export type OrganizationDetail = z.infer<typeof organizationDetailSchema>;
 
+const costCap = z
+  .number("Enter an amount")
+  .min(0, "The limit can't be negative")
+  .max(AI_LIMITS.cost, `Enter ${formatNumber(AI_LIMITS.cost)} or less`)
+  .multipleOf(0.01, "Use no more than 2 decimal places");
+const tokenCap = z
+  .number("Enter a number of tokens")
+  .int("Enter a whole number")
+  .min(0, "The limit can't be negative")
+  .max(AI_LIMITS.tokens, `Enter ${formatNumber(AI_LIMITS.tokens)} or less`);
+
 export const organizationInput = z.object({
-  name: z.string().trim().min(2, "Enter the organization's name"),
+  name: lineText({ message: "Enter the organization's name", min: 2, max: TEXT_LIMITS.organization }),
   industry: z.string().min(1, "Choose an industry"),
-  contactName: z.string().trim().min(2, "Enter a contact name"),
-  contactEmail: z.email("Enter a valid email address"),
-  aiCostCap: z
-    .number("Enter an amount")
-    .min(0, "The limit can't be negative")
-    .max(100_000, "Enter 100,000 or less"),
-  aiTokenCap: z
-    .number("Enter a number of tokens")
-    .int("Enter a whole number")
-    .min(0, "The limit can't be negative"),
+  contactName: personName("Enter a contact name"),
+  contactEmail: emailAddress,
+  aiCostCap: costCap,
+  aiTokenCap: tokenCap,
 });
 export type OrganizationInput = z.infer<typeof organizationInput>;
 
@@ -70,8 +79,8 @@ export type AlertInput = z.infer<typeof alertInput>;
 export const alertRequest = z.object({ alertPercent: alertPercent.nullable() });
 
 export const platformSettingsSchema = z.object({
-  defaultCostCap: z.number().min(0),
-  defaultTokenCap: z.number().int().min(0),
+  defaultCostCap: costCap,
+  defaultTokenCap: tokenCap,
   warnAtPercent: alertPercent,
 });
 export type PlatformSettings = z.infer<typeof platformSettingsSchema>;

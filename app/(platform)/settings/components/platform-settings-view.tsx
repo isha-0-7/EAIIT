@@ -12,6 +12,7 @@ import { QueryView } from "@/components/feedback/query-view";
 import { Button } from "@/components/ui/button";
 import { SettingsTabs } from "@/features/users/components/settings-tabs";
 import { getErrorMessage } from "@/lib/api/types";
+import { AI_LIMITS } from "@/lib/constants/limits";
 import { platformSettingsSchema, type PlatformSettings } from "@/lib/validations/organization";
 
 import { usePlatformSettings, useSavePlatformSettings } from "../data/queries";
@@ -58,9 +59,9 @@ function LimitsForm({ settings }: { settings: PlatformSettings }) {
     >
       {save.isError ? <Notice tone="critical">{getErrorMessage(save.error)}</Notice> : null}
       <div className="grid gap-5 md:grid-cols-3">
-        <TextField label="Monthly cost limit (USD)" type="number" min={0} error={errors.defaultCostCap && "Enter 0 or more"} {...register("defaultCostCap", { valueAsNumber: true })} />
-        <TextField label="Monthly token limit" type="number" min={0} step={1000} error={errors.defaultTokenCap && "Enter a whole number, 0 or more"} {...register("defaultTokenCap", { valueAsNumber: true })} />
-        <TextField label="Warn at (% of limit)" type="number" min={50} max={95} error={errors.warnAtPercent && "Enter a number from 50 to 95"} {...register("warnAtPercent", { valueAsNumber: true })} />
+        <TextField label="Monthly AI cost limit (USD)" isRequired type="number" min={0} max={AI_LIMITS.cost} step={0.01} error={errors.defaultCostCap?.message} {...register("defaultCostCap", { valueAsNumber: true })} />
+        <TextField label="Monthly AI token limit" isRequired type="number" min={0} max={AI_LIMITS.tokens} step={1000} error={errors.defaultTokenCap?.message} {...register("defaultTokenCap", { valueAsNumber: true })} />
+        <TextField label="Alert at (% of limit)" isRequired type="number" min={50} max={95} error={errors.warnAtPercent?.message} {...register("warnAtPercent", { valueAsNumber: true })} />
       </div>
       <Button type="submit" disabled={!isDirty || save.isPending}>
         {save.isPending ? "Saving…" : "Save changes"}

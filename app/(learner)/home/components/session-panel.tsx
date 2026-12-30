@@ -3,6 +3,7 @@
 import { Video } from "lucide-react";
 
 import { Panel } from "@/components/design-system/panel";
+import { ErrorState } from "@/components/feedback/error-state";
 import { buttonVariants } from "@/components/ui/button";
 import { SessionSummary } from "@/features/cohorts/components/session-summary";
 
@@ -12,7 +13,15 @@ const LIMIT = 4;
 
 /** Sessions planned by the learner's manager. Hidden when there are none. */
 export function SessionPanel() {
-  const { data: sessions = [] } = useMySessions();
+  const query = useMySessions();
+  const sessions = query.data ?? [];
+  if (query.isError && !query.data) {
+    return (
+      <Panel title="Upcoming sessions">
+        <ErrorState error={query.error} onRetry={() => void query.refetch()} className="py-6" />
+      </Panel>
+    );
+  }
   if (!sessions.length) return null;
 
   return (

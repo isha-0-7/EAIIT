@@ -3,9 +3,10 @@
 import { useState } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { RowsSkeleton } from "@/components/feedback/skeletons";
 import { plural } from "@/lib/utils/format";
+
+import { TextInput } from "./text-input";
 
 export interface PickerPerson {
   id: string;
@@ -44,9 +45,9 @@ export function PeoplePicker({ people, value, onChange, error, emptyText = "No l
 
   return (
     <fieldset className="flex min-h-80 min-w-0 flex-1 flex-col">
-      <legend className="mb-1.5 text-sm font-semibold">Learners</legend>
+      <legend className="mb-1.5 text-sm font-semibold">Learners <span aria-hidden className="text-critical">*</span></legend>
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-input">
-        <Input type="search" aria-label="Search learners" placeholder="Search by name or email" value={search} onChange={(event) => setSearch(event.target.value)} className="shrink-0 rounded-none border-0 border-b" />
+        <TextInput type="search" aria-label="Search learners" placeholder="Search by name or email" value={search} onChange={(event) => setSearch(event.target.value)} className="shrink-0 rounded-none border-0 border-b" />
         {people ? (
           <>
             <label className="flex shrink-0 cursor-pointer items-center gap-3 border-b bg-muted px-3 py-2.5 text-sm font-semibold">

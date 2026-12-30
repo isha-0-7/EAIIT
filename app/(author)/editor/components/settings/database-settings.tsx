@@ -29,7 +29,7 @@ export function DatabaseSettings({ activity, onChange }: SettingsProps<"database
         {(field, update) => (
           <div className="space-y-5">
             <div className="grid gap-5 sm:grid-cols-2">
-              <TextField label="Field name" value={field.label} onChange={(event) => update({ label: event.target.value })} />
+              <TextField label="Field name" isRequired value={field.label} onChange={(event) => update({ label: event.target.value })} />
               <SelectField label="Type of field" options={KINDS} value={field.kind} onChange={(value) => update({ kind: databaseFieldSchema.shape.kind.parse(value) })} />
             </div>
             <SwitchField label="Required" checked={field.isRequired} onChange={(isRequired) => update({ isRequired })} />

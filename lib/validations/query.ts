@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { isoDate } from "./common";
+import { lineText, longText, optionalLine } from "./text";
 
 /** `open` waits for the manager, and `answered` for the learner. */
 export const queryStatusSchema = z.enum(["open", "answered", "resolved"]);
@@ -50,14 +51,14 @@ export const queryStatsSchema = z.object({
 });
 export type QueryStats = z.infer<typeof queryStatsSchema>;
 
-const message = z.string().trim().min(1, "Write a message").max(2000, "Keep it under 2,000 characters");
+const message = longText("Write a message");
 
 export const askInput = z.object({
   /** Null for “Others”. */
   assignmentId: z.string().min(1, "Choose a course").nullable(),
-  topic: z.string().trim().max(120, "Keep it under 120 characters"),
+  topic: optionalLine(),
   lessonId: z.string().nullable(),
-  subject: z.string().trim().min(3, "Enter a subject of at least 3 characters").max(120, "Keep it under 120 characters"),
+  subject: lineText({ message: "Enter a subject of at least 3 characters", min: 3 }),
   text: message,
 }).refine(({ assignmentId, topic }) => assignmentId !== null || topic !== "", {
   path: ["topic"],

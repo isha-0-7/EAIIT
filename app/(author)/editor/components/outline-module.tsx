@@ -3,8 +3,8 @@
 import { GripVertical, Plus } from "lucide-react";
 import { useState } from "react";
 
+import { TextInput } from "@/components/data-entry/text-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ActivityIcon } from "@/features/courses/components/activity-icon";
 import { cn } from "@/lib/utils";
 import type { CourseModule } from "@/lib/validations/course";
@@ -82,7 +82,9 @@ export function OutlineModule({ module, index, selectedId, dragged, onDrag, onSe
         <span draggable onDragStart={startDrag({ kind: "module", id: module.id })} onDragEnd={finish} title="Drag to move" className="cursor-grab py-2 text-muted-foreground">
           <GripVertical aria-hidden className="size-4" />
         </span>
-        <Input
+        <TextInput
+          aria-invalid={!module.title.trim()}
+          placeholder="Module title"
           aria-label={`Title of module ${index + 1}`}
           value={module.title}
           onChange={(event) => dispatch({ type: "module.rename", moduleId: module.id, title: event.target.value })}

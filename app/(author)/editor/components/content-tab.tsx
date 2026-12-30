@@ -25,6 +25,8 @@ export function ContentTab() {
           <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-3">
             <TextField
               label="Activity title"
+              isRequired
+              error={lesson.title.trim() ? undefined : "Enter a title"}
               value={lesson.title}
               onChange={(event) => dispatch({ type: "lesson.update", lessonId: lesson.id, patch: { title: event.target.value } })}
             />

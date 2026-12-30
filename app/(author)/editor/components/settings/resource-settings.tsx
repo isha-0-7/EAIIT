@@ -37,6 +37,7 @@ export function UrlSettings({ activity, onChange }: SettingsProps<"url">) {
     <Panel title="The link">
       <TextField
         label="Web address"
+        isRequired
         type="url"
         inputMode="url"
         placeholder="https://"

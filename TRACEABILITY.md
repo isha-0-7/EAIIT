@@ -51,6 +51,7 @@ These weren't planned for R1. The owner asked for them on 28 December 2026.
 | History for any range of dates, by day, week, month or year, and a trend chart with a clickable legend | Not mentioned | `/admin/overview` | Done. Past months are sample data | `integration/history`, `components/trend-chart`, `components/range-calendar`, `e2e/organization` |
 | Organization certificate templates | Not mentioned | `/certificate-templates`, `/editor` | Done | `integration/certificate-templates`, `e2e/organization` |
 | Settings with profile details and an optional picture, for every role | Not mentioned | `/settings`, `/admin/settings`, sidebar | Done | `integration/profile`, `e2e/profile` |
+| Input standards: no repeated spaces, character limits, mandatory markers, inline errors and a password standard | Not mentioned | Every form, `lib/validations/text.ts`, `lib/constants/limits.ts` | Done in the interface and demo backend. The real backend must enforce the same rules | `integration/input-standards`, `components/fields`, `e2e/input-standards` |
 | Settings tabs, and Light, Dark and System modes | Not mentioned | `/settings`, `/admin/settings`, header | Done | `components/theme-mode`, `e2e/interface` |
 
 ## Left out on purpose

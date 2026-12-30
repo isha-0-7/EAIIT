@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import type { Person } from "@/features/users/types";
 import { getErrorMessage } from "@/lib/api/types";
 import { IS_DEMO } from "@/lib/constants/demo";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
 import { inviteUserInput, type InviteUserInput } from "@/lib/validations/user";
 
 import { useInviteUser } from "../data/mutations";
@@ -54,13 +55,13 @@ function InviteForm({ roles, onDone }: { roles: readonly Option[]; onDone: () =>
       <DrawerForm onSubmit={handleSubmit((values) => invite.mutate(values))}>
         <DrawerBody>
           {invite.isError ? <Notice tone="critical">{getErrorMessage(invite.error)}</Notice> : null}
-          <TextField label="Full name" autoComplete="off" error={errors.name?.message} {...register("name")} />
-          <TextField label="Work email" type="email" autoComplete="off" error={errors.email?.message} {...register("email")} />
+          <TextField label="Full name" isRequired maxLength={TEXT_LIMITS.name} autoComplete="off" error={errors.name?.message} {...register("name")} />
+          <TextField label="Work email" isRequired type="email" autoComplete="off" error={errors.email?.message} {...register("email")} />
           <Controller
             control={control}
             name="role"
             render={({ field }) => (
-              <SelectField label="Role" options={roles} value={field.value} onChange={field.onChange} error={errors.role?.message} />
+              <SelectField label="Role" isRequired options={roles} value={field.value} onChange={field.onChange} error={errors.role?.message} />
             )}
           />
           <SuperiorField

@@ -19,8 +19,8 @@ export function GlossarySettings({ activity, onChange }: SettingsProps<"glossary
       >
         {(entry, update) => (
           <div className="space-y-5">
-            <TextField label="Term" value={entry.term} onChange={(event) => update({ term: event.target.value })} />
-            <TextareaField label="Definition" rows={2} value={entry.definition} onChange={(event) => update({ definition: event.target.value })} />
+            <TextField label="Term" isRequired value={entry.term} onChange={(event) => update({ term: event.target.value })} />
+            <TextareaField label="Definition" isRequired rows={2} value={entry.definition} onChange={(event) => update({ definition: event.target.value })} />
           </div>
         )}
       </EditableList>

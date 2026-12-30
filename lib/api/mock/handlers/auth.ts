@@ -5,7 +5,7 @@ import { ROLES } from "@/lib/auth/role-guards";
 import type { Session } from "@/lib/auth/session";
 import { DEMO_CODE, DEMO_PASSWORD, DEMO_USERS } from "@/lib/constants/demo";
 import { toDay } from "@/lib/utils/format";
-import { avatarInput, signInInput } from "@/lib/validations/user";
+import { avatarInput, passwordSchema, signInInput } from "@/lib/validations/user";
 
 import { managerOf, reviewerOf } from "../hierarchy";
 import { audit, HttpError, publicRoute, route, type PublicContext } from "../router";
@@ -134,7 +134,7 @@ publicRoute("GET", "/auth/invites/:token", ({ db, params }) => {
 });
 
 publicRoute("POST", "/auth/invites/:token", ({ db, now, params, request }) => {
-  const { password } = z.object({ password: z.string().min(12) }).parse(request.body);
+  const { password } = z.object({ password: passwordSchema }).parse(request.body);
   const user = findInvite(db, params.token);
   assertCanSignIn(db, user);
 

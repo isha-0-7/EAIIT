@@ -13,6 +13,8 @@ import { Notice } from "@/components/feedback/notice";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getErrorMessage } from "@/lib/api/types";
+import { TEXT_LIMITS } from "@/lib/constants/limits";
+import { cleanLine } from "@/lib/utils/clean-text";
 import { plural } from "@/lib/utils/format";
 import { aiOptionsSchema, type AiOptions } from "@/lib/validations/ai";
 
@@ -44,7 +46,7 @@ export function GenerateForm({ onStarted }: { onStarted: (jobId: string) => void
   const chooseFile = (next: File | null) => {
     setFile(next);
     if (next && !getValues("title")) {
-      const name = next.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+      const name = cleanLine(next.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ")).slice(0, TEXT_LIMITS.line);
       setValue("title", name.charAt(0).toUpperCase() + name.slice(1), { shouldValidate: true });
     }
   };
@@ -87,13 +89,13 @@ export function GenerateForm({ onStarted }: { onStarted: (jobId: string) => void
       </Panel>
       <Panel title="Course options">
         <div className="grid gap-5 sm:grid-cols-2">
-          <TextField label="Course title" error={errors.title?.message} {...register("title")} />
-          <TextField label="Who it's for" placeholder="New branch staff" error={errors.audience?.message} {...register("audience")} />
+          <TextField label="Course title" isRequired error={errors.title?.message} {...register("title")} />
+          <TextField label="Who it's for" isRequired placeholder="New branch staff" error={errors.audience?.message} {...register("audience")} />
           <Controller control={control} name="tone" render={({ field }) => <SelectField label="Writing style" options={TONES} value={field.value} onChange={field.onChange} />} />
           <Controller control={control} name="questionCount" render={({ field }) => <SelectField label="Quiz questions" options={range(3, 10)} value={String(field.value)} onChange={(value) => field.onChange(Number(value))} />} />
           <Controller control={control} name="moduleCount" render={({ field }) => <SelectField label="Modules" options={range(2, 5)} value={String(field.value)} onChange={(value) => field.onChange(Number(value))} />} />
           <Controller control={control} name="lessonsPerModule" render={({ field }) => <SelectField label="Lessons in each module" options={range(1, 4)} value={String(field.value)} onChange={(value) => field.onChange(Number(value))} />} />
-          <TextField label="Pass mark (%)" type="number" min={1} max={100} error={errors.passMark && "Enter a number from 1 to 100"} {...register("passMark", { valueAsNumber: true })} />
+          <TextField label="Pass mark (%)" isRequired type="number" min={1} max={100} error={errors.passMark?.message} {...register("passMark", { valueAsNumber: true })} />
         </div>
         <div className="mt-6 space-y-2 rounded-xl bg-muted p-4">
           <p className="text-sm font-semibold">
