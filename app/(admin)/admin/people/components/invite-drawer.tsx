@@ -16,6 +16,7 @@ import { inviteUserInput, type InviteUserInput } from "@/lib/validations/user";
 
 import { useInviteUser } from "../data/mutations";
 import { copyInviteLink } from "./copy-invite-link";
+import { JoinCode } from "./join-code";
 import { SuperiorField } from "./superior-field";
 
 interface InviteDrawerProps {
@@ -72,6 +73,7 @@ function InviteForm({ roles, onDone }: { roles: readonly Option[]; onDone: () =>
               setValue("reviewerId", value.reviewerId);
             }}
           />
+          <JoinCode />
         </DrawerBody>
         <DrawerFooter>
           <DrawerCancel />

@@ -2,19 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Check } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 
-import { PasswordField } from "@/components/data-entry/field";
 import { Notice } from "@/components/feedback/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { NewPasswordFields } from "@/features/users/components/new-password-fields";
 import { getErrorMessage } from "@/lib/api/types";
 import { ROLE_LABELS } from "@/lib/auth/role-guards";
-import { cn } from "@/lib/utils";
-import { PASSWORD_RULES, setPasswordInput, type SetPasswordInput } from "@/lib/validations/user";
+import { setPasswordInput, type SetPasswordInput } from "@/lib/validations/user";
 
 import { acceptInvite, getInvite } from "../data/api";
 
@@ -60,32 +58,7 @@ export function AcceptInvite() {
       </Notice>
       {accept.isError ? <Notice tone="critical">{getErrorMessage(accept.error)}</Notice> : null}
       <input type="hidden" autoComplete="username" value={invite.data.email} readOnly />
-      <PasswordField
-        label="New password"
-        isRequired
-        autoComplete="new-password"
-        error={formState.errors.password?.message}
-        {...register("password")}
-      />
-      <ul className="space-y-1.5 text-sm">
-        {PASSWORD_RULES.map(({ label, test }) => {
-          const isMet = test(password);
-          return (
-            <li key={label} className={cn("flex items-center gap-2 text-muted-foreground", isMet && "text-primary-ink")}>
-              <Check aria-hidden className={cn("size-4", !isMet && "opacity-30")} />
-              {label}
-              <span className="sr-only">{isMet ? "(done)" : "(not yet)"}</span>
-            </li>
-          );
-        })}
-      </ul>
-      <PasswordField
-        label="Confirm password"
-        isRequired
-        autoComplete="new-password"
-        error={formState.errors.confirm?.message}
-        {...register("confirm")}
-      />
+      <NewPasswordFields password={password} passwordField={register("password")} confirmField={register("confirm")} errors={formState.errors} />
       <Button type="submit" size="lg" className="w-full" disabled={accept.isPending}>
         {accept.isPending ? "Saving…" : "Set password and continue"}
       </Button>

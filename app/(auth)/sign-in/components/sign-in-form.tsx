@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 
@@ -38,16 +39,29 @@ export function SignInForm() {
           error={formState.errors.email?.message}
           {...register("email")}
         />
-        <PasswordField
-          label="Password"
-          isRequired
-          autoComplete="current-password"
-          error={formState.errors.password?.message}
-          {...register("password")}
-        />
+        <div className="space-y-2">
+          <PasswordField
+            label="Password"
+            isRequired
+            autoComplete="current-password"
+            error={formState.errors.password?.message}
+            {...register("password")}
+          />
+          <p className="text-right text-sm">
+            <Link href="/forgot-password" className="font-medium text-primary-ink underline underline-offset-4">
+              Forgot your password?
+            </Link>
+          </p>
+        </div>
         <Button type="submit" size="lg" className="w-full" disabled={mutation.isPending}>
           {mutation.isPending ? "Signing in…" : "Sign in"}
         </Button>
+        <p className="text-center text-sm text-muted-foreground">
+          New to EAIIT?{" "}
+          <Link href="/sign-up" className="font-medium text-primary-ink underline underline-offset-4">
+            Create an account
+          </Link>
+        </p>
       </form>
       <DemoAccounts
         onPick={(account) => {

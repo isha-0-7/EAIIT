@@ -69,9 +69,13 @@ publicRoute("GET", "/auth/session", ({ db, now }) => {
 publicRoute("POST", "/auth/sign-in", ({ db, request }) => {
   const { email, password } = signInInput.parse(request.body);
   const user = db.users.find((row) => row.email.toLowerCase() === email.trim().toLowerCase());
+  const mark = markPassword(password);
+  if (!user && db.joinRequests.some((row) => row.email.toLowerCase() === email.toLowerCase() && row.passwordMark === mark)) {
+    throw new HttpError(403, "Your request to join is still waiting for an administrator's approval.");
+  }
   const expected = user?.passwordMark ?? markPassword(DEMO_PASSWORD);
 
-  if (!user || user.status === "invited" || markPassword(password) !== expected) {
+  if (!user || user.status === "invited" || mark !== expected) {
     throw new HttpError(400, "That email and password don't match an account.");
   }
   assertCanSignIn(db, user);

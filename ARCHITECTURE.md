@@ -38,7 +38,7 @@ Route groups such as `(author)` organize files and do not appear in the URL, so 
 
 | Group | URLs |
 | --- | --- |
-| `(auth)` | `/sign-in`, `/set-password`, `/mfa` |
+| `(auth)` | `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password`, `/set-password`, `/mfa` |
 | `(platform)` | `/organizations`, `/settings`, `/audit`, `/email-log` |
 | `(admin)` | `/admin/overview`, `/admin/people`, `/admin/enrollments`, `/admin/analytics`, `/admin/settings` |
 | `(author)` | `/courses`, `/ai-studio`, `/editor`, `/review`, `/review-dashboard` |
@@ -64,6 +64,7 @@ Details open through search parameters on the same page, so links can be shared:
 | `/admin/overview`, `/review-dashboard` | `range` (`30d`, `90d`, `6m`, `ytd`, `all` or `custom`), `from`, `to`, `unit` |
 | `/settings`, `/admin/settings` | `tab` (`limits` or `appearance`) |
 | `/set-password` | `invite` |
+| `/reset-password` | `token` |
 
 `/team` and `/assignments` redirect to `/reports`, the manager's team dashboard, because it covers both. Cohorts and queries have pages of their own, added at the owner's request ahead of the BRD's schedule.
 
@@ -133,6 +134,8 @@ An API used by one page stays in that page's `data/`. Once a second page needs i
 - **Settings:** every role has a Settings link at the bottom of the sidebar, above their own details (`getSettingsItem` in `features/users/navigation.ts`). Tenant admins use `/admin/settings` and everyone else `/settings`, where only platform admins see limits. The email log is a page of its own, `/email-log`, for both kinds of administrator.
 - **Profile pictures:** the browser crops a picture to a small square JPEG before upload (`lib/utils/avatar-image.ts`). `UserAvatar` shows it, or the initials when there is none.
 - **Theme modes:** the header offers Light, Dark and System to everyone, and Settings > Appearance offers every theme (`components/navigation/use-appearance.ts`). Each mode uses the theme that was picked last for it, or the default. `THEME_SCRIPT` applies the same rules before the first paint, so change both.
+- **Sign-up:** anyone can start a new organization at `/sign-up` and becomes its first tenant admin, with the platform's default AI limits. Everyone else enters the organization's join code and asks for a role, except platform admin. They wait in `joinRequests`, apart from the users, until a tenant admin approves them on `/admin/people`, so no list or count includes them.
+- **Forgotten passwords:** `/forgot-password` says the same for every address, so it doesn't reveal who has an account. Links work once, for one hour. Only the demo shows the link on the screen; the real backend must send it by email and never return it.
 - **Team hierarchy:** learners and reviewers have a manager, and authors have a reviewer, which places them in that manager's team. Only links are stored; `lib/api/mock/hierarchy.ts` derives the rest. Only the author's assigned reviewer can review their courses.
 - **History:** `/dashboard/history` and `/reviews/history` take optional `from`, `to` and `unit` (`day`, `week`, `month` or `year`) and return the range they used. `HistorySection` and `useHistoryRange` in `features/analytics/` hold the timeline for both dashboards. It needs the date when each assignment was started and the days on which each person was active, so the real backend must record both from the start.
 - **Trends in stat cards:** endpoints return seven points over the past 30 days (`lib/utils/trend.ts`), and the last one equals today's number. `StatCard` draws them. Pass `better` only when a change is clearly good or bad news.

@@ -15,7 +15,7 @@ import { useNavigation } from "../use-navigation";
 import { DemoTools } from "./demo-tools";
 import { UserMenu } from "./user-menu";
 
-const PATHS_WITHOUT_SHELL = ["/", "/sign-in", "/set-password", "/mfa"];
+const PATHS_WITHOUT_SHELL = ["/", "/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/set-password", "/mfa"];
 
 /** Wraps every signed-in page in the shell, with navigation for the role. */
 export function AppFrame({ children }: { children: React.ReactNode }) {

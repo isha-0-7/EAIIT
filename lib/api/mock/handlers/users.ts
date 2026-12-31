@@ -7,12 +7,12 @@ import { managerOf, reportsTo, reviewerOf } from "../hierarchy";
 import { listRows } from "../list";
 import { logEmail, notify } from "../notify";
 import { audit, findOwn, HttpError, route, type Context } from "../router";
-import { newId } from "../store";
+import { dropJoinRequests, newId } from "../store";
 import type { UserRow } from "../types";
 
 const MANAGE = ["users:manage"] as const;
 
-function toUser({ db }: Pick<Context, "db">, user: UserRow) {
+export function toUser({ db }: Pick<Context, "db">, user: UserRow) {
   const { passwordMark: _mark, activeDays: _days, inviteToken, ...rest } = user;
 
   return {
@@ -24,7 +24,7 @@ function toUser({ db }: Pick<Context, "db">, user: UserRow) {
 }
 
 /** Checks the person above someone, and clears links that don't fit the role. */
-function placeInHierarchy(context: Context, user: Pick<UserRow, "id" | "role">, ids: Pick<UserRow, "managerId" | "reviewerId">) {
+export function placeInHierarchy(context: Context, user: Pick<UserRow, "id" | "role">, ids: Pick<UserRow, "managerId" | "reviewerId">) {
   const superior = reportsTo(user.role);
   const id = superior === "manager" ? ids.managerId : superior === "reviewer" ? ids.reviewerId : null;
   if (superior && id) {
@@ -88,6 +88,8 @@ route("POST", "/users/invite", MANAGE, (context) => {
   if (db.users.some((user) => user.email.toLowerCase() === input.email.toLowerCase())) {
     throw new HttpError(409, "Someone with this email address already has an account.");
   }
+  // An invitation from an admin counts for more than a request, here or at another organization.
+  dropJoinRequests(db, input.email);
   const id = newId("usr");
 
   const user: UserRow = {

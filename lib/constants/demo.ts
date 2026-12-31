@@ -2,6 +2,8 @@ import type { Role } from "@/lib/auth/role-guards";
 
 export const DEMO_PASSWORD = "Learning-2027";
 export const DEMO_CODE = "246810";
+/** Joins Sahyadri Finance, the organization of the demo accounts. */
+export const DEMO_JOIN_CODE = "SAHY-2027";
 
 export const IS_DEMO = process.env.NEXT_PUBLIC_API_MODE !== "live";
 

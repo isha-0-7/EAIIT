@@ -20,6 +20,7 @@ import type {
   PlatformSettings,
 } from "@/lib/validations/organization";
 import type { CustomTemplate } from "@/lib/validations/templates";
+import type { JoinRequest } from "@/lib/validations/sign-up";
 import type { User } from "@/lib/validations/user";
 
 export interface UserRow extends Omit<User, "avatarUrl"> {
@@ -30,6 +31,17 @@ export interface UserRow extends Omit<User, "avatarUrl"> {
   inviteToken: string | null;
   /** Days on which this person used EAIIT, as `YYYY-MM-DD`. */
   activeDays: string[];
+}
+
+/** Someone who signed up and waits for approval. Not a user yet, so no list or count includes them. */
+export interface JoinRequestRow extends JoinRequest {
+  passwordMark: string;
+}
+
+export interface PasswordResetRow {
+  token: string;
+  userId: string;
+  expiresAt: string;
 }
 
 export interface CourseRow {
@@ -148,6 +160,8 @@ export interface Db {
   schema: number;
   organizations: Organization[];
   users: UserRow[];
+  joinRequests: JoinRequestRow[];
+  passwordResets: PasswordResetRow[];
   courses: CourseRow[];
   reviews: ReviewEvent[];
   assignments: AssignmentRow[];

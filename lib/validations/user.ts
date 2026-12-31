@@ -91,13 +91,11 @@ export const passwordSchema = z.string().superRefine((value, context) => {
   if (broken) context.addIssue({ code: "custom", message: value ? broken.error : "Enter a password" });
 });
 
+export const confirmPassword = z.string().min(1, "Enter the password again");
+export const passwordsMatch = (value: { password: string; confirm: string }) => value.password === value.confirm;
+export const passwordsMismatch = { path: ["confirm"], message: "The passwords don't match" };
+
 export const setPasswordInput = z
-  .object({
-    password: passwordSchema,
-    confirm: z.string().min(1, "Enter the password again"),
-  })
-  .refine((value) => value.password === value.confirm, {
-    path: ["confirm"],
-    message: "The passwords don't match",
-  });
+  .object({ password: passwordSchema, confirm: confirmPassword })
+  .refine(passwordsMatch, passwordsMismatch);
 export type SetPasswordInput = z.infer<typeof setPasswordInput>;

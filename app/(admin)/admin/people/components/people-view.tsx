@@ -20,6 +20,7 @@ import { useListState } from "@/lib/utils/use-url-state";
 
 import { EditUserDrawer } from "./edit-user-drawer";
 import { InviteDrawer } from "./invite-drawer";
+import { JoinRequests } from "./join-requests";
 import { UserActions } from "./user-actions";
 
 const STATUS: Record<Person["status"], { label: string; tone: Tone }> = {
@@ -87,6 +88,7 @@ export function PeopleView() {
   return (
     <>
       <PageHeader title="People" description="Invite people, and decide what each of them can do." />
+      <JoinRequests roles={ROLE_OPTIONS} />
       <FilterBar
         action={
           <Button onClick={() => setIsInviting(true)}>

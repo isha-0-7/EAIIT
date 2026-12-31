@@ -52,6 +52,8 @@ These weren't planned for R1. The owner asked for them on 28 December 2026.
 | Organization certificate templates | Not mentioned | `/certificate-templates`, `/editor` | Done | `integration/certificate-templates`, `e2e/organization` |
 | Settings with profile details and an optional picture, for every role | Not mentioned | `/settings`, `/admin/settings`, sidebar | Done | `integration/profile`, `e2e/profile` |
 | Input standards: no repeated spaces, character limits, mandatory markers, inline errors and a password standard | Not mentioned | Every form, `lib/validations/text.ts`, `lib/constants/limits.ts` | Done in the interface and demo backend. The real backend must enforce the same rules | `integration/input-standards`, `components/fields`, `e2e/input-standards` |
+| Sign-up for new organizations, and for every role except platform admin with a join code and an admin's approval | Not mentioned | `/sign-up`, `/admin/people` | Done, at the owner's request. The real backend must also verify email addresses | `integration/sign-up`, `e2e/sign-up` |
+| Forgotten passwords | Not mentioned | `/forgot-password`, `/reset-password` | Partly done. The demo shows the link, because no email is sent | `integration/sign-up`, `e2e/sign-up` |
 | Settings tabs, and Light, Dark and System modes | Not mentioned | `/settings`, `/admin/settings`, header | Done | `components/theme-mode`, `e2e/interface` |
 
 ## Left out on purpose

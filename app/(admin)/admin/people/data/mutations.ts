@@ -5,7 +5,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { peopleQueries } from "@/features/users/queries";
 import { personSchema } from "@/features/users/types";
 import { apiRequest } from "@/lib/api/client";
+import type { ApproveJoinInput } from "@/lib/validations/sign-up";
 import type { InviteUserInput } from "@/lib/validations/user";
+
+import { joinRequestsQuery } from "./queries";
 
 interface UserChange {
   id: string;
@@ -22,7 +25,7 @@ function useRefresh() {
 
   return () =>
     Promise.all(
-      [peopleQueries.all(), ["dashboard"], ["emails"], ["organization"], ["report"]].map((queryKey) =>
+      [peopleQueries.all(), joinRequestsQuery.queryKey, ["dashboard"], ["emails"], ["organization"], ["report"]].map((queryKey) =>
         queryClient.invalidateQueries({ queryKey }),
       ),
     );
@@ -48,6 +51,25 @@ export function useUpdateUser() {
   return useMutation({
     mutationFn: ({ id, ...body }: UserChange) =>
       apiRequest(path(id), { method: "PATCH", body, schema: personSchema }),
+    onSuccess: useRefresh(),
+  });
+}
+
+const requestPath = (id: string) => `/join-requests/${encodeURIComponent(id)}`;
+
+export function useApproveJoin() {
+  return useMutation({
+    mutationFn: ({ id, ...body }: ApproveJoinInput & { id: string }) =>
+      apiRequest(`${requestPath(id)}/approve`, { method: "POST", body, schema: personSchema }),
+    onSuccess: useRefresh(),
+  });
+}
+
+export function useDeclineJoin() {
+  return useMutation({
+    mutationFn: async (id: string): Promise<void> => {
+      await apiRequest(`${requestPath(id)}/decline`, { method: "POST" });
+    },
     onSuccess: useRefresh(),
   });
 }

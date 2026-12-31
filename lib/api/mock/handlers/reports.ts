@@ -182,6 +182,7 @@ function tenantPending({ db, now, user }: Context, assignments: readonly Assignm
   const items: Dashboard["pending"] = [];
   const overdue = assignments.filter((row) => row.isOverdue).length;
   const invited = db.users.filter((row) => row.orgId === user.orgId && row.status === "invited").length;
+  const requests = db.joinRequests.filter((row) => row.orgId === user.orgId).length;
   const reviews = db.courses.filter((row) => row.orgId === user.orgId && row.status === "in_review").length;
   const denied = db.audit.filter(
     (event) => event.orgId === user.orgId && event.outcome === "denied" && event.at > addDays(now, -7).toISOString(),
@@ -199,6 +200,9 @@ function tenantPending({ db, now, user }: Context, assignments: readonly Assignm
   }
   if (denied) {
     items.push({ id: "denied", tone: "warning", title: `${denied} denied access ${denied === 1 ? "attempt" : "attempts"} this week`, detail: "Check who tried to reach restricted data.", href: "/audit?outcome=denied" });
+  }
+  if (requests) {
+    items.push({ id: "join-requests", tone: "warning", title: `${requests} ${requests === 1 ? "person asks" : "people ask"} to join`, detail: "Approve or decline each request.", href: "/admin/people" });
   }
   if (invited) {
     items.push({ id: "invited", tone: "warning", title: `${invited} pending ${invited === 1 ? "invitation" : "invitations"}`, detail: "Resend or copy the invitation link.", href: "/admin/people?status=invited" });

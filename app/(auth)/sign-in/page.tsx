@@ -12,7 +12,7 @@ export default function SignInPage() {
   return (
     <AuthLayout
       title="Sign in"
-      description="Use the email address your organization invited."
+      description="Use your work email address."
       footer={
         <Link href="/certificates?verify" target="_blank" className="font-medium text-primary-ink underline underline-offset-4">
           Verify a certificate<span className="sr-only"> (opens in a new tab)</span>

@@ -18,6 +18,8 @@ export const organizationSchema = z.object({
   aiTokenCap: z.number(),
   /** Share of the AI limit that raises an alert. Null follows the platform's setting. */
   alertPercent: z.number().nullable(),
+  /** People enter this to ask to join. An admin still has to approve them. */
+  joinCode: z.string(),
 });
 export type Organization = z.infer<typeof organizationSchema>;
 

@@ -6,13 +6,14 @@ import {
   platformSettingsSchema,
   type AiUsage,
   type Organization,
+  type OrganizationInput,
   type OrganizationDetail,
 } from "@/lib/validations/organization";
 
 import { listRows } from "../list";
 import { logEmail } from "../notify";
 import { audit, HttpError, route, type Context } from "../router";
-import { newId } from "../store";
+import { dropJoinRequests, newId, newJoinCode } from "../store";
 import type { Db } from "../types";
 
 export function getUsage(db: Db, org: Organization, now: Date): AiUsage {
@@ -71,6 +72,24 @@ function findOrg({ db, params }: Context): Organization {
   return org;
 }
 
+/** Both ways to start an organization use this: a platform admin creates it, or someone signs up. */
+export function addOrganization(db: Db, now: Date, input: OrganizationInput): Organization {
+  if (db.organizations.some((org) => org.name.toLowerCase() === input.name.toLowerCase())) {
+    throw new HttpError(409, "An organization with this name already exists.");
+  }
+  const org: Organization = {
+    ...input,
+    id: newId("org"),
+    status: "active",
+    createdAt: now.toISOString(),
+    alertPercent: null,
+    joinCode: newJoinCode(),
+  };
+  db.organizations.push(org);
+
+  return org;
+}
+
 const MANAGE = ["organizations:manage"] as const;
 
 route("GET", "/organizations", MANAGE, ({ db, now, request }) => {
@@ -93,21 +112,12 @@ route("POST", "/organizations", MANAGE, (context) => {
   const { db, now, request } = context;
   const input = organizationInput.parse(request.body);
 
-  if (db.organizations.some((org) => org.name.toLowerCase() === input.name.toLowerCase())) {
-    throw new HttpError(409, "An organization with this name already exists.");
-  }
   if (db.users.some((user) => user.email.toLowerCase() === input.contactEmail.toLowerCase())) {
     throw new HttpError(409, "The contact's email address already belongs to a user.");
   }
 
-  const org: Organization = {
-    ...input,
-    id: newId("org"),
-    status: "active",
-    createdAt: now.toISOString(),
-    alertPercent: null,
-  };
-  db.organizations.push(org);
+  const org = addOrganization(db, now, input);
+  dropJoinRequests(db, input.contactEmail);
 
   // The contact becomes the first admin, so the new customer can start alone.
   const token = newId("inv");

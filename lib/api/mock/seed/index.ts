@@ -13,7 +13,7 @@ import { addTeamwork } from "./teamwork";
 import { LEARNER_NAMES, ORGANIZATIONS, OTHER_NAMES } from "./people";
 
 /** Raise this when stored data can no longer be read by the current code. */
-export const SEED_SCHEMA = 7;
+export const SEED_SCHEMA = 8;
 
 const MAIN = "org_sahyadri";
 
@@ -46,6 +46,8 @@ export function createSeed(now: Date): Db {
       createdAt: at(ageDays),
     })),
     users: [],
+    joinRequests: [],
+    passwordResets: [],
     courses: [],
     reviews: [],
     assignments: [],

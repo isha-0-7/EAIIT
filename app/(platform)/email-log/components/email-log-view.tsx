@@ -20,6 +20,7 @@ const TYPES = [
   { value: "invite", label: "Invitation" },
   { value: "assignment", label: "Assignment" },
   { value: "completion", label: "Completion" },
+  { value: "account", label: "Account access" },
 ];
 
 const COLUMNS: DataColumn<EmailLog>[] = [
@@ -71,7 +72,7 @@ export function EmailLogView() {
             onPageChange={list.setPage}
             onPageSizeChange={list.setPageSize}
             isRefreshing={query.isPlaceholderData}
-            empty={<EmptyState icon={Mail} title={list.isFiltered ? "No emails match" : "No emails yet"} description="Invitations, assignments and completions are logged here." />}
+            empty={<EmptyState icon={Mail} title={list.isFiltered ? "No emails match" : "No emails yet"} description="Invitations, assignments, completions and account emails are logged here." />}
           />
         )}
       </Panel>

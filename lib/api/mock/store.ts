@@ -2,6 +2,7 @@ import { createSeed, SEED_SCHEMA } from "./seed";
 import { addHierarchy } from "./seed/hierarchy";
 import { addHistory } from "./seed/history";
 import { addShowcase } from "./seed/showcase";
+import { ORGANIZATIONS } from "./seed/people";
 import { addTeamwork } from "./seed/teamwork";
 import type { Db } from "./types";
 
@@ -70,6 +71,17 @@ function upgradeFrom4(db: Db) {
       if (content) content.certificateTemplateId ??= null;
     }
   }
+  db.schema = 7;
+  saveDb(db);
+}
+
+/** Adds what people need to sign up and to reset a password. */
+function upgradeFrom7(db: Db) {
+  for (const org of db.organizations) {
+    org.joinCode ??= ORGANIZATIONS.find(({ id }) => id === org.id)?.joinCode ?? newJoinCode();
+  }
+  db.joinRequests ??= [];
+  db.passwordResets ??= [];
   db.schema = SEED_SCHEMA;
   saveDb(db);
 }
@@ -84,6 +96,7 @@ export function loadDb(): Db {
     if (db.schema === 5) downgradeFrom5(db);
     // Schema 6 lacks only the days on which people were active, which this adds too.
     if (db.schema === 4 || db.schema === 6) upgradeFrom4(db);
+    if (db.schema === 7) upgradeFrom7(db);
     if (db.schema === SEED_SCHEMA) return db;
   }
 
@@ -112,6 +125,18 @@ export function newId(prefix: string): string {
   const bytes = crypto.getRandomValues(new Uint8Array(8));
 
   return `${prefix}_${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function dropJoinRequests(db: Db, email: string): void {
+  db.joinRequests = db.joinRequests.filter((row) => row.email.toLowerCase() !== email.toLowerCase());
+}
+
+/** Leaves out characters that look alike, such as 0 and O. */
+export function newJoinCode(): string {
+  const characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => characters[byte % characters.length]).join("");
+
+  return `${code.slice(0, 4)}-${code.slice(4)}`;
 }
 
 export function markPassword(value: string): string {
